@@ -28,8 +28,6 @@ const LEGEND = [['#02407d', 'Богослужение'], ['var(--c-third)', 'М�
 const categoryColor = (e) => CATEGORY_STYLE[e.category]?.color ?? '#a3a3a3';
 const eventTone = (e) => (e.main ? 'purple' : CATEGORY_STYLE[e.category]?.tone ?? 'dark');
 const pad = (n) => String(n).padStart(2, '0');
-// Сколько прошедших дней с событиями лента текущего месяца показывает сразу, остальные — по кнопке.
-const PAST_DAYS_SHOWN = 1;
 const daysInMonth = ({ year, month }) => new Date(Date.UTC(year, month, 0)).getUTCDate();
 
 // «1 событие», «3 события», «7 событий»; в английском — event/events, в киргизском форма одна.
@@ -75,9 +73,8 @@ export default function Schedule() {
   const todayNum = isCurrentMonth ? today.day : null;
   // Выбранный день календаря: сегодня, а в другом месяце — первый день с событиями.
   const selDay = pickedDay ?? todayNum ?? (byDay.keys().next().value ?? 1);
-  // В текущем месяце виден только последний прошедший день с событиями, раньше — под кнопкой «Показать прошедшие».
-  const pastDays = todayNum == null ? [] : [...byDay.keys()].filter((day) => day < todayNum);
-  const hiddenDays = pastDays.slice(0, Math.max(0, pastDays.length - PAST_DAYS_SHOWN));
+  // В текущем месяце лента начинается с сегодняшнего дня, прошедшие дни — под кнопкой «Показать прошедшие».
+  const hiddenDays = todayNum == null ? [] : [...byDay.keys()].filter((day) => day < todayNum);
   const hiddenCount = hiddenDays.reduce((sum, day) => sum + byDay.get(day).length, 0);
   const listReady = !loading && !error && view === 'list';
 
@@ -300,6 +297,16 @@ function ListView({ byDay, ym, todayNum, hiddenDayCount, showPast, hasFilters, o
         ) : (
           <div className="sched-empty-text">В этом месяце собраний нет.</div>
         )}
+      </div>
+    );
+  }
+
+  // Все собрания месяца уже прошли — они под кнопкой «Показать прошедшие».
+  if (visibleDays.length === 0) {
+    return (
+      <div className="sched-empty">
+        <div className="sched-empty-title">Собрания этого месяца прошли</div>
+        <div className="sched-empty-text">Переключите на следующий месяц или откройте прошедшие.</div>
       </div>
     );
   }
