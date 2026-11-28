@@ -1,4 +1,4 @@
-/* Логотип: знак ПГ-храм (resources/poklonnaya-logo-pg-b) + прежняя надпись Arimo без уголка.
+/* Логотип: знак ПГ-храм (resources/poklonnaya-logo-pg-b, крест толщиной 8 единиц) + прежняя надпись Arimo без уголка.
    Десктоп — «церковь» 38,5 px, подпись 17,6, город Mono 9,9; на телефоне 28 / 13 / 8,5, на узком — 26 / 12 / 8.
    Все размеры знака — в em от кегля «церковь», поэтому медиазапросы меняют только font-size. */
 .church-brand {
@@ -13,7 +13,7 @@
 /* Слева место под знак: его ширина плюс отступ .24em (≈ 1,6 толщины ножки знака). */
 .church-brand-word {
   position: relative;
-  padding-left: 1.31em;
+  padding-left: 1.38em;
   font: 700 38.5px/.85 var(--f-sans);
   letter-spacing: -.07em;
 }
@@ -26,10 +26,8 @@
   left: 0;
   bottom: calc(2px - .1315em);
   height: 1.25em;
-  width: 1.07em;
+  width: 1.14em;
 }
-
-.church-brand-mark--small { display: none; width: 1.12em; }
 
 .church-brand-side {
   display: flex;
@@ -50,12 +48,9 @@
   color: var(--c-gray-text);
 }
 
-/* Знак ниже 40 px — mark-small с толстым крестом. */
 @media (max-width: 860px) {
   .church-brand { gap: 8px; }
-  .church-brand-word { font-size: 28px; padding-left: 1.36em; }
-  .church-brand-mark--full { display: none; }
-  .church-brand-mark--small { display: block; }
+  .church-brand-word { font-size: 28px; }
   .church-brand-name { font-size: 13px; }
   .church-brand-city { font-size: 8.5px; }
 }
