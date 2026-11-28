@@ -92,19 +92,8 @@ export default function Home() {
         <HomeSchedule className="home-schedule" events={upcoming} loading={eventsLoading} error={eventsError} now={now} />
         </div>
 
-        {/* Правая колонка: блог и «О церкви» с личными беседами. */}
+        {/* Правая колонка: «О церкви» с личными беседами. */}
         <div className="home-right">
-        {/* Блог ещё не готов: плитка-заглушка без ссылки. Пожертвовать можно через «Поддержать» в шапке. */}
-        <div className="home-blog-column">
-        <div className="home-blog" aria-disabled="true">
-          <span className="home-blog-head">
-            <span className="home-blog-soon">В разработке</span>
-            <span className="home-blog-title">Блог</span>
-          </span>
-          <span className="home-blog-line">Скоро здесь появятся первые записи</span>
-        </div>
-        </div>
-
         <HomeAbout />
         </div>
       </div>

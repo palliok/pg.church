@@ -23,47 +23,13 @@
 .home-hero-title { margin-top: auto; padding-top: 24px; font-size: 34px; }
 .home-hero-title span { display: block; margin-top: 4px; font-size: clamp(56px, 6.5vw, 96px); line-height: .85; letter-spacing: -.05em; color: var(--c-main); }
 
-/* ===== Блог (заглушка) ===== */
-/* Светлая плитка без ссылки и стрелки: видно, что раздел будет, но открыть его пока нельзя. */
-.home-blog {
-  border-radius: 30px;
-  background: var(--c-page);
-  color: var(--c-ink);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  cursor: default;
-}
-/* Чип над заголовком — как «Важно» у объявлений, подпись шрифтом Prata — как девиз в «Кто мы» (HomeAbout.css). */
-.home-blog-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.home-blog-soon {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
-  background: var(--c-ink);
-  color: #fff;
-  font: 400 11px var(--f-mono);
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.home-blog-title { font: 700 46px/.9 var(--f-sans); letter-spacing: -.055em; }
-.home-blog-line { max-width: 250px; font: 400 22px/1.15 var(--f-num); letter-spacing: -.01em; color: var(--c-ink-70); text-wrap: balance; }
-/* Обёртка нужна только на десктопе — место в сетке. */
-.home-blog-column { display: contents; }
-
 /* ===== Сетка ===== */
 .home-grid { display: grid; gap: 14px; min-width: 0; padding: 0 18px; }
 .home-schedule { min-width: 0; }
 
 /* Десктоп: три колонки 5 : 3,5 : 3,5; сетка — по высоте экрана. Слева своя стопка: Евангелие тянется,
-   адрес по содержимому. Центр и право делят две строки: сверху объявления (по содержимому)
-   и «Блог» той же высоты, снизу расписание и «Кто мы» — на всю оставшуюся высоту. */
+   адрес по содержимому. В центре сверху объявления (по содержимому), снизу расписание
+   на всю оставшуюся высоту; справа «Кто мы» на всю высоту. */
 @media (min-width: 1081px) {
   .home-grid {
     grid-template-columns: minmax(0, 5fr) repeat(2, minmax(0, 3.5fr));
@@ -75,8 +41,7 @@
   .home-center, .home-right { display: contents; }
   .home-announcements { grid-column: 2; grid-row: 1; }
   .home-schedule { grid-column: 2; grid-row: 2; }
-  .home-blog-column { grid-column: 3; grid-row: 1; }
-  .home-about { grid-column: 3; grid-row: 2; }
+  .home-about { grid-column: 3; grid-row: 1 / 3; }
 
   .home-hero {
     flex: 1;
@@ -93,10 +58,6 @@
   .home-schedule { flex: 1; min-height: 0; }
   /* Список расписания обрезается по высоте колонки и не растягивает сетку. */
   .home-schedule .home-sched-list { contain: size; }
-
-  /* «Блог» — на высоту строки объявлений. */
-  .home-blog-column { display: flex; flex-direction: column; min-width: 0; }
-  .home-blog-column .home-blog { flex: 1; }
 }
 
 /* Планшет: две колонки, блоки по содержимому. */
@@ -107,5 +68,5 @@
   .home-grid { grid-template-columns: 1fr 1fr; grid-auto-flow: row dense; }
   .home-hero { grid-column: 1 / 3; min-height: 420px; }
   .home-hero .home-hero-title-img { max-width: 300px; }
-  .home-schedule, .home-blog, .home-about { grid-column: 1 / 3; }
+  .home-schedule, .home-about { grid-column: 1 / 3; }
 }
