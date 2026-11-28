@@ -1,0 +1,30 @@
+/* Блок «История церкви» на странице «О церкви» (HistoryTeaser.jsx) — «Круг замкнулся».
+   Светлая подложка сайта, фраза шрифтом Prata, голубая линия кругом. Сначала телефон, от 861px — десктоп. */
+.hc { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; min-height: 600px; padding: 96px 40px; border-radius: 30px; background: var(--c-panel); color: var(--c-ink); }
+
+/* Линия: начинается у точки слева внизу, обходит фразу с завитком и возвращается в неё (ringPath в HistoryTeaser.jsx). */
+.hc-ring { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hc-ring path { fill: none; stroke: var(--c-main); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.hc.is-seen .hc-ring path { animation: hcDraw 2.8s cubic-bezier(.45, 0, .2, 1) .2s forwards; }
+@keyframes hcDraw { to { stroke-dashoffset: 0; } }
+
+/* Точка — там, где линия начинается и куда возвращается (первый узел ringPath: 14% × 84%). */
+.hc-dot { position: absolute; left: 14%; top: 83.9%; z-index: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 6px solid var(--c-main); border-radius: 50%; background: var(--c-panel); transition: background .4s 2.9s; }
+.hc.is-seen .hc-dot { background: var(--c-main); }
+
+.hc-in { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 760px; text-align: center; }
+.hc-quote { margin: 0; font: 400 28px/1.15 var(--f-num); letter-spacing: -.02em; text-wrap: balance; }
+.hc-text { max-width: 36em; margin: 0; font: 400 16px/1.6 var(--f-sans); color: var(--c-body); text-wrap: pretty; }
+.hc .about-cta { align-self: center; margin-top: 6px; }
+
+@media (min-width: 861px) {
+  .hc { min-height: 580px; padding: 88px 120px; }
+  .hc-in { gap: 24px; }
+  .hc-quote { font-size: clamp(34px, 3.6vw, 48px); }
+  .hc-text { font-size: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-ring path, .hc.is-seen .hc-ring path { animation: none; stroke-dashoffset: 0; }
+  .hc-dot { transition: none; background: var(--c-main); }
+}

@@ -1,0 +1,116 @@
+/* Страница «История церкви». Тёмная панель, голубая линия-путь с точками на годах (pages/History.jsx),
+   главы зигзагом, снимки в белых рамках и рисунки-наклейки. Сначала телефон, от 861px — десктоп. */
+
+/* Панель закрывает низ фонового заголовка, как у других страниц. */
+/* --hp-deep — фон иллюстраций сайта (assets/gospel-hor.jpg), подложка под иллюстрации глав. */
+.hp-panel { --hp-deep: #17414c; position: relative; overflow: hidden; margin-top: 16px; padding: 26px 18px 64px; border-radius: 30px; background: var(--c-ink); color: #fff; }
+
+.hp-head { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.hp-back { padding: 6px 0; font: 700 14px var(--f-sans); color: rgba(255, 255, 255, .7); transition: color .2s; }
+.hp-back:hover { color: var(--c-main); }
+
+/* ===== Линия ===== */
+.hp-line { position: relative; margin-top: 70px; }
+.hp-path { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.hp-path path { fill: none; stroke: var(--c-main); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--drawn, 0)); transition: stroke-dashoffset .2s linear; }
+
+/* ===== Главы ===== */
+.hp-list { position: relative; display: flex; flex-direction: column; gap: 96px; margin: 0; padding: 0; list-style: none; }
+.hp-item { display: flex; flex-direction: column; gap: 40px; scroll-margin-top: 80px; }
+
+.hp-text { position: relative; z-index: 1; display: flex; flex-direction: column; padding-left: 26px; }
+.hp-yearbox { position: relative; }
+/* Слева от текста на телефоне — полоса для линии (она спускается по краю, History.jsx). */
+/* Точка на линии — над годом слева; закрашивается, когда до главы дочитали. */
+.hp-dot { position: absolute; z-index: 2; left: -1px; top: -36px; width: 26px; height: 26px; border: 6px solid var(--c-main); border-radius: 50%; background: var(--c-ink); transition: background .3s; }
+.hp-item.is-on .hp-dot { background: var(--c-main); }
+
+.hp-year { display: block; margin: 0 0 16px; font: 400 68px/.9 var(--f-num); letter-spacing: -.04em; color: #fff; }
+#today .hp-year { font-size: 54px; color: var(--c-main); }
+.hp-text > p { max-width: 34em; margin: 0 0 10px; font: 400 17px/1.6 var(--f-sans); color: rgba(255, 255, 255, .8); text-wrap: pretty; }
+
+.hp-cta { display: inline-flex; align-self: flex-start; align-items: center; gap: 14px; height: 52px; margin-top: 14px; padding: 0 24px; border-radius: var(--radius-pill); background: var(--c-main); color: var(--c-ink); font: 700 15px var(--f-sans); transition: background .2s; }
+.hp-cta:hover { background: #fff; color: var(--c-ink); }
+
+/* Снимки и рисунки — над текстом на телефоне, напротив текста на десктопе. */
+.hp-media { position: relative; z-index: 1; order: -1; display: flex; justify-content: center; align-items: center; }
+.hp-item:not(.has-photo) .hp-media { justify-content: flex-end; }
+.hp-item.is-right:not(.has-photo) .hp-media { justify-content: flex-start; }
+
+/* Снимки — карточки в белых рамках с подписью, слегка повёрнуты (--tilt из History.jsx); встают ровнее,
+   когда до главы дочитали. Несколько снимков — внахлёст: на телефоне столбиком со сдвигом то влево,
+   то вправо, на десктопе два — столбиком, три и больше — по два в ряд. */
+.hp-photos { display: flex; flex-direction: column; width: 100%; }
+.hp-photo { width: 86%; margin: 0; padding: 8px 8px 0; border-radius: 8px; background: #fff; color: var(--c-ink); transform: rotate(calc(var(--tilt, 2deg) * 1.6)) scale(.94); transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+.hp-photo:nth-child(even) { align-self: flex-end; }
+.hp-photo + .hp-photo { margin-top: -18px; }
+.hp-photo.is-tall { width: 62%; }
+.hp-photos.is-1 .hp-photo { width: 92%; align-self: center; }
+.hp-item.is-on .hp-photo { transform: rotate(var(--tilt, 2deg)); }
+.hp-photo img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.hp-photo figcaption { padding: 9px 4px 11px; font: 400 13px/1.35 var(--f-sans); color: var(--c-body); text-wrap: pretty; }
+
+/* Год крупно на фоне главы — бледный, со стороны картинок, обрезается краем панели (как число на карточках главной). */
+.hp-item { position: relative; }
+.hp-ghost { position: absolute; z-index: 0; top: -70px; right: -36px; font: 400 150px/1 var(--f-num); letter-spacing: -.05em; color: rgba(255, 255, 255, .06); white-space: nowrap; pointer-events: none; user-select: none; }
+
+/* Иллюстрация к главе над годом — картинка-карточка в стиле иллюстраций сайта, со своим фоном.
+   Заглушка с описанием видна только в разработке. */
+.hp-drawing { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; margin: 0 0 56px; border-radius: 18px; background: var(--hp-deep); }
+.hp-drawing.is-stub { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 16px; border: 2px dashed rgba(255, 255, 255, .28); background: rgba(23, 65, 76, .45); font: 400 12px/1.4 var(--f-sans); color: rgba(255, 255, 255, .7); }
+.hp-drawing.is-stub b { font-weight: 700; color: var(--c-main); }
+
+/* leadPhoto: первый снимок крупно, остальные поменьше под ним. */
+.hp-photos.has-lead .hp-photo:first-child { position: relative; z-index: 2; width: 96%; align-self: center; }
+.hp-photos.has-lead .hp-photo:not(:first-child) { width: 64%; }
+
+/* Остановка на ленте (moment): небольшой год у точки и один крупный снимок, линия проходит за ним. */
+.hp-item.is-moment .hp-year { font-size: 48px; }
+.hp-item.is-moment .hp-photos.is-1 .hp-photo { width: 100%; }
+
+/* Снимок открывается на весь экран. */
+.hp-photo-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.hp-photo-open:focus-visible { outline: 3px solid var(--c-main); outline-offset: 3px; border-radius: 4px; }
+
+/* ===== Десктоп: главы зигзагом в две колонки ===== */
+@media (min-width: 861px) {
+  .hp-panel { margin-top: 66px; padding: 64px clamp(40px, 6vw, 96px) 140px; }
+  
+  .hp-line { margin-top: 110px; }
+  .hp-list { gap: 140px; }
+  .hp-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 110px); align-items: center; }
+  .hp-media { order: 0; min-height: 240px; }
+  .hp-item.is-right .hp-media { order: -1; }
+
+  .hp-text { padding-left: 0; }
+  .hp-year { font-size: clamp(88px, 9vw, 132px); }
+  #today .hp-year { font-size: clamp(64px, 6.4vw, 96px); }
+  .hp-year { margin-bottom: 22px; }
+  .hp-text p { font-size: 18px; }
+
+  .hp-photo { padding: 10px 10px 0; }
+  .hp-photos.is-1 .hp-photo { width: min(100%, 480px); }
+  .hp-item.is-moment .hp-year { font-size: 64px; margin-bottom: 0; }
+  /* Перед главой, к которой линия приходит волной через экран (FLIP_FROM в History.jsx), — место для петли. */
+  .hp-item.is-wave-in { margin-top: 220px; }
+  .hp-item.is-moment .hp-photos.is-1 .hp-photo { width: min(100%, 600px); }
+  .hp-photos.is-2 .hp-photo { width: 80%; }
+  .hp-photos.is-3 { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .hp-photos.is-3 .hp-photo { width: 50%; margin: -6px -4px; align-self: auto; }
+  .hp-photos.is-3 .hp-photo.is-tall { width: 40%; }
+  .hp-photos.has-lead .hp-photo:first-child { width: 100%; margin: 0 0 -10px; }
+  .hp-photos.has-lead .hp-photo:not(:first-child) { width: 48%; }
+  .hp-path path { stroke-width: 8; }
+  .hp-dot { left: -8px; top: -46px; width: 32px; height: 32px; border-width: 7px; }
+
+  .hp-ghost { top: -120px; right: -60px; font-size: clamp(220px, 24vw, 340px); }
+  .is-right .hp-ghost { right: auto; left: -60px; }
+
+  .hp-drawing { width: min(100%, 440px); margin-bottom: 72px; border-radius: 22px; }
+  .hp-drawing.is-stub { padding: 20px; font-size: 13px; }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-path path, .hp-dot, .hp-photo, .hp-back, .hp-cta { transition: none; }
+}

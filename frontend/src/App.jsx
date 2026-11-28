@@ -9,6 +9,7 @@ import SongDetail from './pages/SongDetail.jsx';
 import Media from './pages/Media.jsx';
 import Announcements from './pages/Announcements.jsx';
 import About from './pages/About.jsx';
+import History from './pages/History.jsx';
 import Donate from './pages/Donate.jsx';
 import Story from './pages/Story.jsx';
 
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/media" element={<Media />} />
         <Route path="/announcements" element={<Announcements />} />
         <Route path="/about" element={<About />} />
+        <Route path="/about/history" element={<History />} />
         <Route path="/donate" element={<Donate />} />
       </Route>
     </Routes>

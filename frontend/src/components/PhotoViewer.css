@@ -1,0 +1,36 @@
+/* Просмотр снимка на весь экран (PhotoViewer.jsx). */
+.pv { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 64px 16px 24px; }
+.pv-backdrop { position: absolute; inset: 0; background: rgba(20, 17, 18, .94); animation: pvFade .2s ease-out; }
+
+.pv-figure { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 100%; max-height: 100%; margin: 0; pointer-events: none; animation: pvIn .28s cubic-bezier(.2, .8, .2, 1); }
+.pv-figure img { display: block; max-width: 100%; max-height: calc(100dvh - 170px); width: auto; height: auto; border-radius: 6px; pointer-events: auto; }
+.pv-figure figcaption { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 46em; text-align: center; font: 400 15px/1.45 var(--f-sans); color: rgba(255, 255, 255, .85); pointer-events: auto; }
+.pv-count { font: 400 13px var(--f-sans); color: rgba(255, 255, 255, .5); }
+
+.pv-btn { position: absolute; z-index: 1; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: rgba(255, 255, 255, .12); color: #fff; font-size: 16px; cursor: pointer; transition: background .15s, color .15s; }
+.pv-btn:hover { background: var(--c-main); color: var(--c-ink); }
+.pv-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.pv-close { top: 12px; right: 12px; }
+/* Телефон: стрелки внизу по краям, подпись между ними; десктоп — по бокам, посередине высоты. */
+.pv-prev { left: 12px; bottom: 16px; }
+.pv-next { right: 12px; bottom: 16px; }
+
+@media (max-width: 860px) {
+  .pv { padding: 64px 12px 84px; }
+  .pv-figure img { max-height: calc(100dvh - 230px); }
+}
+
+@media (min-width: 861px) {
+  .pv { padding: 56px 96px 32px; }
+  .pv-prev, .pv-next { top: 50%; bottom: auto; transform: translateY(-50%); }
+  .pv-prev { left: 24px; }
+  .pv-next { right: 24px; }
+  .pv-close { top: 20px; right: 24px; }
+}
+
+@keyframes pvFade { from { opacity: 0; } }
+@keyframes pvIn { from { opacity: 0; transform: scale(.96); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-backdrop, .pv-figure { animation: none; }
+}
