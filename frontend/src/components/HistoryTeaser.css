@@ -1,30 +1,45 @@
-/* Блок «История церкви» на странице «О церкви» (HistoryTeaser.jsx) — «Круг замкнулся».
-   Без подложки, прямо на странице: фраза шрифтом Prata, голубая линия кругом. Сначала телефон, от 861px — десктоп. */
-.hc { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; min-height: 600px; padding: 96px 40px; color: var(--c-ink); }
+/* Блок «История церкви» на странице «О церкви» (HistoryTeaser.jsx) — «Открытка»: старая открытка Озерков,
+   по нажатию переворачивается, на обороте — история и адрес. Сначала телефон, от 861px — десктоп. */
+.hc { display: flex; flex-direction: column; align-items: center; gap: 36px; color: var(--c-ink); }
 
-/* Линия: начинается у точки слева внизу, обходит фразу с завитком и возвращается в неё (ringPath в HistoryTeaser.jsx). */
-.hc-ring { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.hc-ring path { fill: none; stroke: var(--c-main); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.hc.is-seen .hc-ring path { animation: hcDraw 2.8s cubic-bezier(.45, 0, .2, 1) .2s forwards; }
-@keyframes hcDraw { to { stroke-dashoffset: 0; } }
+/* Открытка появляется снизу, когда блок на экране; лежит чуть наискосок и переворачивается по оси Y. */
+.hc-card { width: min(100%, 900px); perspective: 2000px; cursor: pointer; opacity: 0; transform: translateY(40px); transition: opacity .7s, transform .9s cubic-bezier(.2, .8, .2, 1); }
+.hc.is-seen .hc-card { opacity: 1; transform: none; }
+.hc-inner { position: relative; min-height: 0; transform: rotate(-2deg); transform-style: preserve-3d; transition: transform .9s cubic-bezier(.6, 0, .2, 1), min-height .9s cubic-bezier(.6, 0, .2, 1); }
+.hc-card:hover .hc-inner { transform: rotate(-1deg) translateY(-4px); }
+.hc-card.is-back .hc-inner { min-height: var(--hc-back-h, 0); transform: rotate(1.5deg) rotateY(180deg); }
 
-/* Точка — там, где линия начинается и куда возвращается (первый узел ringPath: 14% × 84%). */
-.hc-dot { position: absolute; left: 14%; top: 83.9%; z-index: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 6px solid var(--c-main); border-radius: 50%; background: var(--c-bg); transition: background .4s 2.9s; }
-.hc.is-seen .hc-dot { background: var(--c-main); }
+/* Лицевая сторона — в потоке, с пропорциями открытки; оборот лежит поверх. На телефоне оборот выше лицевой —
+   перевёрнутая открытка вытягивается до его высоты (--hc-back-h из HistoryTeaser.jsx). Открытка лежит над страницей — у неё тень. */
+.hc-face { position: relative; margin: 0; overflow: hidden; border-radius: 8px; -webkit-backface-visibility: hidden; backface-visibility: hidden; box-shadow: 0 30px 60px -28px rgba(35, 31, 32, .45); }
+.hc-front { aspect-ratio: 1000 / 596; background: var(--c-panel); }
+.hc-front img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-.hc-in { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 760px; text-align: center; }
-.hc-quote { margin: 0; font: 400 28px/1.15 var(--f-num); letter-spacing: -.02em; text-wrap: balance; }
-.hc-text { max-width: 36em; margin: 0; font: 400 16px/1.6 var(--f-sans); color: var(--c-body); text-wrap: pretty; }
-.hc .about-cta { align-self: center; margin-top: 6px; }
+/* Оборот: слева текст «от руки» шрифтом Prata, справа строки адреса. */
+.hc-back { position: absolute; top: 0; left: 0; width: 100%; min-height: 100%; display: grid; gap: 22px; padding: 22px; background: #f7f4ee; transform: rotateY(180deg); }
+.hc-msg { display: flex; flex-direction: column; gap: 10px; }
+.hc-msg p { margin: 0; font: 400 15px/1.5 var(--f-num); color: var(--c-ink); }
+.hc-msg .hc-sign { font-size: 20px; color: var(--c-second); }
+.hc-addr { display: flex; flex-direction: column; justify-content: flex-end; }
+.hc-lines { display: flex; flex-direction: column; margin: 0; }
+.hc-lines span { padding: 10px 0 5px; border-bottom: 2px solid var(--c-line); font: 400 15px/1.2 var(--f-num); }
+
+.hc-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.hc .about-cta { align-self: auto; }
+.hc-flip { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border: 0; border-radius: var(--radius-pill); background: var(--c-panel); color: var(--c-ink); font: 700 15px var(--f-sans); cursor: pointer; transition: background .2s; }
+.hc-flip:hover { background: var(--c-panel-hover); }
+.hc-flip svg { transition: transform .5s; }
+.hc-flip:hover svg { transform: rotate(180deg); }
 
 @media (min-width: 861px) {
-  .hc { min-height: 580px; padding: 88px 120px; }
-  .hc-in { gap: 24px; }
-  .hc-quote { font-size: clamp(34px, 3.6vw, 48px); }
-  .hc-text { font-size: 17px; }
+  .hc-back { grid-template-columns: 1.15fr 1fr; gap: 40px; aspect-ratio: 1000 / 596; padding: 40px 44px; }
+  .hc-msg { justify-content: center; gap: 14px; }
+  .hc-msg p { font-size: 18px; }
+  .hc-msg .hc-sign { font-size: 26px; }
+  .hc-lines span { padding: 14px 0 6px; font-size: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hc-ring path, .hc.is-seen .hc-ring path { animation: none; stroke-dashoffset: 0; }
-  .hc-dot { transition: none; background: var(--c-main); }
+  .hc-card, .hc-inner, .hc-flip svg { transition: none; }
+  .hc-card { opacity: 1; transform: none; }
 }

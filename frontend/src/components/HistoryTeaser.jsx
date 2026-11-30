@@ -1,60 +1,25 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { curl } from '../curl.js';
+import { aboutPhotos } from '../data/aboutPhotos.js';
+import { t } from '../i18n.js';
 import LongArrow from './LongArrow.jsx';
 import './HistoryTeaser.css';
 
-const norm = ([x, y]) => {
-  const l = Math.hypot(x, y);
-  return [x / l, y / l];
-};
-
-// Круг вокруг фразы: узлы в долях ширины и высоты блока и направление линии в каждом.
-// Начинается и кончается в точке слева внизу (там стоит .hc-dot), идёт по часовой стрелке.
-// На широком блоке справа внизу, в пустом углу под текстом, — завиток, как у Анненкирхе.
-function ringPath(w, h) {
-  const nodes = [
-    { p: [0.14, 0.84], t: [-0.55, -0.83] },
-    { p: [0.06, 0.47], t: [0.1, -1] },
-    { p: [0.28, 0.13], t: [1, -0.25] },
-    { p: [0.64, 0.1], t: [1, 0.12] },
-    { p: [0.93, 0.42], t: [0.05, 1] },
-    { p: [0.74, 0.86], t: [-1, 0.1], curl: w >= 700 },
-    { p: [0.4, 0.92], t: [-1, -0.05] },
-    { p: [0.14, 0.84], t: [-0.55, -0.83] },
-  ].map((n) => ({ ...n, p: [n.p[0] * w, n.p[1] * h], t: norm(n.t) }));
-  const f = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-  let d = `M${f(nodes[0].p)}`;
-  let a = nodes[0];
-  for (let i = 1; i < nodes.length; i++) {
-    const b = nodes[i];
-    const len = Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]) * 0.38;
-    d += ` C${f([a.p[0] + a.t[0] * len, a.p[1] + a.t[1] * len])} ${f([b.p[0] - b.t[0] * len, b.p[1] - b.t[1] * len])} ${f(b.p)}`;
-    a = b;
-    if (b.curl) {
-      const c = curl(b.p, b.t, [0, -1], 64, 50, { lean: 0.2, back: 0.6 });
-      d += c.d;
-      a = { p: c.end, t: b.t };
-    }
-  }
-  return d;
-}
-
-// Блок «История церкви» на странице «О церкви» — «Круг замкнулся»: одна фраза о том, что церковь
-// вернулась в Озерки, где всё началось, и голубая линия (как на странице истории): она начинается
-// у точки, обходит фразу кругом с завитком и возвращается в ту же точку. Рисуется, когда блок появляется
-// на экране. Круг строится по настоящему размеру блока, чтобы петля не растягивалась.
+// Блок «История церкви» на странице «О церкви» — «Открытка»: старая открытка Озерков с Троицкой церковью,
+// которая с 1961 года — дом нашей церкви. По нажатию открытка переворачивается: на обороте — коротко история
+// и адрес церкви.
 export default function HistoryTeaser() {
   const ref = useRef(null);
+  const backRef = useRef(null);
   const [seen, setSeen] = useState(false);
-  const [box, setBox] = useState(null);
+  const [back, setBack] = useState(false);
+  const [backH, setBackH] = useState(0);
 
-  useLayoutEffect(() => {
-    const el = ref.current;
+  // Высота оборота: на телефоне он выше лицевой стороны, и перевёрнутая открытка вытягивается до неё.
+  useEffect(() => {
+    const el = backRef.current;
     if (!el) return undefined;
-    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
-    measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver(() => setBackH(el.offsetHeight));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -72,18 +37,40 @@ export default function HistoryTeaser() {
     return () => io.disconnect();
   }, []);
 
-  return (
-    <section className={`about-section hc${seen ? ' is-seen' : ''}`} id="history" ref={ref} aria-labelledby="hc-title">
-      {box && (
-        <svg className="hc-ring" viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
-          <path d={ringPath(box.w, box.h)} pathLength="1" />
-        </svg>
-      )}
-      <span className="hc-dot" aria-hidden="true" />
+  const flip = () => setBack((b) => !b);
 
-      <div className="hc-in">
-        <h2 className="hc-quote" id="hc-title">Церковь вернулась туда, где всё началось, — в Озерки.</h2>
-        <p className="hc-text">У Шуваловского озера в Озерках прошло первое крещение баптистов Петербурга. Почти сто лет спустя, после собраний по всему городу и лет на Охте, церковь получила свой дом в тех же Озерках.</p>
+  return (
+    <section ref={ref} className={`about-section hc${seen ? ' is-seen' : ''}`} id="history" aria-labelledby="hc-title">
+      {/* Заголовок не виден — открытка говорит сама за себя; он нужен экранным дикторам и структуре страницы. */}
+      <h2 className="visually-hidden" id="hc-title">Привет из Озерков</h2>
+
+      <div className={`hc-card${back ? ' is-back' : ''}`} onClick={flip}>
+        <div className="hc-inner" style={{ '--hc-back-h': `${backH}px` }}>
+          <figure className="hc-face hc-front" aria-hidden={back}>
+            <img src={aboutPhotos.postcard.src} alt={t(aboutPhotos.postcard.caption)} loading="lazy" />
+          </figure>
+          <div className="hc-face hc-back" ref={backRef} aria-hidden={!back}>
+            <div className="hc-msg">
+              <p>В 1864 году у Шуваловского озера миссионер Иоганн Онкен крестил первых шестерых баптистов Петербурга.</p>
+              <p>Здесь началась история баптистов Петербурга — и сюда же, почти через сто лет, вернулась церковь. В 1961 году она получила свой дом — ту самую Троицкую церковь с открытки.</p>
+              <p className="hc-sign">Круг замкнулся.</p>
+            </div>
+            <div className="hc-addr">
+              <p className="hc-lines">
+                <span>Санкт-Петербург</span>
+                <span>Озерки, Поклонная гора</span>
+                <span>Большая Озёрная, 27</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="hc-actions">
+        <button type="button" className="hc-flip" aria-pressed={back} onClick={flip}>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9a6 6 0 0 1 10.5-4M15 9a6 6 0 0 1-10.5 4M13.5 1.5V5H10M4.5 16.5V13H8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          {back ? 'Лицевая сторона' : 'Перевернуть открытку'}
+        </button>
         <Link to="/about/history" className="about-cta">
           Читать историю
           <LongArrow width={22} stroke={3} />
