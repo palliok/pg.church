@@ -4,17 +4,11 @@ import Scene from '../components/Scene.jsx';
 import StoryFilm from '../components/StoryFilm.jsx';
 import { stories } from '../data/stories.js';
 
-const Arrow = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 18 18 6M8 6h10v10" />
-  </svg>
-);
-
 export default function Story() {
   const { slug } = useParams();
   const st = stories[slug];
   // Истории с картинами — полноэкранным «фильмом», остальные — комиксом.
-  if (st?.film) return <StoryFilm key={slug} story={st} others={Object.entries(stories).filter(([k]) => k !== slug)} />;
+  if (st?.film) return <StoryFilm key={slug} story={st} />;
   return <StoryComic slug={slug} st={st} />;
 }
 
@@ -52,7 +46,6 @@ function StoryComic({ slug, st }) {
   }, [slug]);
 
   if (!st) return <Navigate to="/" replace />;
-  const others = Object.entries(stories).filter(([k]) => k !== slug);
 
   return (
     <div className="st" ref={box} key={slug}>
@@ -82,24 +75,14 @@ function StoryComic({ slug, st }) {
               <span className="no">{i + 1}</span>
             </div>
             <div className="pn-cap">
-              <small>{p.tag}</small>
-              <h2>{p.title}</h2>
-              <p>{p.text}</p>
+              {p.tag && <small>{p.tag}</small>}
+              {p.title && <h2>{p.title}</h2>}
+              {[].concat(p.text).map((x) => <p key={x}>{x}</p>)}
             </div>
           </section>
         ))}
 
         <section className="fin">
-          <h3>Читай дальше</h3>
-          {others.map(([k, o]) => (
-            <Link key={k} to={`/story/${k}`} className="fin-card" style={{ background: o.bg }}>
-              <span>
-                <small>{o.kicker}</small>
-                <b>{o.title}</b>
-              </span>
-              <span className="fin-go"><Arrow /></span>
-            </Link>
-          ))}
           <Link to="/" className="fin-home">На главную</Link>
         </section>
       </div>

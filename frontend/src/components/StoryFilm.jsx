@@ -23,7 +23,7 @@ function Art({ frame }) {
   );
 }
 
-export default function StoryFilm({ story, others }) {
+export default function StoryFilm({ story }) {
   const box = useRef(null);
   const stage = useRef(null);
   const navigate = useNavigate();
@@ -126,9 +126,9 @@ export default function StoryFilm({ story, others }) {
                 </>
               ) : (
                 <div className="sf-text">
-                  <span className="sf-kicker">{pad(j)} · {fr.tag}</span>
+                  <span className="sf-kicker">{pad(j)}{fr.tag && ` · ${fr.tag}`}</span>
                   <h2 className="sf-title">{fr.title}</h2>
-                  <p className="sf-body">{fr.text}</p>
+                  {[].concat(fr.text).map((x) => <p key={x} className="sf-body">{x}</p>)}
                   {fr.ref && <span className="sf-ref">{fr.ref}</span>}
                 </div>
               )}
@@ -144,7 +144,7 @@ export default function StoryFilm({ story, others }) {
               {frames.map((fr, j) => (
                 <button key={j} type="button" className={j === active ? 'is-on' : ''} onClick={() => go(j)} aria-current={j === active ? 'step' : undefined}>
                   <i />
-                  <span>{fr.cover ? 'Начало' : fr.tag}</span>
+                  <span>{fr.cover ? 'Начало' : fr.tag ?? fr.title}</span>
                 </button>
               ))}
             </nav>
@@ -164,12 +164,6 @@ export default function StoryFilm({ story, others }) {
             <small>Знакомство</small>
             <b>О церкви</b>
           </Link>
-          {others.map(([k, o]) => (
-            <Link key={k} to={`/story/${k}`} className="sf-fin-card">
-              <small>{o.kicker}</small>
-              <b>{o.title}</b>
-            </Link>
-          ))}
         </div>
         <Link to="/" className="sf-fin-home">На главную</Link>
       </footer>

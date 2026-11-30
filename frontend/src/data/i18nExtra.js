@@ -5,14 +5,32 @@ const trStories = {
   jesus: {
     title: 'Who is Jesus?', lead: 'The story that changed the world — in pictures.',
     panels: [
-      ['Beginning', 'God loves people', 'God made the world and people to live close to them. People drifted away from Him — and He promised to send a Savior.'],
-      ['The news', 'An angel visits Mary', 'In little Nazareth an angel appears to young Mary: she will have a Son — Jesus, “God saves.” She answers: “Let it be so.”'],
-      ['Birth', 'Born in Bethlehem', 'Not in a palace but in a stable: there was no room in the house for Mary and Joseph. This is how the King came into the world — quietly and simply.'],
-      ['The road', 'The ministry begins', 'Thirty-year-old Jesus comes to the Jordan River and is baptized. A voice from heaven says: “You are My beloved Son.”'],
-      ['Teacher', 'He taught and healed', 'By the Sea of Galilee and on the hills, Jesus taught people to love even their enemies, healed the sick and invited everyone to follow Him.'],
-      ['The cross', 'He gave His life for us', 'Jesus was condemned and crucified. He went willingly, to take our mistakes on Himself and open the way to God.'],
-      ['Victory', 'He is risen!', 'On the third day the women came to the tomb — and found it empty. Jesus is alive! Death is defeated.'],
-      ['For you', 'He is calling you', 'Jesus is alive and today invites everyone: “Follow Me.” This is the start of a new story — yours.'],
+      ['Creation', null, '“In the beginning, God created the heavens and the earth…” This is how the greatest book in human history begins — the Bible.'],
+      ['Creation', null, 'One God in three Persons — Father, Son and Holy Spirit — lived in eternal, blessed fellowship with one another and needed no one.'],
+      ['Creation', null, 'But in His wisdom and love God created the whole world, and made man in His own image and likeness, so that man would know God, love Him, glorify Him and rejoice in fellowship with Him.'],
+      ['Creation', null, 'The world God created was perfect: there was no suffering and no death in it.'],
+      ['The Fall', null, 'But the first people, Adam and Eve, rebelled against God. They broke His commandment and wanted to live independently of their Creator.'],
+      ['The Fall', null, 'This is how sin entered the world, and with sin came death, pain and suffering.'],
+      ['The Fall', null, 'Since then all people are born sinners. Every person sins in thought, word and deed, and deserves God’s just judgment.'],
+      ['The Fall', null, 'A holy and righteous God cannot leave evil unpunished. So one day every person will stand before God and give an account of their life.'],
+      ['The Fall', null, 'Neither good deeds, nor religion, nor efforts to become better can help a person receive forgiveness of sins and be reconciled to God.'],
+      ['The Promise', null, 'But in His love God did not leave man without hope. Right after the Fall, God gave people a promise: One would come who would crush the power of sin and death.'],
+      ['The Promise', null, 'Throughout history God revealed His promise ever more clearly. He chose the people of Israel, gave them His Law, and through the prophets announced the coming Savior — the Messiah, God’s Anointed One.'],
+      ['The Promise', null, 'The Messiah was to come from God, establish God’s Kingdom, free people from the power of sin and bring salvation. God’s prophets foretold His birth, His righteousness, suffering, death, resurrection and future reign.'],
+      ['The Promise', null, 'And at last, at the time God appointed, His promise was fulfilled: Jesus Christ came into the world.'],
+      ['The Fulfillment', null, 'Jesus Christ is not just a great teacher or a good man. He is the eternal Son of God, true God, who became truly man. He was born of the Virgin Mary, lived among people and fulfilled the Father’s will in everything.'],
+      ['The Fulfillment', null, 'Jesus lived a perfectly sinless life. He proclaimed God’s Kingdom, called people to repentance and faith, and did works that bore witness that He is the promised Messiah and Lord.'],
+      ['The Fulfillment', null, 'Christ came into the world to save sinners: “For the Son of Man came to seek and to save the lost” (Luke 19:10).'],
+      ['The Fulfillment', null, 'Jesus went to the cross willingly. There He bore the punishment for sin that all people deserve.'],
+      ['The Fulfillment', null, 'Christ, innocent and righteous, died in the place of sinners, so that the guilty could be forgiven and reconciled to God. “Christ died for our sins in accordance with the Scriptures” (1 Corinthians 15:3).'],
+      ['The Fulfillment', null, 'On the third day Jesus Christ rose from the dead. The resurrection confirmed that He truly is the Son of God and the Messiah, and that death could not hold Him.'],
+      ['The Fulfillment', null, 'Because Christ rose, a sinner can receive justification, new life and hope of their own resurrection.'],
+      ['The Fulfillment', null, 'After the resurrection Christ ascended into heaven and reigns as Lord. He promised to come again, raise the dead, carry out the final judgment and establish His eternal Kingdom.'],
+      ['Salvation', null, 'Salvation is God’s gift, not a reward for human merit. No one can save themselves. Salvation is possible only through Jesus Christ and His perfect sacrifice.'],
+      ['Salvation', null, 'God calls all people to repent and believe in Jesus Christ, and so to be reconciled to God and receive forgiveness of sins and the gift of eternal life.'],
+      ['Salvation', null, 'Repentance is not just regret over bad deeds. It is turning from sin to God, admitting your guilt and wanting to live under Christ’s rule.'],
+      ['Salvation', null, 'Faith is not just agreeing that Jesus Christ existed. It is complete trust in Christ as your only Savior, and submission to Him as Lord.'],
+      ['Salvation', null, 'To everyone who believes in Jesus Christ as Lord and Savior, God gives a new life, full of meaning and made for God’s glory! Amen.'],
     ],
   },
   christmas: {
@@ -43,9 +61,11 @@ Object.entries(trStories).forEach(([slug, tr]) => {
   storyEN[s.title] = tr.title;
   storyEN[s.lead] = tr.lead;
   s.panels.forEach((p, i) => {
-    storyEN[p.tag] = tr.panels[i][0];
-    storyEN[p.title] = tr.panels[i][1];
-    storyEN[p.text] = tr.panels[i][2];
+    const [tag, title, text] = tr.panels[i];
+    if (p.tag) storyEN[p.tag] = tag;
+    if (p.title) storyEN[p.title] = title;
+    // Текст кадра — строка или массив абзацев; перевод — того же вида.
+    [].concat(p.text).forEach((x, j) => { storyEN[x] = [].concat(text)[j]; });
   });
 });
 
