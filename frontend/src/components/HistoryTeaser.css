@@ -1,6 +1,6 @@
 /* Блок «История церкви» на странице «О церкви» (HistoryTeaser.jsx) — «Круг замкнулся».
-   Светлая подложка сайта, фраза шрифтом Prata, голубая линия кругом. Сначала телефон, от 861px — десктоп. */
-.hc { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; min-height: 600px; padding: 96px 40px; border-radius: 30px; background: var(--c-panel); color: var(--c-ink); }
+   Без подложки, прямо на странице: фраза шрифтом Prata, голубая линия кругом. Сначала телефон, от 861px — десктоп. */
+.hc { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; min-height: 600px; padding: 96px 40px; color: var(--c-ink); }
 
 /* Линия: начинается у точки слева внизу, обходит фразу с завитком и возвращается в неё (ringPath в HistoryTeaser.jsx). */
 .hc-ring { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -9,7 +9,7 @@
 @keyframes hcDraw { to { stroke-dashoffset: 0; } }
 
 /* Точка — там, где линия начинается и куда возвращается (первый узел ringPath: 14% × 84%). */
-.hc-dot { position: absolute; left: 14%; top: 83.9%; z-index: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 6px solid var(--c-main); border-radius: 50%; background: var(--c-panel); transition: background .4s 2.9s; }
+.hc-dot { position: absolute; left: 14%; top: 83.9%; z-index: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 6px solid var(--c-main); border-radius: 50%; background: var(--c-bg); transition: background .4s 2.9s; }
 .hc.is-seen .hc-dot { background: var(--c-main); }
 
 .hc-in { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 760px; text-align: center; }

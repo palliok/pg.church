@@ -1,0 +1,52 @@
+/* Текст с разными шрифтами, капсулами и картинками в строке (components/InlineRich.jsx). Размеры вставок — в em,
+   чтобы росли вместе с текстом. Обёртка текста — .bq-rich; появление — у предка .bq-reveal, запуск — .is-seen,
+   задержка — --bq-delay, шаг между словами — --bq-step. */
+.bq-u { display: inline-block; vertical-align: baseline; }
+/* Части без пробела между ними — без переноса строки. */
+.bq-keep { white-space: nowrap; }
+
+/* ===== Появление: слово выезжает из-под маски, как заголовок обложки «О церкви», вставки «впрыгивают» ===== */
+.bq-word { overflow: clip; overflow-clip-margin: .25em; }
+.bq-word > * { display: inline-block; }
+.bq-reveal:not(.is-seen) .bq-word > * { transform: translateY(115%); }
+.bq-reveal.is-seen .bq-word > * { animation: bq-rise .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--bq-delay, 0s) + var(--i) * var(--bq-step, 45ms)); }
+.bq-reveal:not(.is-seen) .bq-pop { transform: scale(0) rotate(-12deg); }
+.bq-reveal.is-seen .bq-pop { animation: bq-pop .7s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--bq-delay, 0s) + .35s + var(--i) * var(--bq-step, 45ms)); }
+
+/* ===== Выделенные слова ===== */
+/* Ссылка при наведении и фокусе — под словом плашка фирменного голубого, как маркером.
+   Плашка — фоном с тенью того же цвета: выступает за буквы, но строку не сдвигает. */
+.bq-link { color: inherit; border-radius: .18em; transition: background-color .25s, box-shadow .25s; }
+.bq-link:hover { color: inherit; }
+.bq-link:focus-visible { outline: none; }
+a.bq-link:hover, a.bq-link:focus-visible { background: var(--c-main); box-shadow: 0 0 0 .1em var(--c-main); }
+/* Prata. */
+.bq-link.is-serif { font: 400 1.1em/1 var(--f-num); letter-spacing: -.04em; }
+/* Контурная капсула; ссылка при наведении заливается голубым. */
+.bq-link.is-pill { display: inline-block; white-space: nowrap; padding: .02em .34em .06em; border: .055em solid currentColor; border-radius: 999px; line-height: 1.02; }
+a.bq-link.is-pill:hover, a.bq-link.is-pill:focus-visible { box-shadow: none; }
+/* Курсив с засечками. */
+.bq-link.is-italic { font: italic 400 1.08em/1 'PT Serif', serif; letter-spacing: -.03em; }
+.bq-link.is-plain { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; text-decoration-skip-ink: none; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+.bq-link.is-plain:hover { text-decoration-color: currentColor; }
+
+/* ===== Вставки ===== */
+.bq-cross { display: inline-block; width: .62em; height: .78em; margin: 0 .04em; vertical-align: -.02em; fill: var(--c-main); }
+
+/* Картина в капсуле или кружке; когда курсор на тексте, капсула раздвигается, кружок поворачивается.
+   Капсула шире — картина крупнее и обрезается сверху и снизу, поэтому кадр прижат к верху (pos в InlineRich.jsx). */
+.bq-img { display: inline-block; margin: 0 .12em; vertical-align: -.16em; }
+.bq-pic { display: block; border: .055em solid currentColor; background: center / cover no-repeat var(--c-ink); transition: width .45s cubic-bezier(.2, .8, .2, 1), transform .45s cubic-bezier(.2, .8, .2, 1); }
+.bq-img.is-pill .bq-pic { width: 2.3em; height: 1em; border-radius: 999px; }
+.bq-rich:hover .bq-img.is-pill .bq-pic { width: 3.1em; }
+.bq-img.is-circle { vertical-align: -.2em; }
+.bq-img.is-circle .bq-pic { width: 1.12em; height: 1.12em; border-radius: 50%; }
+.bq-rich:hover .bq-img.is-circle .bq-pic { transform: rotate(-12deg) scale(1.08); }
+
+@keyframes bq-rise { from { transform: translateY(115%); } to { transform: none; } }
+@keyframes bq-pop { from { transform: scale(0) rotate(-12deg); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bq-reveal .bq-word > *, .bq-reveal .bq-pop { transform: none !important; animation: none !important; }
+  .bq-pic, .bq-link { transition: none; }
+}

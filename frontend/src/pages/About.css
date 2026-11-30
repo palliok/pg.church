@@ -1,5 +1,5 @@
-/* Страница «О церкви»: обложка с видео, блок истории (components/HistoryTeaser.jsx, сама история — pages/History.jsx), призвание на тёмном поле, «Приходите».
-   Шрифты сайта: Arimo — заголовки и текст, Prata — годы.
+/* Страница «О церкви»: обложка с видео, блок истории (components/HistoryTeaser.jsx, сама история — pages/History.jsx), «Во что мы верим» (components/BeliefsTeaser.jsx), «Приходите».
+   Шрифты сайта: Arimo — заголовки и текст, Prata — годы и пункты веры.
    Сначала телефон, от 861px — десктоп. */
 .about { display: flex; flex-direction: column; gap: 80px; }
 .about-section { scroll-margin-top: 20px; }
@@ -49,15 +49,6 @@
 
 /* Блок «История церкви» — components/HistoryTeaser.css. */
 
-/* ===== Призвание: тёмное поле, девиз и семь пунктов ===== */
-.about-calling { display: flex; flex-direction: column; gap: 36px; padding: 32px 22px 36px; border-radius: 30px; background: var(--c-ink); color: #fff; }
-.about-calling .about-h2 { color: #fff; }
-.about-calling-intro { margin: 16px 0 0; font: 400 16px/1.5 var(--f-sans); color: var(--c-white-70); }
-.about-calling-list { display: flex; flex-direction: column; gap: 26px; margin: 0; padding: 0; list-style: none; }
-.about-calling-list li { display: flex; flex-direction: column; gap: 6px; }
-.about-calling-word { font: 700 22px/1.1 var(--f-sans); letter-spacing: -.03em; }
-.about-calling-list p { margin: 0; font: 400 17px/1.55 var(--f-sans); color: var(--c-white-70); text-wrap: pretty; }
-
 /* ===== Приходите: вход в церковь, адрес и беседы ===== */
 .about-visit { display: flex; flex-direction: column; gap: 20px; }
 .about-visit-side { display: flex; flex-direction: column; gap: 16px; }
@@ -78,13 +69,6 @@
   .about-cover-toggle { top: auto; right: 24px; bottom: 24px; }
 
   /* Хроника слева, снимок справа — закреплён под шапкой, пока читается история. */
-
-  .about-calling { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 96px); padding: 64px clamp(40px, 5vw, 72px); }
-  .about-calling-head { position: sticky; top: 40px; align-self: start; }
-  .about-calling-intro { margin-top: 24px; font-size: 17px; }
-  .about-calling-list { gap: 34px; padding-top: 6px; }
-  .about-calling-list li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
-  .about-calling-word { font-size: 24px; }
 
   .about-visit { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px 32px; }
   .about-visit-side { gap: 20px; }

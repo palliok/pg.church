@@ -1,0 +1,31 @@
+/* Блок «Во что мы верим» на странице «О церкви» (components/BeliefsTeaser.jsx): большая фраза на светло-голубом
+   поле. Выделенные слова, капсулы, картинки в строке и их появление — components/InlineRich.css.
+   Сначала телефон, от 861px — десктоп. */
+.bq {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 44px 20px 40px;
+  border-radius: 30px;
+  /* Светлое поле фирменного голубого — вода, первое крещение у озера в Озерках. */
+  background: color-mix(in srgb, var(--c-main) 22%, #fff);
+  color: var(--c-ink);
+  text-align: center;
+}
+
+.bq-text { max-width: 19em; margin: 0; font: 700 26px/1.26 var(--f-sans); letter-spacing: -.045em; text-wrap: balance; }
+
+.bq-cta { display: inline-flex; align-items: center; gap: 14px; height: 52px; padding: 0 24px; border-radius: var(--radius-pill); background: var(--c-ink); color: #fff; font: 700 15px var(--f-sans); transition: background .2s, color .2s; }
+.bq-cta:hover { background: #fff; color: var(--c-ink); }
+.bq-cta svg { transition: transform .2s; }
+.bq-cta:hover svg { transform: translateX(4px); }
+
+@media (min-width: 861px) {
+  .bq { gap: 44px; padding: 80px clamp(40px, 6vw, 110px) 72px; }
+  .bq-text { max-width: 21em; font-size: clamp(40px, 4.3vw, 64px); line-height: 1.2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bq-cta, .bq-cta svg { transition: none; }
+}
