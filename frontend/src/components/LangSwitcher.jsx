@@ -58,7 +58,13 @@ function Flag({ code }) {
 
 // Переключатель языка в шапке: таблетка с флажком текущего языка и список остальных.
 // Смена языка — переход на тот же адрес с другим префиксом и полной перезагрузкой, как и раньше.
+// Пока переводы не готовы, на сайте его нет — только в разработке; адреса /en/… и /ky/… работают.
 export default function LangSwitcher() {
+  if (!import.meta.env.DEV) return null;
+  return <LangSwitcherMenu />;
+}
+
+function LangSwitcherMenu() {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const menuId = useId();
