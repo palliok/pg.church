@@ -28,12 +28,13 @@ const TABS = [
     ],
   },
   {
-    key: 'songs', to: '/songs', label: 'Сборник песен',
+    // Храм с крестом; сборник песен — в меню.
+    key: 'about', to: '/about', label: 'О церкви',
     icon: [
-      <path key="1" d="M9 17.5V5.5l11-2v12" />,
-      <path key="2" d="M9 9.5l11-2" />,
-      <circle key="3" cx="6.5" cy="17.5" r="2.5" />,
-      <circle key="4" cx="17.5" cy="15.5" r="2.5" />,
+      <path key="1" d="M12 2.5v5M10 4.5h4" />,
+      <path key="2" d="M5 20.5v-9l7-4 7 4v9" />,
+      <path key="3" d="M10 20.5v-3.5a2 2 0 0 1 4 0v3.5" />,
+      <path key="4" d="M3 20.5h18" />,
     ],
   },
 ];
