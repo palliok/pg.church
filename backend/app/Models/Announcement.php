@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'title', 'body', 'important', 'is_main', 'when_type', 'event_date', 'event_date_end', 'deadline', 'weekday', 'weekly_time',
     'when_note', 'event_id', 'place', 'links', 'links_text', 'main_action', 'main_link', 'main_choice', 'contact_name', 'contact_phone',
-    'published_at', 'visible_until', 'is_published',
+    'published_at', 'visible_until', 'is_published', 'send_push',
 ])]
 class Announcement extends Model
 {
@@ -43,6 +43,8 @@ class Announcement extends Model
             'published_at' => 'datetime',
             'visible_until' => 'date',
             'is_published' => 'boolean',
+            'send_push' => 'boolean',
+            'push_sent_at' => 'datetime',
         ];
     }
 

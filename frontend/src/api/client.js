@@ -28,3 +28,21 @@ export async function apiGet(path, { signal } = {}) {
   if (!response.ok) throw new ApiError(response.status);
   return (await response.json()).data;
 }
+
+// Запись в API (подписка на уведомления): JSON в теле, ответ — содержимое data.
+export async function apiSend(method, path, body) {
+  if (USE_MOCKS) {
+    const { mockSend } = await import('./mocks.js');
+    const { status, data } = await mockSend(method, path, body);
+    if (status !== 200) throw new ApiError(status);
+    return data;
+  }
+
+  const response = await fetch(BASE_URL + path, {
+    method,
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new ApiError(response.status);
+  return (await response.json()).data;
+}

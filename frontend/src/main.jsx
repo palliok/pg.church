@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import ChurchProvider from './api/ChurchProvider.jsx';
+import { registerPushWorker } from './api/push.js';
 import { getLang, translatePage } from './i18n.js';
 import './styles/global.css';
 import './styles/pages.css';
@@ -17,6 +18,8 @@ function Root() {
     </ChurchProvider>
   );
 }
+
+registerPushWorker();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

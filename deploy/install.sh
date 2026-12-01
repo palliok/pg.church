@@ -132,6 +132,7 @@ for seeder in AdminUserSeeder SettingSeeder DonationAccountSeeder; do
     as_app "docker compose exec -T app php artisan db:seed --class=$seeder --force"
 done
 as_app "docker compose exec -T app php artisan songs:import"
+as_app "docker compose exec -T app php artisan push:keys"
 as_app "docker compose exec -T app php artisan optimize"
 
 step "Фронтенд: сборка"

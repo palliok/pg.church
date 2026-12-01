@@ -45,4 +45,31 @@ return [
 
     'stream_token' => env('STREAM_API_TOKEN'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Push-уведомления (Web Push)
+    |--------------------------------------------------------------------------
+    |
+    | Ключи VAPID, которыми сайт подписывает уведомления. Создаёт их команда
+    | php artisan push:keys (её запускают deploy/install.sh и update.sh).
+    | Смена ключей отключает все подписки — браузерам придётся подписаться заново.
+    | subject — контакт для push-сервисов (https-адрес сайта или mailto:).
+    | hosts — домены push-сервисов браузеров, на которые сайт согласен
+    | отправлять уведомления (с поддоменами); свои — через PUSH_HOSTS.
+    |
+    */
+
+    'push' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT') ?: rtrim(env('SITE_URL', 'http://localhost:5173'), '/'),
+        'hosts' => [
+            'googleapis.com',
+            'mozilla.com',
+            'push.apple.com',
+            'notify.windows.com',
+            ...array_filter(array_map('trim', explode(',', (string) env('PUSH_HOSTS', '')))),
+        ],
+    ],
+
 ];

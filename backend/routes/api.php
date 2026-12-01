@@ -6,13 +6,14 @@ use App\Http\Controllers\Api\ChurchController;
 use App\Http\Controllers\Api\DonationController;
 use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\PostController;
+use App\Http\Controllers\Api\PushController;
 use App\Http\Controllers\Api\SongController;
 use App\Http\Controllers\Api\StoryController;
 use App\Http\Controllers\Api\StreamController;
 use App\Http\Middleware\EnsureStreamToken;
 use Illuminate\Support\Facades\Route;
 
-// Публичный API для фронтенда (только чтение). Числовые идентификаторы ограничены
+// Публичный API для фронтенда (только чтение, кроме /stream и подписки на уведомления). Числовые идентификаторы ограничены
 // диапазоном bigint, чтобы мусор в адресе давал 404, а не ошибку базы данных.
 Route::prefix('v1')->where(array_fill_keys(['event', 'song', 'post', 'account'], '[0-9]{1,18}'))->group(function () {
     Route::get('church', ChurchController::class);
@@ -24,6 +25,13 @@ Route::prefix('v1')->where(array_fill_keys(['event', 'song', 'post', 'account'],
         Route::post('stream', [StreamController::class, 'store']);
         Route::put('stream', [StreamController::class, 'update']);
         Route::delete('stream', [StreamController::class, 'destroy']);
+    });
+
+    // Подписка браузера на push-уведомления — без ключа, её делает любой посетитель (см. PushController).
+    Route::get('push', [PushController::class, 'show']);
+    Route::middleware('throttle:20,1')->group(function () {
+        Route::post('push/subscriptions', [PushController::class, 'store']);
+        Route::delete('push/subscriptions', [PushController::class, 'destroy']);
     });
 
     Route::get('donation', [DonationController::class, 'index']);

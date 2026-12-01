@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AnnouncementWhen;
+use App\Enums\PushReminder;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,6 +18,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'title', 'tag', 'notice', 'starts_at', 'ends_at', 'all_day', 'place', 'address', 'description',
     'is_main', 'has_stream', 'stream_url', 'links', 'links_text', 'main_link', 'main_choice', 'is_published', 'calendar_source_id', 'external_uid',
+    'push_reminder',
 ])]
 class Event extends Model
 {
@@ -38,6 +40,8 @@ class Event extends Model
             'is_published' => 'boolean',
             'links' => 'array',
             'main_link' => 'integer',
+            'push_reminder' => PushReminder::class,
+            'push_sent_at' => 'datetime',
         ];
     }
 
@@ -45,12 +49,17 @@ class Event extends Model
      * Основной ссылкой может быть только одна из существующих, иначе её нет.
      * Удалённое событие (например, пропавшее из календаря при синхронизации) обнуляет связь у объявлений.
      * Объявлениям без своей даты срок показа ставится по дню события, иначе они висели бы бессрочно.
+     * Перенесли событие или поменяли срок напоминания — напоминание уйдёт заново, к новому сроку.
      */
     protected static function booted(): void
     {
         static::saving(function (Event $event) {
             if (! isset(($event->links ?? [])[$event->main_link ?? -1])) {
                 $event->main_link = null;
+            }
+
+            if ($event->isDirty(['starts_at', 'all_day', 'push_reminder'])) {
+                $event->push_sent_at = null;
             }
         });
 
@@ -109,6 +118,14 @@ class Event extends Model
         }
 
         return $this->ends_at?->copy() ?? $this->starts_at->copy()->addMinutes(config('church.event_duration'));
+    }
+
+    /**
+     * Когда напомнить подписчикам; null — напоминание не нужно.
+     */
+    public function pushRemindAt(): ?Carbon
+    {
+        return $this->push_reminder?->remindAt($this->starts_at, $this->all_day);
     }
 
     /**

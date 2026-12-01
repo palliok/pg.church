@@ -2,6 +2,7 @@ import { t } from '../i18n.js';
 import { NavLink, useNavigate } from 'react-router-dom';
 import ChurchBrand from './ChurchBrand.jsx';
 import LangSwitcher from './LangSwitcher.jsx';
+import NotifyButton from './NotifyButton.jsx';
 
 const NAV_ITEMS = [
   { to: '/', label: t('Главная'), end: true },
@@ -57,6 +58,7 @@ export default function Header() {
       </nav>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <NotifyButton />
         <LangSwitcher />
         <NavLink to="/donate" className="pill-btn" style={{ background: 'var(--c-main)', color: 'var(--c-ink)', fontSize: 12, padding: '11px 20px' }}>
           Поддержать

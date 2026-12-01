@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\SettingType;
+use App\Services\Push\PushSender;
 use App\Support\Phone;
+use App\Support\StreamLinks;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -28,12 +30,22 @@ class Setting extends Model
 
     /**
      * Телефон хранится в едином виде «+7 (911) 123-45-67», как бы его ни ввели.
+     * Появилась первая ссылка на трансляцию (из админки или от Telegram-бота) — подписчикам
+     * уходит «В эфире». Рассылка — после ответа, чтобы бот и админка не ждали push-сервисы.
      */
     protected static function booted(): void
     {
         static::saving(function (self $setting) {
             if ($setting->type === SettingType::Phone) {
                 $setting->value = Phone::format($setting->value);
+            }
+        });
+
+        static::saved(function (self $setting) {
+            if ($setting->key === 'stream_links'
+                && StreamLinks::parse($setting->getOriginal('value')) === []
+                && StreamLinks::parse($setting->value) !== []) {
+                dispatch(fn () => app(PushSender::class)->live())->afterResponse();
             }
         });
     }

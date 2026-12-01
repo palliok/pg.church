@@ -1,6 +1,7 @@
 import { cloneElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import LongArrow from './LongArrow.jsx';
+import NotifyModal, { BellIcon } from './NotifyModal.jsx';
 import './TabBar.css';
 
 // Нижняя панель на телефоне по макету design_handoff_tabbar_5a: 4 вкладки, бургер в центре и меню на весь экран.
@@ -88,6 +89,8 @@ export default function TabBar() {
   const menuOpen = menuAt === pathname;
   const setMenuOpen = (open) => setMenuAt(open ? pathname : null);
   const [drawing, setDrawing] = useState(null);
+  const [notifyOpen, setNotifyOpen] = useState(false);
+  const closeNotify = useCallback(() => setNotifyOpen(false), []);
   const active = menuOpen ? null : activeTab(pathname);
 
   const barRef = useRef(null);
@@ -193,7 +196,22 @@ export default function TabBar() {
             </li>
           ))}
         </ul>
+        {/* Не раздел, а настройка — поэтому не строкой списка, а кнопкой в углу меню. */}
+        <button
+          type="button"
+          className="tabbar-menu-notify"
+          style={{ '--i': 0 }}
+          aria-haspopup="dialog"
+          onClick={() => {
+            setMenuOpen(false);
+            setNotifyOpen(true);
+          }}
+        >
+          <BellIcon />
+          Уведомления
+        </button>
       </nav>
+      {notifyOpen && <NotifyModal onClose={closeNotify} />}
 
       <div className="tabbar" ref={barRef}>
         <svg className="tabbar-bump" ref={svgRef} viewBox="0 0 390 22" preserveAspectRatio="none" aria-hidden="true">

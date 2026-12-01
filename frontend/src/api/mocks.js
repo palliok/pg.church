@@ -538,6 +538,7 @@ const ROUTES = [
   [/^\/church$/, () => church],
   [/^\/live$/, live],
   [/^\/announcements$/, () => announcements],
+  [/^\/push$/, () => ({ publicKey: MOCK_PUSH_KEY })],
   [/^\/donation$/, () => donation],
   [/^\/events$/, eventsBetween],
   [/^\/events\/(\d+)$/, (_params, id) => findById(events, id)],
@@ -554,6 +555,19 @@ const ROUTES = [
     return post && { ...post, body: post.excerpt };
   }],
 ];
+
+// Открытый ключ VAPID для мока: браузер подпишется по-настоящему, но уведомлений никто не пришлёт.
+const MOCK_PUSH_KEY = 'BKYuiof_Zs8aNyCLbB8w35rLJRtD5aVxqcaVcHRk87d-cYIwXBwPM1qiruK9PMrHynlPA-_NIKfop-Z_yIPRlm8';
+
+// Ответ мока на запись (подписка на уведомления): сервер только запоминал бы темы.
+export async function mockSend(method, path, body) {
+  await new Promise((resolve) => { setTimeout(resolve, 250); });
+
+  if (path === '/push/subscriptions') {
+    return { status: 200, data: method === 'DELETE' ? null : { topics: body.topics } };
+  }
+  return { status: 404 };
+}
 
 // Ответ мока по пути API: { status, data }. Небольшая задержка — чтобы были видны состояния загрузки.
 export async function mockGet(path) {

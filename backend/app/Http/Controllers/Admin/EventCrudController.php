@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\PushReminder;
+use App\Enums\PushTopic;
 use App\Http\Controllers\Admin\Concerns\HasListFilters;
 use App\Http\Controllers\Admin\Concerns\ValidatesFromFields;
 use App\Models\CalendarSource;
 use App\Models\Event;
+use App\Models\PushSubscription;
 use App\Models\SongVariant;
 use App\Rules\ExistingLink;
 use App\Rules\LinkPerLine;
@@ -17,6 +20,7 @@ use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Prologue\Alerts\Facades\Alert;
 
 class EventCrudController extends CrudController
@@ -62,7 +66,7 @@ class EventCrudController extends CrudController
         CRUD::hasAccessOrFail('create');
 
         $copy = DB::transaction(function () use ($event) {
-            $copy = $event->replicate(['calendar_source_id', 'external_uid']);
+            $copy = $event->replicate(['calendar_source_id', 'external_uid', 'push_sent_at']);
             $copy->is_published = false;
             $copy->save();
             $copy->hymns()->attach($event->hymns()->allRelatedIds());
@@ -125,6 +129,10 @@ class EventCrudController extends CrudController
         CRUD::field('stream_url')->label('Ссылка на трансляцию')->type('url')
             ->validationRules('nullable|url|max:255');
         CRUD::field('is_published')->label('Опубликовано')->type('switch')->default(true);
+        CRUD::field('push_reminder')->label('Напомнить подписчикам')->type('select_from_array')
+            ->options(PushReminder::options())->allows_null(true)
+            ->hint($this->pushHint())
+            ->validationRules($this->rules('nullable', Rule::enum(PushReminder::class)));
 
         CRUD::setValidation([
             'links_text' => ['nullable', 'string', 'max:2000', new LinkPerLine],
@@ -147,5 +155,20 @@ class EventCrudController extends CrudController
         }
 
         $this->setupCreateOperation();
+    }
+
+    /**
+     * Подсказка к напоминанию: сколько подписчиков его получат, а если уже ушло — когда.
+     */
+    private function pushHint(): string
+    {
+        $sentAt = CRUD::getCurrentEntry() ? CRUD::getCurrentEntry()->push_sent_at : null;
+        $hint = 'Push-уведомление тем, кто подписался на события. Для событий, о которых стоит напомнить отдельно, — не для каждого служения. ';
+
+        if ($sentAt) {
+            return $hint.'Напоминание уже отправлено '.$sentAt->format('d.m.Y в H:i').'; если перенести событие или поменять срок — уйдёт заново';
+        }
+
+        return $hint.'Подписаны на события: '.PushSubscription::query()->wantsTopic(PushTopic::Events)->count();
     }
 }

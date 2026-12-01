@@ -29,6 +29,8 @@ docker compose exec -T app php artisan migrate --force
 docker compose exec -T app php artisan db:seed --class=SettingSeeder --force
 # Сборник: добавляются только новые песни, правки из админки не затираются.
 docker compose exec -T app php artisan songs:import
+# Ключи push-уведомлений создаются один раз; существующие команда не трогает.
+docker compose exec -T app php artisan push:keys
 docker compose exec -T app php artisan optimize
 
 step "Фронтенд"

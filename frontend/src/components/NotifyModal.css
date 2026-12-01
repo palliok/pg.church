@@ -1,0 +1,83 @@
+/* Окно «Уведомления» (NotifyModal.jsx): светлая карточка в стиле сайта — заголовок, одна строка пояснения,
+   темы строками с переключателями через тонкую линию, тёмная кнопка. На телефоне — шторка снизу,
+   от 861px — карточка по центру экрана. */
+.notify-modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+.notify-backdrop { position: absolute; inset: 0; background: rgba(35, 31, 32, .45); animation: notifyFade .2s ease-out; }
+
+.notify-panel {
+  position: relative;
+  width: 100%;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
+  border-radius: 30px 30px 0 0;
+  background: #fff;
+  color: var(--c-ink);
+  box-shadow: 0 -20px 60px -24px rgba(0, 0, 0, .35);
+  outline: none;
+  animation: notifyUp .32s cubic-bezier(.2, .8, .2, 1);
+}
+
+.notify-handle { width: 40px; height: 4px; margin: 0 auto 14px; border-radius: var(--radius-pill); background: var(--c-warm); }
+
+.notify-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.notify-title { margin: 0; font: 700 30px/1 var(--f-sans); letter-spacing: -.05em; }
+.notify-close { flex: 0 0 auto; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--c-page); color: var(--c-ink); cursor: pointer; transition: background .15s; }
+.notify-close:hover { background: var(--c-warm); }
+
+.notify-text { margin: 10px 0 0; font: 400 16px/1.45 var(--f-sans); color: var(--c-body); text-wrap: pretty; }
+
+.notify-topics { margin-top: 14px; border-top: 1px solid var(--c-line); }
+.notify-topic { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; border-bottom: 1px solid var(--c-line); font: 700 17px/1.2 var(--f-sans); letter-spacing: -.02em; cursor: pointer; }
+
+/* Переключатель: таблетка 44×26, включённый — голубой. */
+.notify-switch {
+  appearance: none; flex: 0 0 auto; position: relative; margin: 0;
+  width: 44px; height: 26px; border-radius: var(--radius-pill); background: var(--c-warm);
+  cursor: pointer; transition: background .18s ease;
+}
+.notify-switch::before {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); transition: transform .18s ease;
+}
+.notify-switch:checked { background: var(--c-main); }
+.notify-switch:checked::before { transform: translateX(18px); }
+.notify-switch:disabled { cursor: default; }
+
+.notify-primary { width: 100%; height: 52px; margin-top: 20px; border: 0; border-radius: var(--radius-pill); background: var(--c-ink); color: #fff; font: 700 16px var(--f-sans); cursor: pointer; transition: background .2s, color .2s; }
+.notify-primary:hover:not(:disabled) { background: var(--c-main); color: var(--c-ink); }
+.notify-primary:disabled { opacity: .45; cursor: default; }
+
+.notify-off { display: block; margin: 18px 0 0; padding: 0; border: 0; background: none; color: var(--c-gray-text); font: 400 15px var(--f-sans); text-decoration: underline; text-decoration-color: var(--c-stroke); text-underline-offset: 4px; cursor: pointer; }
+.notify-off:hover:not(:disabled) { color: var(--c-ink); text-decoration-color: currentColor; }
+.notify-off:disabled { opacity: .45; cursor: default; }
+
+.notify-error { margin: 12px 0 0; font: 400 14px/1.4 var(--f-sans); color: #c0392b; }
+
+.notify-panel button:focus-visible, .notify-switch:focus-visible { outline: 2px solid var(--c-second); outline-offset: 3px; }
+
+/* Кнопка-колокольчик в шапке десктопа — круг в цвет переключателя языков. */
+.notify-bell {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border: 0; border-radius: 50%;
+  background: var(--c-panel); color: var(--c-ink); cursor: pointer; transition: background .18s ease;
+}
+.notify-bell:hover { background: var(--c-panel-hover); }
+.notify-bell:focus-visible { outline: 2px solid var(--c-main); outline-offset: 2px; }
+
+@media (min-width: 861px) {
+  .notify-modal { align-items: center; padding: 24px; }
+  .notify-panel { width: 440px; max-height: calc(100dvh - 48px); padding: 26px 28px 28px; border-radius: 30px; box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .45); animation-name: notifyIn; animation-duration: .24s; }
+  .notify-handle { display: none; }
+  .notify-title { font-size: 36px; }
+}
+
+@keyframes notifyUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes notifyIn { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes notifyFade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .notify-panel, .notify-backdrop { animation: none; }
+  .notify-switch, .notify-switch::before, .notify-primary, .notify-close { transition: none; }
+}

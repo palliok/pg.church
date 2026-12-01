@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Синхронизация внешних календарей; нужен запущенный планировщик (сервис scheduler в docker-compose).
 Schedule::command('calendars:sync')->everyFifteenMinutes()->withoutOverlapping();
+
+// Push-уведомления об объявлениях и напоминания о событиях (уведомление «В эфире» уходит сразу, без планировщика).
+Schedule::command('push:send')->everyMinute()->withoutOverlapping();

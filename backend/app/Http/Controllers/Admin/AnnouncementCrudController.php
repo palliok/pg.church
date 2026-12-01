@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\AnnouncementWhen;
+use App\Enums\PushTopic;
 use App\Http\Controllers\Admin\Concerns\ValidatesFromFields;
 use App\Models\Announcement;
 use App\Models\Event;
+use App\Models\PushSubscription;
 use App\Rules\ExistingLink;
 use App\Rules\LinkPerLine;
 use App\Rules\PhoneNumber;
@@ -120,6 +122,8 @@ class AnnouncementCrudController extends CrudController
         CRUD::field('is_published')->label('Опубликовано')->type('switch')->default(true)->tab('Публикация');
         CRUD::field('is_main')->label('На главной')->type('switch')->tab('Публикация')
             ->hint('Это объявление покажется на главной вместо последнего. Можно выбрать только одно: выбор у другого объявления снимется. Пока выбранное снято с публикации или истекло, на главной — последнее');
+        CRUD::field('send_push')->label('Отправить уведомление')->type('switch')->tab('Публикация')
+            ->hint($this->pushHint());
 
         CRUD::setValidation([
             'links_text' => ['nullable', 'string', 'max:2000', new LinkPerLine],
@@ -133,5 +137,21 @@ class AnnouncementCrudController extends CrudController
     protected function setupUpdateOperation(): void
     {
         $this->setupCreateOperation();
+    }
+
+    /**
+     * Подсказка к уведомлению: когда оно уйдёт и сколько подписчиков его получат, а если уже ушло — когда.
+     */
+    private function pushHint(): string
+    {
+        $sentAt = CRUD::getCurrentEntry() ? CRUD::getCurrentEntry()->push_sent_at : null;
+
+        if ($sentAt) {
+            return 'Уведомление уже отправлено '.$sentAt->format('d.m.Y в H:i').', второй раз не уйдёт';
+        }
+
+        return 'Push-уведомление подписчикам сайта, один раз — в течение минуты после публикации (с будущей датой — когда объявление появится). '
+            .'Для действительно важного: частые уведомления заставляют отписываться. Подписаны на объявления: '
+            .PushSubscription::query()->wantsTopic(PushTopic::Announcements)->count();
     }
 }

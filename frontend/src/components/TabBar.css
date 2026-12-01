@@ -53,6 +53,10 @@
 .tabbar-menu-item a:hover { color: rgba(255, 255, 255, .7); }
 .tabbar-menu-item a[aria-current="page"] { color: var(--c-main); }
 .tabbar-menu-label { min-width: 0; overflow-wrap: anywhere; font: 700 28px/1.05 var(--f-sans); letter-spacing: -.055em; }
+/* Уведомления — в пустой полосе над карточкой «Евангелие», чтобы не добавлять меню высоты. */
+.tabbar-menu-notify { position: absolute; top: 12px; right: 14px; display: inline-flex; align-items: center; gap: 10px; padding: 11px 16px; border: 0; border-radius: 99px; background: rgba(255, 255, 255, .1); color: #fff; font: 700 13px var(--f-sans); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; opacity: 0; transform: translateY(24px); transition: opacity .45s var(--tb-ease-out), transform .55s var(--tb-ease-out), background .2s; }
+.is-menu-open .tabbar-menu-notify { opacity: 1; transform: none; transition-delay: calc(.12s + var(--i) * .05s), calc(.12s + var(--i) * .05s), 0s; }
+.tabbar-menu-notify:hover { background: rgba(255, 255, 255, .18); }
 
 @media (prefers-reduced-motion: reduce) {
   .tabbar-root *, .tabbar-menu { transition-duration: .01ms !important; transition-delay: 0s !important; }
