@@ -30,6 +30,7 @@ function toChurch(raw) {
     name: t(raw.name),
     city: t(raw.city),
     address: t(raw.address),
+    postalAddress: t(raw.postalAddress),
     metro: t(raw.metro),
     phone: formatPhone(raw.phone),
     duty: {

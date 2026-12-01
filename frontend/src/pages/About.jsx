@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import AboutContacts from '../components/AboutContacts.jsx';
+import AboutTalks from '../components/AboutTalks.jsx';
 import BeliefsTeaser from '../components/BeliefsTeaser.jsx';
-import ContactsCard from '../components/ContactsCard.jsx';
 import HistoryTeaser from '../components/HistoryTeaser.jsx';
 import LongArrow from '../components/LongArrow.jsx';
 import PhotoCredits from '../components/PhotoCredits.jsx';
-import TalksCard from '../components/TalksCard.jsx';
 import { t } from '../i18n.js';
 import { aboutPhotos } from '../data/aboutPhotos.js';
 import './About.css';
@@ -105,22 +105,13 @@ export default function About() {
       {/* Во что мы верим: пять пунктов одной фразой, полный текст — на /about/beliefs. */}
       <BeliefsTeaser />
 
-      {/* Как нас найти: вход в церковь, карта с адресом и личные беседы со служителями. */}
-      <section className="about-section about-visit" id="visit" aria-labelledby="about-visit-title">
-        <div className="about-visit-side">
-          <h2 className="about-h2" id="about-visit-title">Приходите</h2>
-          <p className="about-visit-lead">Мы открыты для всех, кто ищет. Можно просто прийти на богослужение или поговорить со служителем лично.</p>
-          <figure className="about-photo">
-            <img src={aboutPhotos.portal.src} width={aboutPhotos.portal.width} height={aboutPhotos.portal.height} alt={t(aboutPhotos.portal.caption)} loading="lazy" decoding="async" />
-          </figure>
-        </div>
-        <div className="about-visit-main">
-          <ContactsCard />
-          <TalksCard />
-        </div>
-      </section>
+      {/* Личные беседы со служителями: кто принимает в какой день недели. */}
+      <AboutTalks />
 
-      <PhotoCredits ids={['church', 'portal']} />
+      {/* Как связаться и как найти: адрес, телефон, почта, ссылки и карта. */}
+      <AboutContacts />
+
+      <PhotoCredits ids={['church']} />
     </div>
   );
 }

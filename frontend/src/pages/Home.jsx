@@ -92,7 +92,7 @@ export default function Home() {
         <HomeSchedule className="home-schedule" events={upcoming} loading={eventsLoading} error={eventsError} now={now} />
         </div>
 
-        {/* Правая колонка: «О церкви» с личными беседами. */}
+        {/* Правая колонка: «О церкви» и соцсети. */}
         <div className="home-right">
         <HomeAbout />
         </div>

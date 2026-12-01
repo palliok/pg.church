@@ -1,4 +1,5 @@
-/* Блок «О церкви» на главной: устроен как «Расписание» (HomeSchedule.css) — две карточки друг под другом. */
+/* Блок «О церкви» на главной: устроен как «Расписание» (HomeSchedule.css) — карточки друг под другом:
+   «О церкви» и полоска соцсетей. */
 
 .home-about { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 
@@ -14,13 +15,18 @@
 .home-about-card:hover .home-about-title { color: var(--c-second); }
 .home-about-card:hover .home-about-title svg { transform: translateX(3px); }
 
+/* ===== Полоска «Мы в соцсетях»: подпись слева, круглые значки справа. ===== */
+.home-social { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 22px; background: var(--c-page); }
+.home-social-label { font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-gray-text); }
+.home-social .social-links { --social-bg: #fff; flex-wrap: nowrap; gap: 6px; }
+.home-social .social-links a { width: 44px; height: 44px; }
+
 @media (prefers-reduced-motion: reduce) {
   .home-about-title, .home-about-title svg { transition: none; }
 }
 
-/* Планшет: блок во всю ширину сетки — карточка слева, беседы справа. */
+/* Планшет: блок во всю ширину сетки — карточка и под ней соцсети. */
 @media (min-width: 861px) and (max-width: 1080px) {
-  .home-about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; }
   .home-about-card { min-height: 240px; }
 }
 
@@ -35,4 +41,5 @@
 @media (max-width: 860px) {
   .home-about { gap: 8px; }
   .home-about-card { min-height: 240px; padding: 18px; border-radius: 30px; }
+  .home-social { padding-left: 18px; border-radius: 30px; }
 }

@@ -1,4 +1,4 @@
-/* Страница «О церкви»: обложка с видео, блок истории (components/HistoryTeaser.jsx, сама история — pages/History.jsx), «Во что мы верим» (components/BeliefsTeaser.jsx), «Приходите».
+/* Страница «О церкви»: обложка с видео, блок истории (components/HistoryTeaser.jsx, сама история — pages/History.jsx), «Во что мы верим» (components/BeliefsTeaser.jsx), беседы со служителями (components/AboutTalks.jsx), контакты (components/AboutContacts.jsx).
    Шрифты сайта: Arimo — заголовки и текст, Prata — годы и пункты веры.
    Сначала телефон, от 861px — десктоп. */
 .about { display: flex; flex-direction: column; gap: 80px; }
@@ -49,12 +49,7 @@
 
 /* Блок «История церкви» — components/HistoryTeaser.css. */
 
-/* ===== Приходите: вход в церковь, адрес и беседы ===== */
-.about-visit { display: flex; flex-direction: column; gap: 20px; }
-.about-visit-side { display: flex; flex-direction: column; gap: 16px; }
-.about-visit-lead { margin: 0; font: 400 17px/1.55 var(--f-sans); color: var(--c-body); text-wrap: pretty; }
-.about-visit-main { display: flex; flex-direction: column; gap: 10px; }
-
+/* Беседы со служителями — components/AboutTalks.css, контакты — components/AboutContacts.css. */
 
 /* ===== Десктоп ===== */
 @media (min-width: 861px) {
@@ -69,11 +64,6 @@
   .about-cover-toggle { top: auto; right: 24px; bottom: 24px; }
 
   /* Хроника слева, снимок справа — закреплён под шапкой, пока читается история. */
-
-  .about-visit { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px 32px; }
-  .about-visit-side { gap: 20px; }
-  .about-visit-lead { max-width: 30em; font-size: 18px; }
-  .about-visit-main { padding-top: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

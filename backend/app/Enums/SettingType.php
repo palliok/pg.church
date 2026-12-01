@@ -7,6 +7,7 @@ enum SettingType: string
     case Text = 'text';
     case Textarea = 'textarea';
     case Url = 'url';
+    case Email = 'email';
     case Boolean = 'boolean';
     /** Телефон: в админке — с маской, хранится как «+7 (911) 123-45-67». */
     case Phone = 'phone';

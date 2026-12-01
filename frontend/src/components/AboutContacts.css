@@ -1,0 +1,32 @@
+/* Контакты (AboutContacts.jsx): без подложки — список на белом фоне, рядом карта карточкой.
+   На телефоне карта под списком, от 861px — справа. Карта не выше 460px: чем выше виджет Яндекса,
+   тем крупнее его реклама внизу. Подписей у пунктов нет: адрес, телефон и почту узнают по виду. */
+.contacts { display: flex; flex-direction: column; gap: 24px; }
+.contacts-body { display: flex; flex-direction: column; gap: 24px; }
+
+.contacts-list { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; min-width: 0; }
+
+.contacts-address { font: 700 24px/1.12 var(--f-sans); font-style: normal; letter-spacing: -.04em; color: var(--c-ink); text-wrap: balance; }
+
+.contacts-phone { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px 0 18px; border-radius: var(--radius-pill); background: var(--c-ink); color: #fff; font: 700 17px var(--f-sans); letter-spacing: -.01em; white-space: nowrap; transition: background .2s; }
+.contacts-phone:hover { background: #3a3536; color: #fff; }
+
+.contacts-link { color: var(--c-ink); font: 700 18px/1.2 var(--f-sans); letter-spacing: -.02em; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--c-stroke); text-underline-offset: 4px; transition: text-decoration-color .2s; }
+.contacts-link:hover { color: var(--c-ink); text-decoration-color: currentColor; }
+
+.contacts-map { position: relative; overflow: hidden; height: 320px; border-radius: 30px; background: var(--c-page); }
+.contacts-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+.contacts a:focus-visible { outline: 2px solid var(--c-second); outline-offset: 3px; }
+
+@media (min-width: 861px) {
+  .contacts { gap: 32px; }
+  .contacts-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 32px; }
+  .contacts-list { gap: 28px; padding-top: 6px; }
+  .contacts-address { font-size: 30px; }
+  .contacts-map { height: 460px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contacts-phone, .contacts-link { transition: none; }
+}

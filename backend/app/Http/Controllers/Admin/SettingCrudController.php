@@ -62,6 +62,7 @@ class SettingCrudController extends CrudController
             $field->validationRules(match ($setting->type) {
                 SettingType::Boolean => 'boolean',
                 SettingType::Url => 'nullable|url|max:2000',
+                SettingType::Email => 'nullable|email|max:255',
                 SettingType::Textarea => 'nullable|string|max:5000',
                 SettingType::Text => 'nullable|string|max:1000',
             });

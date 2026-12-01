@@ -1,24 +1,10 @@
 import { useChurch } from '../api/church.js';
 import { t } from '../i18n.js';
 import { PhoneIcon } from './Icons.jsx';
-import { CHURCH_MAP_URL } from '../api/maps.js';
+import { CHURCH_MAP_EMBED_URL, CHURCH_MAP_URL, metroParts } from '../api/maps.js';
 import './ContactsCard.css';
 
-// Карта с меткой самой организации (oid — как в CHURCH_MAP_URL): на метке название церкви,
-// а «Открыть в Яндекс Картах» открывает её карточку. Метка из Конструктора карт была безымянной.
-// Центр чуть севернее церкви, чтобы метка с подписью стояла посередине карты.
-const MAP_EMBED_URL = 'https://yandex.ru/map-widget/v1/?ll=30.313463%2C60.03352&z=16&oid=54522682685&ol=biz';
-
-// Метро «Озерки · 7 минут пешком» по частям: станция, число минут и остаток подписи.
-// Если подпись другого вида — станцией считается она вся.
-function metroParts(metro) {
-  const [station, walk] = metro.split(' · ');
-  const match = walk?.match(/^(\d+)\s+(.+)$/);
-
-  return { station, minutes: match?.[1] ?? null, rest: match ? match[2] : walk ?? null };
-}
-
-// Блок «Адрес»: карта сверху, под ней плашка с адресом, метро, телефоном и соцсетями
+// Блок «Адрес»: карта сверху, под ней плашка с адресом, метро и телефоном (соцсети на главной — полоской под «О церкви»)
 // (оформление — макет design_handoff_overview, блок 13). Раскладка плашки зависит от ширины самого блока:
 // он стоит и в узких колонках, и на всю ширину.
 export default function ContactsCard({ className = '' }) {
@@ -29,7 +15,7 @@ export default function ContactsCard({ className = '' }) {
     <div className={`contacts-card ${className}`}>
       <div className="contacts-card-inner">
         <div className="contacts-card-map">
-          <iframe src={MAP_EMBED_URL} title="Яндекс Карта" />
+          <iframe src={CHURCH_MAP_EMBED_URL} title="Яндекс Карта" />
         </div>
 
         <div className="contacts-card-plate">
@@ -57,11 +43,6 @@ export default function ContactsCard({ className = '' }) {
                 <span>{church.phone}</span>
               </a>
             )}
-            {(church?.social ?? []).map((s) => (
-              <a key={s.code} href={s.href} title={s.label} target="_blank" rel="noreferrer" className="contacts-card-social">
-                {s.code}
-              </a>
-            ))}
           </div>
         </div>
       </div>

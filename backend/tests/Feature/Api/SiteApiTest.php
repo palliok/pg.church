@@ -28,6 +28,7 @@ class SiteApiTest extends TestCase
 
         $this->set('church_phone', '+7 (911) 123-43-43');
         $this->set('social_youtube', 'https://youtube.com/@pgora');
+        $this->set('social_max', 'https://max.ru/churchpg');
 
         $this->getJson('/api/v1/church')
             ->assertOk()
@@ -35,8 +36,14 @@ class SiteApiTest extends TestCase
             ->assertJsonPath('data.address', 'Большая Озёрная, 27')
             ->assertJsonPath('data.phone', '+7 (911) 123-43-43')
             ->assertJsonPath('data.phoneHref', 'tel:+79111234343')
-            // Соцсети без ссылки не отдаются.
-            ->assertJsonPath('data.social', [['code' => 'YT', 'label' => 'YouTube', 'href' => 'https://youtube.com/@pgora']])
+            ->assertJsonPath('data.postalAddress', '194214, Санкт-Петербург, ул. Большая Озёрная, д. 27')
+            ->assertJsonPath('data.email', 'baptizo@mail.ru')
+            // Соцсети без ссылки не отдаются, порядок — как в настройках.
+            ->assertJsonPath('data.social', [
+                ['code' => 'VK', 'label' => 'ВКонтакте', 'href' => 'https://vk.com/churchpg'],
+                ['code' => 'MAX', 'label' => 'Max', 'href' => 'https://max.ru/churchpg'],
+                ['code' => 'YT', 'label' => 'YouTube', 'href' => 'https://youtube.com/@pgora'],
+            ])
             ->assertJsonPath('data.duty.hours', '11:00–18:00')
             // По дням недели, служители одного дня — подряд в порядке добавления.
             ->assertJsonPath('data.duty.shifts', [
@@ -50,6 +57,8 @@ class SiteApiTest extends TestCase
 
     public function test_church_without_socials_and_duty(): void
     {
+        $this->set('social_vk', null);
+
         $this->getJson('/api/v1/church')
             ->assertOk()
             ->assertJsonPath('data.social', [])

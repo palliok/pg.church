@@ -1,6 +1,6 @@
-/* Блок «Адрес»: карта сверху, под ней плашка с адресом, метро, телефоном и соцсетями
+/* Блок «Адрес»: карта сверху, под ней плашка с адресом, метро и телефоном
    (оформление — макет design_handoff_overview, блок 13). Узкий блок — плашка столбиком;
-   от 500px — адрес слева, телефон и соцсети справа в одну строку, компактно (колонка главной);
+   от 500px — адрес слева, телефон справа в одну строку, компактно (колонка главной);
    от 760px — то же в размерах макета. */
 .contacts-card { container-type: inline-size; min-width: 0; }
 
@@ -62,22 +62,6 @@
 }
 .contacts-card-phone:hover { background: #3a3536; color: #fff; }
 
-.contacts-card-social {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-pill);
-  box-shadow: inset 0 0 0 1px rgba(35, 31, 32, .2);
-  color: var(--c-ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font: 400 11px var(--f-mono);
-  letter-spacing: .04em;
-  transition: background .2s, color .2s, box-shadow .2s;
-}
-.contacts-card-social:hover { background: var(--c-ink); color: #fff; box-shadow: none; }
-
 @container (min-width: 500px) {
   .contacts-card-plate { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 16px 16px 18px; }
   .contacts-card-place { flex: 1; gap: 8px; }
@@ -87,7 +71,6 @@
   .contacts-card-metro-num { font-size: 16px; }
   .contacts-card-actions { flex: 0 0 auto; }
   .contacts-card-phone { flex: none; height: 40px; padding: 0 16px; gap: 6px; font-size: 14px; }
-  .contacts-card-social { flex-basis: 36px; width: 36px; height: 36px; }
 }
 
 @container (min-width: 760px) {
@@ -105,5 +88,4 @@
 
   .contacts-card-actions { gap: 8px; }
   .contacts-card-phone { height: 48px; padding: 0 22px 0 18px; gap: 10px; font-size: 17px; letter-spacing: -.01em; }
-  .contacts-card-social { flex-basis: 48px; width: 48px; height: 48px; font-size: 11px; }
 }

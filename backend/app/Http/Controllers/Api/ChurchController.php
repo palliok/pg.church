@@ -12,6 +12,8 @@ use Illuminate\Http\JsonResponse;
 class ChurchController extends Controller
 {
     private const array SOCIAL = [
+        'social_vk' => ['code' => 'VK', 'label' => 'ВКонтакте'],
+        'social_max' => ['code' => 'MAX', 'label' => 'Max'],
         'social_telegram' => ['code' => 'TG', 'label' => 'Telegram'],
         'social_youtube' => ['code' => 'YT', 'label' => 'YouTube'],
         'social_instagram' => ['code' => 'IG', 'label' => 'Instagram'],
@@ -41,9 +43,11 @@ class ChurchController extends Controller
             'name' => $settings->get('church_name'),
             'city' => $settings->get('church_city'),
             'address' => $settings->get('church_address'),
+            'postalAddress' => $settings->get('church_postal_address'),
             'metro' => $settings->get('church_metro'),
             'phone' => Phone::format($phone),
             'phoneHref' => Phone::tel($phone),
+            'email' => $settings->get('church_email'),
             'social' => $social,
             'duty' => [
                 'hours' => $settings->get('duty_hours'),
