@@ -58,11 +58,31 @@ class SiteApiTest extends TestCase
     public function test_church_without_socials_and_duty(): void
     {
         $this->set('social_vk', null);
+        $this->set('site_feedback_telegram', null);
 
         $this->getJson('/api/v1/church')
             ->assertOk()
             ->assertJsonPath('data.social', [])
+            ->assertJsonPath('data.siteFeedback', null)
             ->assertJsonPath('data.duty.shifts', []);
+    }
+
+    /**
+     * В админке аккаунт команды сайта пишут по-разному — на сайт он уходит ником и ссылкой.
+     */
+    public function test_site_feedback_telegram_accepts_username_or_link(): void
+    {
+        foreach (['@pg_church', 'pg_church', 'https://t.me/pg_church', 't.me/pg_church/', ' https://telegram.me/pg_church '] as $value) {
+            $this->set('site_feedback_telegram', $value);
+
+            $this->getJson('/api/v1/church')
+                ->assertOk()
+                ->assertJsonPath('data.siteFeedback', ['username' => '@pg_church', 'href' => 'https://t.me/pg_church']);
+        }
+
+        $this->set('site_feedback_telegram', 'https://t.me/+invite');
+
+        $this->getJson('/api/v1/church')->assertJsonPath('data.siteFeedback', null);
     }
 
     public function test_setting_seeder_keeps_edited_values_on_rerun(): void

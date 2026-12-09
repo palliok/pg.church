@@ -6,8 +6,10 @@ use App\Enums\SettingType;
 use App\Http\Controllers\Admin\Concerns\ValidatesFromFields;
 use App\Models\Setting;
 use App\Rules\PhoneNumber;
+use App\Rules\TelegramUsername;
 use App\Rules\UrlPerLine;
 use App\Support\Phone;
+use App\Support\Telegram;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
@@ -58,6 +60,9 @@ class SettingCrudController extends CrudController
             CRUD::setValidation(['value' => ['nullable', 'string', 'max:30', new PhoneNumber]]);
             $field->attributes(Phone::INPUT_ATTRIBUTES);
             CRUD::field('phone_mask')->type('view')->view('admin.phone-mask');
+        } elseif ($setting->type === SettingType::Telegram) {
+            CRUD::setValidation(['value' => ['nullable', 'string', 'max:255', new TelegramUsername]]);
+            $field->attributes(Telegram::INPUT_ATTRIBUTES);
         } else {
             $field->validationRules(match ($setting->type) {
                 SettingType::Boolean => 'boolean',

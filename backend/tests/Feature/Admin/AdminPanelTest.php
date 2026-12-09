@@ -545,6 +545,7 @@ class AdminPanelTest extends TestCase
         $phone = Setting::query()->where('key', 'church_phone')->firstOrFail();
         $text = Setting::query()->where('key', 'stream_text')->firstOrFail();
         $links = Setting::query()->where('key', 'stream_links')->firstOrFail();
+        $telegram = Setting::query()->where('key', 'site_feedback_telegram')->firstOrFail();
 
         $this->put("/admin/setting/{$phone->id}", ['id' => $phone->id, 'value' => '+7 812 000-00-00', 'key' => 'hacked', 'label' => 'hacked'])
             ->assertSessionHasNoErrors()->assertRedirect();
@@ -556,6 +557,11 @@ class AdminPanelTest extends TestCase
         $this->put("/admin/setting/{$links->id}", ['id' => $links->id, 'value' => "https://youtu.be/abc\r\nhttps://vkvideo.ru/video-1_2"])
             ->assertSessionHasNoErrors();
         $this->getJson('/api/v1/live')->assertJsonPath('data.links.*.platform', ['youtube', 'vk']);
+        // Аккаунт Telegram: ссылка t.me сохраняется ником, не ник — ошибка, а не молча пропавшая ссылка на сайте.
+        $this->put("/admin/setting/{$telegram->id}", ['id' => $telegram->id, 'value' => 'https://t.me/pg_dev/'])->assertSessionHasNoErrors();
+        $this->assertSame('@pg_dev', $telegram->fresh()->value);
+        $this->put("/admin/setting/{$telegram->id}", ['id' => $telegram->id, 'value' => 'пишите в личку'])->assertSessionHasErrors('value');
+        $this->assertSame('@pg_dev', $telegram->fresh()->value);
 
         $this->assertSame('+7 (812) 000-00-00', $phone->fresh()->value);
         $this->assertSame('church_phone', $phone->fresh()->key);

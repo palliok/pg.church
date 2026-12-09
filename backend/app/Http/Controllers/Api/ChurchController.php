@@ -7,6 +7,7 @@ use App\Models\DutyShift;
 use App\Models\Setting;
 use App\Support\Phone;
 use App\Support\RuDate;
+use App\Support\Telegram;
 use Illuminate\Http\JsonResponse;
 
 class ChurchController extends Controller
@@ -49,6 +50,10 @@ class ChurchController extends Controller
             'phoneHref' => Phone::tel($phone),
             'email' => $settings->get('church_email'),
             'social' => $social,
+            // Не контакт церкви, а связь с командой сайта — ссылка в подвале.
+            'siteFeedback' => ($feedback = Telegram::username($settings->get('site_feedback_telegram')))
+                ? ['username' => $feedback, 'href' => Telegram::href($feedback)]
+                : null,
             'duty' => [
                 'hours' => $settings->get('duty_hours'),
                 'shifts' => $shifts,

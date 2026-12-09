@@ -5,6 +5,7 @@ import LiveBanner from './LiveBanner.jsx';
 import Header from './Header.jsx';
 import MobileHeader from './MobileHeader.jsx';
 import TabBar from './TabBar.jsx';
+import SiteFeedback from './SiteFeedback.jsx';
 
 export default function AppLayout() {
   const location = useLocation();
@@ -64,6 +65,8 @@ export default function AppLayout() {
             </p>
           </div>
         </div>
+
+        <SiteFeedback />
       </footer>
     </div>
   );

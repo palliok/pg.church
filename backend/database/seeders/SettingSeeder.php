@@ -57,6 +57,8 @@ class SettingSeeder extends Seeder
             ['stream_text', 'Трансляция', 'Текст плашки «В эфире»', SettingType::Text, 'Идёт воскресное богослужение — присоединяйся онлайн', null],
 
             ['duty_hours', 'Дежурство', 'Часы личных бесед со служителями', SettingType::Text, '11:00–18:00', null],
+
+            ['site_feedback_telegram', 'Сайт', 'Telegram команды сайта', SettingType::Telegram, '@pg_church_vibeteam', 'Куда посетители пишут об ошибках и идеях по работе сайта — ник (@username) или ссылка t.me/username. В подвале сайта появится ссылка «Написать разработчикам». Пустое поле скрывает ссылку.'],
         ];
     }
 }

@@ -6,6 +6,7 @@ use App\Enums\SettingType;
 use App\Services\Push\PushSender;
 use App\Support\Phone;
 use App\Support\StreamLinks;
+use App\Support\Telegram;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -29,7 +30,7 @@ class Setting extends Model
     }
 
     /**
-     * Телефон хранится в едином виде «+7 (911) 123-45-67», как бы его ни ввели.
+     * Телефон хранится в едином виде «+7 (911) 123-45-67», аккаунт Telegram — «@username», как бы их ни ввели.
      * Появилась первая ссылка на трансляцию (из админки или от Telegram-бота) — подписчикам
      * уходит «В эфире». Рассылка — после ответа, чтобы бот и админка не ждали push-сервисы.
      */
@@ -38,6 +39,10 @@ class Setting extends Model
         static::saving(function (self $setting) {
             if ($setting->type === SettingType::Phone) {
                 $setting->value = Phone::format($setting->value);
+            }
+
+            if ($setting->type === SettingType::Telegram) {
+                $setting->value = Telegram::username($setting->value);
             }
         });
 

@@ -46,6 +46,7 @@ const church = {
     { code: 'TG', label: 'Telegram', href: 'https://t.me/' },
     { code: 'YT', label: 'YouTube', href: 'https://www.youtube.com/' },
   ],
+  siteFeedback: { username: '@pg_church_vibeteam', href: 'https://t.me/pg_church_vibeteam' },
   duty: {
     hours: '11:00–18:00',
     shifts: [

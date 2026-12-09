@@ -184,6 +184,27 @@ input, textarea, select { font-family: inherit; }
   display: block;
 }
 
+/* Связь с командой сайта (SiteFeedback.jsx) — тихая строка под реквизитами. */
+.site-footer-feedback {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--c-gray-text);
+}
+
+.site-footer-feedback a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--c-stroke);
+  text-underline-offset: 3px;
+}
+
+.site-footer-feedback a:hover { text-decoration-color: currentColor; }
+.site-footer-feedback svg { flex: none; }
+
 /* Шапка десктопа: логотип, меню, языки и «Поддержать». */
 .site-header {
   display: flex;
