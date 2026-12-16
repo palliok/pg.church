@@ -183,3 +183,53 @@ export function CheckIcon({ size = 18 }) {
     </svg>
   );
 }
+
+// Контурные значки страницы события (макет «Афиша»): линии 2px, скруглённые концы.
+const lineProps = (size) => ({ ...svgProps(size), fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' });
+
+// Назад — шеврон влево.
+export function BackIcon({ size = 16 }) {
+  return (
+    <svg {...lineProps(size)}>
+      <path d="M15 5l-7 7 7 7" />
+    </svg>
+  );
+}
+
+// Добавить в календарь — листок календаря.
+export function CalendarIcon({ size = 18 }) {
+  return (
+    <svg {...lineProps(size)}>
+      <rect x="3" y="5" width="18" height="16" rx="2.5" />
+      <path d="M3 9.5h18M8 3v4M16 3v4" />
+    </svg>
+  );
+}
+
+// Поделиться — стрелка из коробки.
+export function ShareLineIcon({ size = 18 }) {
+  return (
+    <svg {...lineProps(size)}>
+      <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v8.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V11" />
+    </svg>
+  );
+}
+
+// Место — булавка контуром.
+export function PinIcon({ size = 19 }) {
+  return (
+    <svg {...lineProps(size)}>
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </svg>
+  );
+}
+
+// Внешняя ссылка — стрелка вверх-вправо.
+export function ExternalIcon({ size = 15 }) {
+  return (
+    <svg {...lineProps(size)}>
+      <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
+  );
+}

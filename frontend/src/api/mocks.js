@@ -197,9 +197,10 @@ const sermon = {
 
 // category — направление (тег в ленте и фильтр расписания); бэкенд его пока не отдаёт
 // (описано в README фронтенда, раздел «Моки»).
-function event(id, { title, tag, category, startsAt, minutes, place, desc, notice = null, links = [], main = false, live: hasStream = false, withSermon = false, hymnNums = [] }) {
+// endsAt — окончание многодневного события; у события на весь день (allDay) — его последний день в 00:00, как на бэке.
+function event(id, { title, tag, category, startsAt, minutes, endsAt = null, allDay = false, place, addr = ADDRESS, desc, notice = null, links = [], main = false, live: hasStream = false, withSermon = false, hymnNums = [] }) {
   const weekday = WEEKDAYS[startsAt.getDay()];
-  const time = `${pad(startsAt.getHours())}:${pad(startsAt.getMinutes())}`;
+  const time = allDay ? null : `${pad(startsAt.getHours())}:${pad(startsAt.getMinutes())}`;
   // Гимны — песни с буквой выбранного варианта, если он не основной: у песни 60 — «б».
   const hymns = songs.filter((song) => hymnNums.includes(song.num)).map((song) => ({ ...song, variant: song.id === 1 ? 'б' : null }));
 
@@ -214,15 +215,15 @@ function event(id, { title, tag, category, startsAt, minutes, place, desc, notic
     links,
     streamUrl: null,
     startsAt: iso(startsAt),
-    endsAt: minutes ? iso(new Date(startsAt.getTime() + minutes * 60_000)) : null,
-    allDay: false,
+    endsAt: endsAt ? iso(endsAt) : minutes ? iso(new Date(startsAt.getTime() + minutes * 60_000)) : null,
+    allDay,
     ...dateParts(startsAt),
     dow: startsAt.getDay() || 7,
     dowLabel: weekday,
     timeLabel: time,
-    when: [weekday, time, place].join(' · '),
+    when: [weekday, time, place].filter(Boolean).join(' · '),
     place,
-    addr: ADDRESS,
+    addr,
     desc,
     sermon: withSermon ? sermon : null,
     hymns,
@@ -341,6 +342,34 @@ const ONE_OFF = [
   }],
 ];
 
+// Многодневные события: [первый день от сегодня, последний день, начало и окончание [часы, минуты]
+// или null — на весь день, событие]. Неделя молитвы уже идёт: видна в расписании сегодня и с пометкой «идёт сейчас» на главной.
+const MULTI_DAY = [
+  [-2, 2, null, {
+    title: 'Неделя молитвы',
+    tag: 'Молитва',
+    category: 'Молитва',
+    place: 'Малый зал',
+    desc: [
+      'Каждый день недели зал открыт для молитвы: приходите в любое время, когда вам удобно.',
+      'Список молитвенных нужд церкви лежит у входа.',
+    ],
+  }],
+  [9, 11, [[19, 0], [15, 0]], {
+    title: 'Выезд молодёжи',
+    tag: 'Молодёжь',
+    category: 'Молодёжь',
+    place: 'База отдыха «Лосево»',
+    addr: 'Лосево, Ленинградская область',
+    desc: [
+      'Три дня за городом: разборы Библии, игры, песни у костра и много общения.',
+      'Отправление в пятницу вечером от церкви, возвращение в воскресенье днём.',
+    ],
+    notice: 'Нужна регистрация',
+    main: true,
+  }],
+];
+
 // Расписание от трёх недель назад до шести недель вперёд, чтобы листать месяцы.
 // Проповедь и гимны — у ближайшего воскресного богослужения.
 function buildEvents() {
@@ -371,6 +400,11 @@ function buildEvents() {
     list.push({ ...props, startsAt: fromToday(days, hours, minutes), minutes: duration, withSermon: false, hymnNums: [] });
   }
 
+  for (const [first, last, time, props] of MULTI_DAY) {
+    const [[startH, startM], [endH, endM]] = time ?? [[0, 0], [0, 0]];
+    list.push({ ...props, startsAt: fromToday(first, startH, startM), endsAt: fromToday(last, endH, endM), allDay: !time, withSermon: false, hymnNums: [] });
+  }
+
   return list
     .sort((a, b) => a.startsAt - b.startsAt)
     .map((props, index) => event(index + 1, props));
@@ -382,12 +416,13 @@ const events = buildEvents();
 const eventSummary = ({ sermon: _sermon, hymns: _hymns, hymnIds: _hymnIds, ...rest }) => rest;
 
 // GET /events: from и to — даты «2026-10-01», без from — с сегодняшнего дня, limit — до 50 по умолчанию.
+// Многодневное событие, начавшееся раньше from, попадает, пока не закончилось, — как в EventController::index.
 function eventsBetween(params) {
   const from = params.get('from') ?? iso(fromToday(0, 0)).slice(0, 10);
   const to = params.get('to') ?? '9999-12-31';
 
   return events
-    .filter((item) => item.startsAt.slice(0, 10) >= from && item.startsAt.slice(0, 10) <= to)
+    .filter((item) => (item.endsAt ?? item.startsAt).slice(0, 10) >= from && item.startsAt.slice(0, 10) <= to)
     .slice(0, Number(params.get('limit')) || 50)
     .map(eventSummary);
 }

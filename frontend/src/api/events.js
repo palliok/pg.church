@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { getLang, t } from '../i18n.js';
-import { dayLabel, formatDate, isoDate, isoTime, shortDate } from './dates.js';
+import { dayLabel, dayStamp, formatDate, isoDate, isoTime, shortDate } from './dates.js';
 import { useApi } from './useApi.js';
 
 function toSermon(sermon) {
@@ -69,21 +69,52 @@ export function eventKind(event) {
   return event.main ? 'oneoff' : 'regular';
 }
 
-// Время события: «11:00 – 13:00», «19:00» без окончания или «Весь день».
-function timeRange(raw) {
-  if (raw.allDay) return t('Весь день');
+// Последний день события. У события на весь день окончание — сам последний день,
+// а событие со временем, которое кончается ровно в полночь, последним днём считает предыдущий.
+function lastDay(raw) {
+  const start = isoDate(raw.startsAt);
+  if (!raw.endsAt) return start;
 
-  const start = isoTime(raw.startsAt);
-  const end = endTime(raw);
-  return end ? `${start} – ${end}` : start;
+  const end = isoDate(raw.endsAt);
+  const stamp = dayStamp(end) - (!raw.allDay && isoTime(raw.endsAt) === '00:00' ? 86_400_000 : 0);
+  if (stamp <= dayStamp(start)) return start;
+
+  const date = new Date(stamp);
+  return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
 }
 
-// Время окончания, если событие заканчивается в тот же день и не в момент начала.
-function endTime(raw) {
-  if (raw.allDay || !raw.endsAt || raw.endsAt.slice(0, 10) !== raw.startsAt.slice(0, 10)) return null;
+// Даты многодневного события: «19 – 21 декабря», «December 19 – 21», «28 декабря – 3 января».
+function dayRange(start, last) {
+  if (start.year !== last.year || start.month !== last.month) return `${dayLabel(start)} – ${dayLabel(last)}`;
 
-  const end = isoTime(raw.endsAt);
-  return end !== isoTime(raw.startsAt) ? end : null;
+  return getLang() === 'en' ? `${dayLabel(start)} – ${last.day}` : `${start.day} – ${dayLabel(last)}`;
+}
+
+// Окончание многодневного события для карточки, где день начала показан крупно: «до 20 декабря, 15:00»,
+// у события на весь день — «по 21 декабря». По-киргизски предлог не подставить — дата идёт через тире.
+function untilLabel(raw, last) {
+  const until = raw.allDay ? dayLabel(last) : `${dayLabel(isoDate(raw.endsAt))}, ${isoTime(raw.endsAt)}`;
+
+  switch (getLang()) {
+    case 'en':
+      return `${raw.allDay ? 'through' : 'until'} ${until}`;
+    case 'ky':
+      return `– ${until}`;
+    default:
+      return `${raw.allDay ? 'по' : 'до'} ${until}`;
+  }
+}
+
+// Время события: «11:00 – 13:00», «19:00» без окончания, «Весь день»; у многодневного —
+// «19:00 – 20 декабря, 15:00» или даты целиком, если оно идёт весь день.
+function timeRange(raw, multiDay, last) {
+  if (raw.allDay) return multiDay ? dayRange(isoDate(raw.startsAt), last) : t('Весь день');
+
+  const start = isoTime(raw.startsAt);
+  if (multiDay) return `${start} – ${dayLabel(isoDate(raw.endsAt))}, ${isoTime(raw.endsAt)}`;
+
+  const end = raw.endsAt ? isoTime(raw.endsAt) : null;
+  return end && end !== start ? `${start} – ${end}` : start;
 }
 
 // Приводит событие из API к виду, который ждут страницы: тексты переводятся
@@ -91,6 +122,8 @@ function endTime(raw) {
 export function toEvent(raw) {
   const labels = dateLabels(raw);
   const place = t(raw.place);
+  const last = lastDay(raw);
+  const multiDay = dayStamp(last) > dayStamp(raw);
   const event = {
     ...raw,
     ...labels,
@@ -103,7 +136,13 @@ export function toEvent(raw) {
     desc: raw.desc.map(t),
     when: [labels.dowLabel, raw.timeLabel, place].filter(Boolean).join(' · '),
     dowShort: t(WEEKDAYS_SHORT[raw.dow - 1]),
-    timeRange: timeRange(raw),
+    // Многодневное событие расписание показывает в каждом его дне, до lastDay включительно.
+    multiDay,
+    lastDay: last,
+    timeRange: timeRange(raw, multiDay, last),
+    untilLabel: multiDay ? untilLabel(raw, last) : null,
+    // Короткая подпись времени для плашек и строк: у многодневного — весь диапазон.
+    timeShort: multiDay ? timeRange(raw, multiDay, last) : raw.timeLabel ?? t('Весь день'),
     category: eventCategory(raw),
   };
 

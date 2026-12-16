@@ -89,7 +89,27 @@ class EventApiTest extends TestCase
         $this->getJson('/api/v1/events?from=2026-09-01&limit=1')
             ->assertOk()
             ->assertJsonPath('data.*.title', ['Сентябрь']);
+    }
 
+    public function test_index_includes_multi_day_events_that_have_not_ended(): void
+    {
+        Event::query()->create(['title' => 'Закончился вчера', 'starts_at' => '2026-10-10', 'ends_at' => '2026-10-13', 'all_day' => true]);
+        Event::query()->create(['title' => 'Лагерь', 'starts_at' => '2026-10-12', 'ends_at' => '2026-10-14', 'all_day' => true]);
+        Event::query()->create(['title' => 'Ретрит', 'starts_at' => '2026-09-30 19:00', 'ends_at' => '2026-10-16 15:00']);
+        Event::query()->create(['title' => 'Богослужение', 'starts_at' => '2026-10-18 11:00']);
+
+        $this->getJson('/api/v1/events')
+            ->assertOk()
+            ->assertJsonPath('data.*.title', ['Ретрит', 'Лагерь', 'Богослужение']);
+
+        // Месяц в расписании: событие, начавшееся в прошлом месяце, тоже в нём.
+        $this->getJson('/api/v1/events?from=2026-10-01&to=2026-10-31')
+            ->assertOk()
+            ->assertJsonPath('data.*.title', ['Ретрит', 'Закончился вчера', 'Лагерь', 'Богослужение']);
+    }
+
+    public function test_index_validates_filters(): void
+    {
         $this->getJson('/api/v1/events?from=вчера')->assertUnprocessable()->assertJsonValidationErrors('from');
         $this->getJson('/api/v1/events?limit=0')->assertUnprocessable()->assertJsonValidationErrors('limit');
     }

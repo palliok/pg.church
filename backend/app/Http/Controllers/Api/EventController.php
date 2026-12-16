@@ -15,6 +15,7 @@ class EventController extends Controller
 {
     /**
      * Расписание: по умолчанию события начиная с сегодняшнего дня.
+     * Многодневное событие, начавшееся раньше, тоже попадает — пока оно не закончилось.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -28,7 +29,7 @@ class EventController extends Controller
 
         $events = Event::query()
             ->published()
-            ->where('starts_at', '>=', $from)
+            ->where(fn ($query) => $query->where('starts_at', '>=', $from)->orWhere('ends_at', '>=', $from))
             ->when($filters['to'] ?? null, fn ($query, string $to) => $query->where('starts_at', '<=', Carbon::parse($to)->endOfDay()))
             ->orderBy('starts_at')
             ->orderBy('id')

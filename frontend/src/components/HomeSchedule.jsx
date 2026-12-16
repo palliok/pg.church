@@ -32,7 +32,7 @@ export default function HomeSchedule({ events, loading, error, now, className = 
             </span>
             <span className="home-sched-item-body">
               <span className="home-sched-item-name">{e.title}</span>
-              <span className="home-sched-item-time">{e.timeLabel ?? t('Весь день')}</span>
+              <span className="home-sched-item-time">{e.timeShort}</span>
               {e.place && (
                 <span className="home-sched-item-place">
                   <PlaceIcon size={13} />
@@ -55,7 +55,7 @@ export default function HomeSchedule({ events, loading, error, now, className = 
 // Ближайшее событие: на фоне — число дня; сверху «Ближайшее · завтра · через 22 ч», название, время,
 // внизу место и стрелка.
 function NextCard({ event: e, now }) {
-  const label = [t('Ближайшее'), dayWord(e) ?? `${e.day} ${e.mon}`, startsIn(e, { now })].filter(Boolean).join(' · ');
+  const label = [...new Set([t('Ближайшее'), dayWord(e) ?? `${e.day} ${e.mon}`, startsIn(e, { now })])].filter(Boolean).join(' · ');
 
   return (
     <Link to={`/schedule/${e.id}`} className="home-sched-next">
@@ -76,9 +76,11 @@ function NextCard({ event: e, now }) {
   );
 }
 
-// «Сегодня» или «Завтра»; для остальных дней — null.
+// «Сегодня», «Завтра» или «идёт сейчас»; для остальных дней — null.
 function dayWord(event) {
   const days = daysFromToday(event);
+  // В ближайших событие с прошедшим началом — многодневное, которое ещё идёт.
+  if (days < 0) return t('идёт сейчас');
   if (days === 0) return t('Сегодня');
   return days === 1 ? t('Завтра') : null;
 }
@@ -126,7 +128,7 @@ function CarouselCard({ event: e, now }) {
         </span>
       </span>
       <span className="home-carousel-bottom">
-        <span className="home-carousel-time">{e.timeLabel ?? t('Весь день')}</span>
+        <span className="home-carousel-time">{e.timeShort}</span>
         <span className="home-carousel-title">{e.title}</span>
         {e.place && (
           <span className="home-carousel-foot">

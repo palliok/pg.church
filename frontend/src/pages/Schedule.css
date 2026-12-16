@@ -86,25 +86,59 @@
 @media (max-width: 860px) { .sched-bar .sched-feed-past-count { display: none; } }
 .sched-feed-past-count { color: var(--c-gray-text); }
 
-/* День: колонка даты и события */
-.sched-feed-day { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px; padding: 10px 0 4px; border-top: 1px solid var(--c-line); }
+/* День: колонка даты и строки событий. Расстояния — между буквами: у текста срезаны невидимые поля строки
+   (доли кегля — как на странице события: Prata .035em / −.185em, Arimo 1.15 — −.235em / −.225em). */
+.sched-feed-day { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; padding: 8px 0; border-top: 1px solid var(--c-line); }
 /* Подложка сегодняшнего дня выходит за край полями — содержимое не сдвигается. */
-.sched-feed-day.is-today { margin: 4px -12px; padding: 10px 12px 4px; border-top: none; border-radius: 24px; background: var(--c-warm); }
+.sched-feed-day.is-today { margin: 4px -12px; padding: 8px 12px; border-top: none; border-radius: 24px; background: var(--c-warm); }
+.sched-feed-day.is-today + .sched-feed-day { border-top: none; }
 .sched-feed-day.is-past { opacity: .4; }
-.sched-feed-date { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 12px; }
-.sched-feed-num { font: 400 44px/.85 var(--f-num); letter-spacing: -.05em; }
-.sched-feed-dow { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; }
-.sched-feed-items { display: flex; flex-direction: column; min-width: 0; }
+/* Верх цифр числа — вровень с верхом названия первого события. */
+.sched-feed-date { display: flex; flex-direction: column; align-items: flex-start; padding-top: 16px; }
+.sched-feed-num { margin: .035em 0 -.185em; font: 400 36px/1 var(--f-num); letter-spacing: -.05em; }
+.sched-feed-dow { display: flex; flex-direction: column; align-items: flex-start; margin-top: 10px; font: 400 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c-gray-text); }
+.sched-feed-items { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 
-/* Событие */
-.sched-feed-event { --tag-h: 26px; --tag-px: 10px; --tag-fs: 11px; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 18px; color: var(--c-ink); transition: background .2s; }
-.sched-feed-event:hover { background: var(--c-main); }
-.sched-feed-main { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.sched-feed-title { font: 700 22px/1.05 var(--f-sans); letter-spacing: -.045em; }
-.sched-feed-time { font: 400 19px var(--f-num); letter-spacing: -.03em; }
-.sched-feed-desc { font: 400 15px/1.4 var(--f-sans); color: var(--c-body); text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.sched-feed-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.sched-feed-tags:empty { display: none; }
+/* Строка события: время, название, подпись. Плашкой — богослужение (тёмная с голубым светом) и главное событие
+   (винная), как их афиши на странице события; остальное — простой строкой. */
+.sched-row {
+  --row-fg: var(--c-ink);
+  --row-muted: var(--c-gray-text);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 16px 14px;
+  border-radius: 20px;
+  color: var(--row-fg);
+  transition: background .2s;
+}
+.sched-row:hover { color: var(--row-fg); background: var(--c-page); }
+.sched-feed-day.is-today .sched-row.is-regular:hover { background: rgba(255, 255, 255, .6); }
+.sched-row.is-service, .sched-row.is-oneoff { --row-fg: #fff; --row-muted: rgba(255, 255, 255, .66); }
+.sched-row.is-service {
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgba(2, 183, 227, .7), rgba(2, 183, 227, 0) 70%),
+    var(--c-ink);
+}
+.sched-row.is-oneoff {
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgba(255, 120, 70, .75), rgba(255, 120, 70, 0) 70%),
+    var(--c-third);
+}
+.sched-row.is-service:hover, .sched-row.is-oneoff:hover { filter: brightness(1.12); }
+
+.sched-row-time { display: flex; align-items: center; margin: .035em 0 -.185em; font: 400 20px/1 var(--f-num); letter-spacing: -.03em; white-space: nowrap; }
+/* «Весь день» — словами, поэтому подписью, а не шрифтом цифр; верх прописных — вровень с цифрами времени. */
+.sched-row-allday { margin: -.03em 0 -.1em; font: 400 10.5px/1.25 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--row-muted); white-space: normal; }
+.sched-row-main { display: flex; flex-direction: column; min-width: 0; }
+.sched-row-title { margin: -.235em 0 -.225em; font: 700 18px/1.15 var(--f-sans); letter-spacing: -.035em; text-wrap: balance; }
+.sched-row-meta { display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: 6px; margin-top: 10px; font: 400 11px/1.2 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--row-muted); }
+/* Пометка («Вход свободный», «Нужна регистрация») — цветом текста с красной точкой: её надо заметить. */
+.sched-row-notice { display: inline-flex; align-items: center; gap: 6px; color: var(--row-fg); }
+.sched-row-notice::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--c-signal); }
+.sched-row.is-oneoff .sched-row-notice::before { background: #fff; }
+.sched-row-arrow { display: none; }
 
 /* Тона карточек событий, как в макете. */
 .tone-purple { --tone-bg: #02407d; --tone-fg: #fff; --chip-bg: #fff; --chip-fg: #231f20; --knob-bg: #fff; --knob-fg: #231f20; }
@@ -201,25 +235,26 @@
   .sched-empty-text { margin-top: 8px; font-size: 14px; color: var(--c-gray-text); }
   .sched-empty-btn { margin-top: 18px; padding: 14px 24px; font-size: 12px; }
 
-  /* Лента: дата — колонкой 190px, события справа, теги — справа от текста */
+  /* Лента: дата — колонкой, событие — одной строкой таблицы: время, название, подпись, стрелка. */
   .sched-feed-wrap { margin-top: 20px; }
   .sched-feed-past { height: 48px; padding: 0 22px; font-size: 13px; }
   .sched-bar .sched-subscribe-btn { height: 48px; }
-  .sched-feed-day { grid-template-columns: 190px minmax(0, 1fr); gap: 8px; padding: 12px 0; }
-  .sched-feed-day.is-today { margin: 6px -24px; padding: 12px 24px; border-radius: 32px; }
-  .sched-feed-date { gap: 10px; padding-top: 14px; }
-  .sched-feed-num { font-size: 96px; line-height: .8; }
-  .sched-feed-dow { flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
+  .sched-feed-day { grid-template-columns: 180px minmax(0, 1fr); gap: 8px; padding: 10px 0; }
+  .sched-feed-day.is-today { margin: 6px -24px; padding: 10px 24px; border-radius: 32px; }
+  /* Число и справа день недели на его базовой линии — день не выше своих событий. */
+  .sched-feed-date { flex-direction: row; align-self: start; align-items: flex-end; gap: 14px; padding-top: 27px; }
+  .sched-feed-num { font-size: 64px; }
+  .sched-feed-dow { margin: -.13em 0 -.14em; font-size: 12px; }
 
-  .sched-feed-event { --tag-h: 34px; --tag-px: 14px; --tag-fs: 13px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: start; padding: 16px 22px; border-radius: 24px; }
-  /* Между событиями одного дня — тонкая линия с отступами по бокам. */
-  .sched-feed-event + .sched-feed-event { position: relative; }
-  .sched-feed-event + .sched-feed-event::before { content: ''; position: absolute; top: 0; left: 24px; right: 24px; height: 1px; background: rgba(35,31,32,.1); }
-  .sched-feed-main { gap: 8px; }
-  .sched-feed-title { font-size: 30px; }
-  .sched-feed-time { font-size: 24px; line-height: 1.1; }
-  .sched-feed-desc { max-width: 560px; font-size: 17px; line-height: 1.45; }
-  .sched-feed-tags { justify-content: flex-end; gap: 8px; max-width: 340px; padding-top: 4px; }
+  .sched-row { grid-template-columns: 120px minmax(0, 1fr) minmax(0, 380px) 28px; gap: 24px; align-items: baseline; padding: 22px 24px; border-radius: 24px; }
+  .sched-row-main { display: contents; }
+  .sched-row-time, .sched-row-title, .sched-row-meta { margin: 0; }
+  .sched-row-time { font-size: 26px; }
+  .sched-row-allday { font-size: 12px; white-space: nowrap; }
+  .sched-row-title { font-size: 24px; line-height: 1.1; letter-spacing: -.04em; }
+  .sched-row-meta { margin-top: 0; font-size: 12px; line-height: 1.35; }
+  .sched-row-arrow { display: block; align-self: center; color: var(--row-muted); transition: color .2s, transform .2s; }
+  .sched-row:hover .sched-row-arrow { color: var(--row-fg); transform: translateX(4px); }
 
   /* Месяц */
   .sched-monthview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 452px); gap: 24px; margin-top: 24px; align-items: start; }

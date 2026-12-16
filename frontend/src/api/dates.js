@@ -3,6 +3,7 @@ import { getLang, t } from '../i18n.js';
 const WEEKDAYS_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 // Сокращения месяцев: «нояб», «сент», а короткие названия — целиком. По-киргизски — из словаря.
 const MONTHS_SHORT = ['янв', 'февр', 'март', 'апр', 'май', 'июнь', 'июль', 'авг', 'сент', 'окт', 'нояб', 'дек'];
+const WEEKDAYS = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 
 // Форматирует календарную дату { year, month, day }. Дата уже дана по времени
@@ -30,6 +31,13 @@ export function monthLabel(date) {
   return formatDate(date, lang, { day: 'numeric', month: 'long' }).replace(/\d+/, '').trim();
 }
 
+// День недели целиком: «Суббота», «Saturday»; по-киргизски — из словаря (в Chrome нет данных Intl для ky).
+export function weekdayLabel(date) {
+  if (getLang() === 'en') return formatDate(date, 'en', { weekday: 'long' });
+
+  return t(WEEKDAYS[new Date(dayStamp(date)).getUTCDay()]);
+}
+
 // Короткие день недели и месяц для плашек дат: «Вт», «нояб» (капсом их делает CSS).
 // По-русски и по-киргизски — из словаря: в Chrome нет данных Intl для ky.
 export function shortDate(date) {
@@ -54,6 +62,9 @@ export function isoDate(iso) {
 export function isoTime(iso) {
   return iso.slice(11, 16);
 }
+
+// Метка календарного дня для сравнения и перебора дат: полночь этого дня в UTC, в миллисекундах.
+export const dayStamp = ({ year, month, day }) => Date.UTC(year, month - 1, day);
 
 // Сегодняшняя дата по времени церкви — от неё считаются «Сегодня» и текущий месяц.
 export function churchToday() {

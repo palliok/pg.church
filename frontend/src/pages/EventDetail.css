@@ -1,165 +1,189 @@
-/* Страница события (макет design_handoff_overview, блоки 08–09, вариант 1A). Сначала телефон, от 861px — десктоп. */
+/* Страница события, вариант «Афиша»: строка возврата, цветная афиша с главным и под ней содержание.
+   Сначала телефон, от 861px — десктоп.
+   Расстояния считаются между буквами — от базовой линии до верха прописных или цифр, поэтому у текста
+   срезаны невидимые поля строки отрицательными margin (доли кегля замерены в Chrome):
+   Prata, высота строки 1 — .035em сверху, −.185em снизу; JetBrains Mono, 1 — −.13em и −.14em;
+   Arimo, 1.05 — −.185em и −.175em; Arimo, 1.1 — −.21em и −.2em; Arimo, 1.15 — −.235em и −.225em; Arimo, 1.6 — −.46em и −.45em. */
 
-.ev-page { color: var(--c-ink); }
+.ev-page { padding-top: 4px; padding-bottom: 80px; color: var(--c-ink); }
 
-/* Цвета панели по типу события (eventKind), те же, что у карточек карусели на главной:
-   встреча — тёплый серый, богослужение — тёмный, важное разовое событие — винный. */
-.ev-layout {
-  --ev-bg: var(--c-warm);
-  --ev-fg: var(--c-ink);
-  --ev-muted: var(--c-body);
-  --ev-line: var(--c-line);
+/* ===== Строка над афишей ===== */
+.ev-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ev-back { display: inline-flex; align-items: center; gap: 8px; height: 40px; color: var(--c-ink); font: 400 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
+.ev-back:hover { color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; }
+.ev-top-actions { position: relative; display: flex; gap: 8px; }
+.ev-icon-btn { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--c-page); color: var(--c-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s; }
+.ev-icon-btn:hover, .ev-icon-btn[aria-expanded='true'] { background: var(--c-main); }
+.ev-cal-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: min(300px, calc(100vw - 32px)); padding: 8px; border-radius: 22px; background: var(--c-page); box-shadow: 0 16px 40px rgba(35, 31, 32, .16); }
+
+/* ===== Афиша ===== */
+/* Цвет по типу события (eventKind): богослужение — тёмное с голубым светом, важное разовое — винное с тёплым,
+   встреча — тёплый серый с тёмным текстом. */
+.ev-poster {
+  --ev-fg: #fff;
+  --ev-muted: rgba(255, 255, 255, .66);
   --ev-cta-bg: var(--c-main);
   --ev-cta-fg: var(--c-ink);
-  --ev-hover-bg: var(--c-main);
-  --ev-hover-fg: var(--c-ink);
+  position: relative;
+  overflow: hidden;
+  margin-top: 16px;
+  padding: 32px;
+  border-radius: 30px;
+  color: var(--ev-fg);
+  /* Ширина афиши задаёт кегль числа у диапазона дат: «28 ДЕК – 10 ЯНВ» должно помещаться и на узком телефоне. */
+  container-type: inline-size;
 }
-.ev-layout.is-service, .ev-layout.is-oneoff { --ev-bg: var(--c-ink); --ev-fg: #fff; --ev-muted: rgba(255, 255, 255, .65); --ev-line: rgba(255, 255, 255, .16); }
-.ev-layout.is-oneoff { --ev-bg: var(--c-third); --ev-muted: rgba(255, 255, 255, .75); --ev-cta-bg: var(--c-ink); --ev-cta-fg: #fff; }
+.ev-poster.is-service {
+  background:
+    radial-gradient(70% 55% at 100% 0%, rgba(2, 183, 227, .85), rgba(2, 183, 227, 0) 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(11, 74, 134, .55), rgba(11, 74, 134, 0) 72%),
+    var(--c-ink);
+}
+.ev-poster.is-oneoff {
+  --ev-cta-bg: #fff;
+  background:
+    radial-gradient(70% 55% at 100% 0%, rgba(255, 120, 70, .85), rgba(255, 120, 70, 0) 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(236, 58, 47, .55), rgba(236, 58, 47, 0) 72%),
+    var(--c-third);
+}
+.ev-poster.is-regular {
+  --ev-fg: var(--c-ink);
+  --ev-muted: rgba(35, 31, 32, .62);
+  --ev-cta-bg: var(--c-ink);
+  --ev-cta-fg: #fff;
+  background:
+    radial-gradient(70% 55% at 100% 0%, rgba(2, 183, 227, .38), rgba(2, 183, 227, 0) 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 72%),
+    var(--c-warm);
+}
+.ev-grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .22; mix-blend-mode: overlay; pointer-events: none; }
+.ev-poster-head, .ev-poster-foot { position: relative; }
 
-.ev-back { display: inline-block; padding: 6px 8px; font: 400 12px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-ink); }
-.ev-back:hover { color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; }
+/* Пометки над названием: белые плашки с красной точкой. */
+.ev-poster-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.ev-pill { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: var(--radius-pill); background: #fff; color: var(--c-ink); font: 400 11px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.ev-pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-signal); flex: none; }
 
-.ev-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.ev-title { margin: -.185em 0 -.175em; font: 700 36px/1.05 var(--f-sans); letter-spacing: -.045em; text-wrap: balance; overflow-wrap: anywhere; }
 
-/* ===== Заголовок и панель: на телефоне это одна карточка-«билет» цвета события ===== */
-.ev-head { display: flex; flex-direction: column; gap: 14px; padding: 20px 18px 0; border-radius: 28px 28px 0 0; background: var(--ev-bg); color: var(--ev-fg); }
-.ev-tags { --tag-h: 26px; --tag-px: 10px; --tag-fs: 11px; --tag-line: var(--ev-muted); display: flex; flex-wrap: wrap; gap: 6px; }
-.ev-tags:empty { display: none; }
-/* На телефоне теги стоят на цветной карточке: на винной красные плашки становятся белыми с тёмным текстом. */
-.ev-layout.is-oneoff .ev-tags { --tag-alert-bg: #fff; --tag-alert-fg: var(--c-ink); --tag-alert-dot: var(--c-signal); }
-.ev-title { margin: 0; font: 700 46px/.9 var(--f-sans); letter-spacing: -.06em; text-wrap: balance; overflow-wrap: anywhere; }
+.ev-poster-foot { margin-top: 64px; }
 
-.ev-panel { position: relative; display: flex; flex-direction: column; gap: 22px; margin-top: -12px; padding: 22px 18px 18px; border-radius: 0 0 28px 28px; background: var(--ev-bg); color: var(--ev-fg); }
+/* --- Дата и время. Число и справа столбик «месяц / день недели»: низ столбика на базовой линии числа. --- */
+.ev-when-date { display: flex; align-items: flex-end; white-space: nowrap; }
+.ev-when-part { display: flex; align-items: flex-end; }
+.ev-when-day { margin: .035em 0 -.185em; font: 400 80px/1 var(--f-num); letter-spacing: -.045em; }
+.ev-when-side { display: flex; flex-direction: column; align-items: flex-start; margin-left: 12px; }
+.ev-when-mon { margin: -.13em 0 -.14em; font: 400 16px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; }
+.ev-when-dow { margin: calc(8px - .13em) 0 -.14em; font: 400 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ev-muted); }
+.ev-when-mon-full { display: none; }
+/* Тире между датами разных месяцев — кеглем времени: связывает две пары, а не спорит с числами. */
+.ev-when-dash { margin: .035em 6px -.185em; font: 400 36px/1 var(--f-num); }
+/* У диапазона число мельчает вместе с афишей, чтобы строка не вылезала за край на узком телефоне. */
+.ev-when.is-range .ev-when-day { font-size: min(80px, 27cqi); }
 
-/* Число слева, справа столбиком месяц, день недели и время: месяц — вровень с верхом цифр,
-   время — с их низом. */
-.ev-when { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 12px; align-items: end; }
-.ev-date { display: contents; }
-.ev-day { grid-row: 1 / 3; font: 400 80px/.9 var(--f-num); letter-spacing: -.06em; }
-.ev-date-side { align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; margin-top: -8px; }
-.ev-mon { font: 400 20px/1 var(--f-mono); letter-spacing: .02em; text-transform: uppercase; }
-.ev-dow { min-width: 0; font: 400 11px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ev-muted); }
-.ev-time { padding-bottom: 2px; font: 400 26px/1 var(--f-num); letter-spacing: -.04em; }
+/* Время строкой ниже: от базовой линии числа до верха цифр — 28px. */
+.ev-when-time { display: flex; align-items: flex-end; gap: 10px; margin-top: 28px; font: 400 36px/1 var(--f-num); letter-spacing: -.04em; white-space: nowrap; }
+.ev-when-time.is-small { font-size: 24px; }
+.ev-when-t { margin: .035em 0 -.185em; }
+.ev-when-sep { color: var(--ev-muted); }
+.ev-when-arrow { align-self: center; color: var(--ev-muted); }
+.ev-when-arrow svg { width: .9em; height: auto; }
 
-/* Место — одна ссылка на карту: нажимается весь блок, белая плашка «Маршрут» подсказывает, что будет. */
-.ev-place { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ev-fg); }
+/* --- Место и кнопка --- */
+.ev-poster-info { margin-top: 40px; }
+/* Булавка — по центру прописных первой строки адреса. */
+.ev-place { display: flex; align-items: flex-start; gap: 10px; margin: -.36em 0 -.35em; color: var(--ev-fg); font: 400 16px/1.4 var(--f-sans); }
 .ev-place:hover { color: var(--ev-fg); }
-.ev-place-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.ev-place-name { font: 700 18px var(--f-sans); letter-spacing: -.04em; }
-.ev-place-addr { font: 400 14px var(--f-sans); color: var(--ev-muted); }
+a.ev-place:hover .ev-place-text { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.ev-place-pin { flex: none; margin-top: .1em; color: var(--ev-muted); }
+.ev-place-pin svg { width: 1.2em; height: 1.2em; }
+.ev-place-text { min-width: 0; }
+/* Адрес — отдельным блоком в строке: переносится после запятой целиком, а не влезает в строку — переносится внутри. */
+.ev-place-addr { display: inline-block; }
+.ev-place-out { display: inline-block; margin-left: 6px; vertical-align: -2px; color: var(--ev-muted); }
 
-.ev-route { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: var(--radius-pill); background: #fff; color: var(--c-ink); font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; transition: background .2s, color .2s; }
-.ev-route span { font-size: 13px; }
-.ev-place:hover .ev-route, .ev-place:focus-visible .ev-route { background: var(--ev-hover-bg); color: var(--ev-hover-fg); }
-
-.ev-round {
-  flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: #fff;
-  color: var(--c-ink);
+.ev-place + .ev-ctas { margin-top: 32px; }
+.ev-ctas { display: flex; flex-direction: column; gap: 12px; }
+.ev-cta {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
-  cursor: pointer;
-  transition: background .2s;
-}
-.ev-round:hover { background: var(--c-main); color: var(--c-ink); }
-
-.ev-links { display: flex; flex-wrap: wrap; gap: 8px; }
-.ev-out {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 38px;
-  padding: 0 16px;
+  gap: 10px;
+  height: 54px;
+  padding: 0 28px;
+  border: 0;
   border-radius: var(--radius-pill);
-  box-shadow: inset 0 0 0 1px var(--c-ink);
-  color: var(--c-ink);
-  font: 400 11px var(--f-mono);
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  transition: background .2s, color .2s, box-shadow .2s;
-}
-.ev-out span { font-size: 13px; }
-.ev-out:hover { background: var(--c-ink); color: #fff; box-shadow: none; }
-.ev-actions { display: flex; flex-direction: column; gap: 8px; }
-.ev-actions-row { display: flex; gap: 8px; }
-.ev-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 46px;
-  padding: 0 16px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: #fff;
-  color: var(--c-ink);
-  font: 500 15px var(--f-sans);
+  background: var(--ev-cta-bg);
+  color: var(--ev-cta-fg);
+  font: 700 16px/1 var(--f-sans);
   letter-spacing: -.02em;
   white-space: nowrap;
   cursor: pointer;
-  transition: background .2s, opacity .2s;
+  transition: opacity .2s, background .2s;
 }
-.ev-btn:hover { background: var(--c-main); color: var(--c-ink); }
-.ev-btn.is-primary { flex: none; height: 52px; background: var(--ev-cta-bg); color: var(--ev-cta-fg); font-size: 17px; letter-spacing: -.03em; }
-.ev-btn.is-primary:hover { background: var(--ev-cta-bg); color: var(--ev-cta-fg); opacity: .88; }
-.ev-share { width: 46px; height: 46px; }
-/* Главная кнопка без второй: «Поделиться» рядом с ней и той же высоты. */
-.ev-actions-row .ev-btn.is-primary { flex: 1; }
-.ev-actions-row:has(.is-primary) .ev-share { width: 52px; height: 52px; }
+.ev-cta:hover { color: var(--ev-cta-fg); opacity: .88; }
+.ev-cta.is-secondary { background: none; color: var(--ev-fg); box-shadow: inset 0 0 0 1px var(--ev-muted); }
+.ev-cta.is-secondary:hover { color: var(--ev-fg); opacity: 1; box-shadow: inset 0 0 0 1px var(--ev-fg); }
+/* Кружок «▶»: цветом текста кнопки, треугольник — цветом её фона. */
+.ev-play { width: 22px; height: 22px; border-radius: 50%; background: var(--ev-cta-fg); color: var(--ev-cta-bg); display: flex; align-items: center; justify-content: center; flex: none; }
+.ev-play svg { display: block; margin-left: 2px; }
 
-/* ===== О событии, проповедь, гимны ===== */
-.ev-body { display: flex; flex-direction: column; gap: 20px; }
-.ev-section { display: flex; flex-direction: column; gap: 10px; }
-.ev-label { font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-gray-text); }
-.ev-section > .ev-label, .ev-section > .ev-lead, .ev-section > .ev-text, .ev-section > .ev-more, .ev-section > .ev-links { margin-inline: 8px; }
-.ev-section:first-child { padding-top: 14px; }
-.ev-lead { margin: 0; font: 400 18px/1.4 var(--f-sans); letter-spacing: -.02em; text-wrap: pretty; }
-.ev-text { margin: 0; font: 400 16px/1.5 var(--f-sans); color: var(--c-body); text-wrap: pretty; }
-.ev-more { align-self: flex-start; padding: 0; border: 0; background: none; cursor: pointer; font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-ink); }
+/* ===== Содержание под афишей ===== */
+.ev-main { margin-top: 80px; padding: 0 4px; }
+.ev-body:empty { display: none; }
+.ev-body > .ev-section + .ev-section, .ev-body + .ev-nearby { margin-top: 64px; }
+.ev-body:empty + .ev-nearby { margin-top: 0; }
+
+.ev-h2 { margin: -.21em 0 -.2em; font: 700 24px/1.1 var(--f-sans); letter-spacing: -.04em; }
+.ev-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: -5px 0 -4.8px; }
+.ev-section-head .ev-h2 { margin: 0; }
+.ev-head-link { display: flex; align-items: center; gap: 10px; color: var(--c-ink); font: 400 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
+.ev-head-link:hover { color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; }
+.ev-h2 + *, .ev-section-head + * { margin-top: 20px; }
+
+/* --- Описание --- */
+.ev-text { max-width: 36em; margin: -.46em 0 -.45em; font: 400 16px/1.6 var(--f-sans); color: var(--c-body); text-wrap: pretty; }
+.ev-text + .ev-text { margin-top: calc(20px - .46em); }
+.ev-more { align-self: flex-start; display: block; margin-top: 24px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--c-ink); font: 400 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
 .ev-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ev-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.ev-out { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--c-stroke); color: var(--c-ink); font: 400 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; transition: background .2s, color .2s, box-shadow .2s; }
+.ev-out:hover { background: var(--c-ink); color: #fff; box-shadow: none; }
 
-.ev-desktop { display: none; }
+/* --- Проповедь --- */
+.ev-sermon { display: block; padding: 28px; border-radius: 24px; background: var(--c-page); color: var(--c-ink); transition: background .2s; }
+.ev-sermon:hover { color: var(--c-ink); }
+.ev-sermon-topic { display: block; margin: -.235em 0 -.225em; font: 700 24px/1.15 var(--f-sans); letter-spacing: -.04em; text-wrap: balance; }
+.ev-sermon-who { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+.ev-sermon-initial { width: 40px; height: 40px; border-radius: 50%; background: var(--c-main); color: var(--c-ink); display: flex; align-items: center; justify-content: center; flex: none; font: 700 14px/1 var(--f-sans); }
+.ev-sermon-name { flex: 1; min-width: 0; }
+.ev-sermon-person { display: block; font: 700 15px/1.2 var(--f-sans); letter-spacing: -.02em; }
+.ev-sermon-ref { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ev-sermon-book { font: 400 11px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-gray-text); }
+.ev-sermon-verses { font: 400 16px/1 var(--f-num); letter-spacing: -.02em; }
+.ev-sermon-btn { display: inline-flex; align-items: center; gap: 10px; height: 40px; margin-top: 20px; padding: 0 16px; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--c-stroke); font: 400 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; transition: background .2s, color .2s, box-shadow .2s; }
+.ev-sermon:hover .ev-sermon-btn { background: var(--c-ink); color: #fff; box-shadow: none; }
 
-.ev-sermon { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 26px; background: var(--c-ink); color: #fff; }
-.ev-sermon:hover { color: #fff; }
-.ev-sermon-who { display: none; }
-.ev-sermon-mobile-meta { font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; opacity: .6; }
-.ev-sermon-topic { font: 400 26px/1.1 var(--f-num); letter-spacing: -.03em; text-wrap: balance; }
-.ev-sermon-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.ev-sermon-mobile-name { font: 700 15px var(--f-sans); }
-.ev-sermon-btn { flex: 0 0 auto; display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: var(--radius-pill); background: #fff; color: var(--c-ink); font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; transition: background .2s; }
-.ev-sermon:hover .ev-sermon-btn { background: var(--c-main); }
+/* --- Гимны: первая строка встаёт на отступ от заголовка, поля строк его не увеличивают. --- */
+.ev-section-head + .ev-hymns { margin-top: 11px; }
+.ev-hymn { display: flex; align-items: center; gap: 16px; padding: 10px 0; color: var(--c-ink); }
+.ev-hymn:hover { color: var(--c-ink); }
+.ev-hymn-num { flex: none; width: 2.2em; font: 400 24px/1 var(--f-num); letter-spacing: -.04em; }
+.ev-hymn-title { flex: 1; min-width: 0; font: 400 16px/1.3 var(--f-sans); }
+.ev-hymn-arrow { color: var(--c-num); transition: color .2s, transform .2s; }
+.ev-hymn:hover .ev-hymn-arrow { color: var(--c-ink); transform: translateX(4px); }
 
-.ev-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 8px; }
-.ev-link { font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-ink); }
-.ev-link:hover { color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; }
-
-.ev-hymns { display: flex; flex-direction: column; margin: 0 4px; border-top: 1px solid var(--c-line); }
-.ev-hymn { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 14px 4px; border-bottom: 1px solid var(--c-line); color: var(--c-ink); transition: background .2s, border-radius .2s; }
-.ev-hymn:hover { border-radius: 20px; background: var(--c-main); color: var(--c-ink); }
-.ev-hymn-num { display: flex; align-items: baseline; gap: 8px; font: 400 22px/1 var(--f-num); letter-spacing: -.03em; }
-.ev-hymn-word { display: none; font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-gray-text); }
-.ev-hymn-title { font: 700 17px/1.1 var(--f-sans); letter-spacing: -.035em; }
-
-/* ===== События рядом ===== */
-.ev-nearby { display: flex; flex-direction: column; gap: 2px; padding-top: 14px; }
-.ev-nearby > .ev-label { padding: 0 8px 4px; }
-.ev-nearby-list { display: flex; flex-direction: column; gap: 2px; }
-.ev-near { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 6px 12px 6px 6px; border-radius: 20px; color: var(--c-ink); transition: background .2s; }
-.ev-near:hover { background: var(--c-main); color: var(--c-ink); }
-.ev-near-date { width: 48px; height: 48px; border-radius: 14px; background: var(--c-page); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.ev-near-num { font: 400 21px/.9 var(--f-num); letter-spacing: -.04em; }
-.ev-near-mon { font: 400 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c-gray-text); }
-.ev-near-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ev-near-title { font: 700 16px var(--f-sans); letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ev-near-time { font: 400 14px var(--f-num); }
+/* --- Рядом в расписании --- */
+.ev-nearby-list { display: flex; flex-direction: column; gap: 12px; }
+.ev-near { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 16px; align-items: center; color: var(--c-ink); }
+.ev-near:hover { color: var(--c-ink); }
+.ev-near-date { width: 56px; height: 56px; border-radius: 16px; background: var(--c-page); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: background .2s; }
+.ev-near:hover .ev-near-date { background: var(--c-main); }
+.ev-near-num { font: 400 24px/.9 var(--f-num); letter-spacing: -.04em; }
+.ev-near-mon { font: 400 10.5px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c-gray-text); }
+.ev-near-body { min-width: 0; }
+.ev-near-title { display: block; font: 700 16px/1.15 var(--f-sans); letter-spacing: -.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-near-time { display: block; margin-top: 4px; font: 400 16px/1 var(--f-num); letter-spacing: -.02em; }
 
 .ev-toast {
   position: fixed;
@@ -176,96 +200,53 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
 }
 
-/* ===== Десктоп: слева заголовок, описание, проповедь и гимны; справа панель и «События рядом» ===== */
+/* ===== Десктоп: афиша крупнее, место и кнопка слева, дата справа; под афишей содержание и рядом «Рядом в расписании» ===== */
 @media (min-width: 861px) {
-  .ev-back { padding: 6px 10px 4px; font-size: 13px; }
+  .ev-back { font-size: 12px; }
 
-  .ev-layout {
-    grid-template-columns: minmax(0, 1fr) 460px;
-    grid-template-areas:
-      'head panel'
-      'body panel'
-      'body nearby'
-      'body .';
-    grid-template-rows: auto auto auto 1fr;
-    column-gap: 64px;
-    row-gap: 0;
-    align-items: start;
-    margin-top: 28px;
-    padding: 4px 6px 0;
-  }
+  .ev-poster { padding: 64px; border-radius: 36px; }
+  .ev-poster-tags { margin-bottom: 40px; }
+  .ev-pill { height: 32px; font-size: 12px; }
+  .ev-title { font-size: 54px; }
 
-  .ev-head { grid-area: head; gap: 22px; padding: 6px 0 0; border-radius: 0; background: none; color: var(--c-ink); }
-  .ev-tags, .ev-layout.is-oneoff .ev-tags { --tag-h: 34px; --tag-px: 14px; --tag-fs: 13px; --tag-line: var(--c-stroke); --tag-alert-bg: var(--c-signal); --tag-alert-fg: #fff; --tag-alert-dot: #fff; gap: 8px; }
-  .ev-title { font-size: clamp(64px, 7.8vw, 112px); line-height: .88; letter-spacing: -.065em; }
+  .ev-when-day, .ev-when.is-range .ev-when-day { font-size: 120px; }
+  .ev-when-side { margin-left: 18px; }
+  .ev-when-mon { font-size: 18px; }
+  .ev-when-dow { margin-top: calc(9px - .13em); font-size: 12px; }
+  .ev-when-mon-full { display: inline; }
+  .ev-when-mon-short { display: none; }
+  .ev-when-dash { margin-inline: 9px; font-size: 54px; }
+  .ev-when-time { gap: 14px; margin-top: 40px; font-size: 54px; }
+  .ev-when-time.is-small { font-size: 36px; }
 
-  .ev-panel { grid-area: panel; gap: 30px; margin-top: 0; padding: 42px 30px 24px; border-radius: 30px; }
-  .ev-when { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
-  .ev-date { display: flex; align-items: flex-end; gap: 18px; }
-  .ev-day { font-size: 160px; letter-spacing: -.065em; }
-  .ev-date-side { align-self: auto; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 0; padding-bottom: 6px; }
-  .ev-mon { font-size: 30px; }
-  .ev-dow { font-size: 12px; }
-  .ev-time { margin-top: 30px; padding: 0; font-size: 46px; }
+  .ev-place { font-size: 18px; }
+  .ev-ctas { flex-direction: row; flex-wrap: wrap; }
+  .ev-place + .ev-ctas { margin-top: 40px; }
+  .ev-cta { height: 56px; font-size: 18px; }
 
-  .ev-place { align-items: flex-end; gap: 16px; padding-top: 20px; border-top: 1px solid var(--ev-line); }
-  .ev-place-text { gap: 5px; }
-  .ev-place-name { font-size: 24px; letter-spacing: -.045em; }
-  .ev-place-addr { font-size: 16px; }
-  .ev-route { height: 44px; padding: 0 18px; gap: 8px; font-size: 13px; }
-  .ev-route span { font-size: 15px; }
-  .ev-round { width: 48px; height: 48px; font-size: 18px; }
+  .ev-main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 104px; align-items: start; margin-top: 80px; padding: 0 16px; }
+  .ev-body { max-width: 660px; }
+  .ev-body > .ev-section + .ev-section { margin-top: 80px; }
+  .ev-body + .ev-nearby { margin-top: 0; }
+  .ev-body:empty { display: block; }
+  .ev-head-link { font-size: 12px; }
+  .ev-h2 + *, .ev-section-head + * { margin-top: 24px; }
+  .ev-section-head + .ev-hymns { margin-top: 15px; }
 
-  .ev-actions { flex-direction: row; }
-  .ev-actions-row { display: contents; }
-  .ev-btn { height: 58px; font-size: 16px; }
-  .ev-btn.is-primary { flex: 1.4; height: 58px; font-size: 18px; }
-  .ev-share, .ev-actions-row:has(.is-primary) .ev-share { flex: 0 0 58px; width: 58px; height: 58px; }
-
-  .ev-body { grid-area: body; gap: 44px; margin-top: 44px; }
-  .ev-section { gap: 14px; }
-  .ev-section > .ev-label, .ev-section > .ev-lead, .ev-section > .ev-text, .ev-section > .ev-more, .ev-section > .ev-links { margin-inline: 0; }
-  .ev-section:first-child { padding-top: 0; }
-  .ev-label { font-size: 12px; }
-  .ev-lead { max-width: 760px; font-size: 24px; line-height: 1.35; letter-spacing: -.03em; }
-  .ev-text { max-width: 760px; font-size: 18px; }
-  .ev-more { font-size: 13px; }
-  .ev-desktop { display: inline; }
-
-  .ev-sermon { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 28px; align-items: end; padding: 28px 30px; border-radius: 30px; }
-  .ev-sermon-who { grid-column: 1; display: flex; align-items: center; gap: 12px; }
-  .ev-sermon-initial { flex: 0 0 auto; width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--c-main); color: var(--c-ink); display: flex; align-items: center; justify-content: center; font: 400 20px var(--f-num); }
-  .ev-sermon-name { display: flex; flex-direction: column; gap: 2px; font: 700 17px var(--f-sans); letter-spacing: -.03em; }
-  .ev-sermon-meta { font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; opacity: .6; }
-  .ev-sermon-mobile-meta, .ev-sermon-mobile-name { display: none; }
-  .ev-sermon-topic { grid-column: 1; font-size: 40px; line-height: 1.08; }
-  .ev-sermon-foot { grid-column: 2; grid-row: 1 / 3; align-self: end; }
-  .ev-sermon-btn { height: 42px; padding: 0 18px; font-size: 13px; }
-
-  .ev-section-head { padding: 0; }
-  .ev-link { font-size: 13px; }
-  .ev-hymns { margin: 0; }
-  .ev-hymn { grid-template-columns: 120px minmax(0, 1fr) auto; gap: 20px; padding: 18px 14px; }
-  .ev-hymn-num { font-size: 28px; }
-  .ev-hymn-word { display: inline; }
-  .ev-hymn-title { font-size: 24px; letter-spacing: -.045em; }
-
-  .ev-nearby { grid-area: nearby; gap: 6px; margin-top: 36px; padding-top: 0; }
-  .ev-nearby > .ev-label { padding: 0 14px; }
-  .ev-near { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; padding: 8px 12px 8px 8px; border-radius: 22px; }
-  .ev-near-date { width: 56px; height: 56px; border-radius: 16px; gap: 3px; }
-  .ev-near-num { font-size: 24px; }
-  .ev-near-mon { font-size: 11px; }
-  .ev-near-body { gap: 3px; }
-  .ev-near-title { font-size: 18px; letter-spacing: -.035em; }
-  .ev-near-time { font-size: 15px; }
+  .ev-text { font-size: 18px; }
+  .ev-more, .ev-out { font-size: 12px; }
+  .ev-sermon { padding: 40px; }
+  .ev-sermon-btn { font-size: 12px; }
+  .ev-hymn-title { font-size: 18px; }
+  .ev-near-title { font-size: 18px; }
 
   .ev-toast { bottom: 28px; }
 }
 
-/* Узкий десктоп: панель уже, чтобы левой колонке хватило места. */
-@media (min-width: 861px) and (max-width: 1180px) {
-  .ev-layout { grid-template-columns: minmax(0, 1fr) 380px; column-gap: 40px; }
-  .ev-day { font-size: 120px; }
-  .ev-time { font-size: 38px; }
+/* Широкая афиша: место и кнопка слева, дата справа — по низу. На узком десктопе они друг под другом, как на телефоне. */
+@media (min-width: 1100px) {
+  .ev-poster-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'info when'; gap: 56px; align-items: end; margin-top: 112px; }
+  .ev-when { grid-area: when; }
+  .ev-poster-info { grid-area: info; max-width: 460px; margin-top: 0; }
+  .ev-ctas { display: flex; }
 }

@@ -3,11 +3,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useChurch } from '../api/church.js';
-import { churchToday, dayLabel, daysFromToday } from '../api/dates.js';
-import { EVENT_CATEGORIES, categoryLabel, useEvents } from '../api/events.js';
+import { churchToday, dayLabel, dayStamp, daysFromToday, isoDate, isoTime, shortDate, weekdayLabel } from '../api/dates.js';
+import { EVENT_CATEGORIES, categoryLabel, eventKind, useEvents } from '../api/events.js';
 import CalendarOptions from '../components/CalendarOptions.jsx';
-import { EventTag, LiveTag, NoticeTag } from '../components/EventVisuals.jsx';
 import LoadStatus from '../components/LoadStatus.jsx';
+import LongArrow from '../components/LongArrow.jsx';
 import { ScheduleFeedSkeleton, ScheduleMonthSkeleton } from '../components/Skeletons.jsx';
 import './Schedule.css';
 
@@ -29,6 +29,12 @@ const categoryColor = (e) => CATEGORY_STYLE[e.category]?.color ?? '#a3a3a3';
 const eventTone = (e) => (e.main ? 'purple' : CATEGORY_STYLE[e.category]?.tone ?? 'dark');
 const pad = (n) => String(n).padStart(2, '0');
 const daysInMonth = ({ year, month }) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+
+// Подпись в клетке календаря: время первого события и «+2». У события на весь день и многодневного времени нет.
+function cellTime(items) {
+  const time = items[0].multiDay ? null : items[0].timeLabel;
+  return [time, items.length > 1 && `+${items.length - 1}`].filter(Boolean).join('  ');
+}
 
 // «1 событие», «3 события», «7 событий»; в английском — event/events, в киргизском форма одна.
 function eventsWord(n) {
@@ -63,11 +69,19 @@ export default function Schedule() {
     [events, cats, online],
   );
 
+  // События по дням месяца; многодневное — в каждом своём дне этого месяца.
   const byDay = useMemo(() => {
     const map = new Map();
-    for (const e of filtered) map.set(e.day, [...(map.get(e.day) ?? []), e]);
-    return map;
-  }, [filtered]);
+    const first = dayStamp({ ...ym, day: 1 });
+    const last = dayStamp({ ...ym, day: dim });
+    for (const e of filtered) {
+      for (let stamp = Math.max(dayStamp(e), first); stamp <= Math.min(dayStamp(e.lastDay), last); stamp += 86_400_000) {
+        const day = new Date(stamp).getUTCDate();
+        map.set(day, [...(map.get(day) ?? []), e]);
+      }
+    }
+    return new Map([...map].sort(([a], [b]) => a - b));
+  }, [filtered, ym, dim]);
 
   const isCurrentMonth = ym.year === today.year && ym.month === today.month;
   const todayNum = isCurrentMonth ? today.day : null;
@@ -75,7 +89,9 @@ export default function Schedule() {
   const selDay = pickedDay ?? todayNum ?? (byDay.keys().next().value ?? 1);
   // В текущем месяце лента начинается с сегодняшнего дня, прошедшие дни — под кнопкой «Показать прошедшие».
   const hiddenDays = todayNum == null ? [] : [...byDay.keys()].filter((day) => day < todayNum);
-  const hiddenCount = hiddenDays.reduce((sum, day) => sum + byDay.get(day).length, 0);
+  // Многодневное событие считаем один раз и не считаем вовсе, если оно ещё видно в ленте.
+  const shownEvents = new Set([...byDay].filter(([day]) => !hiddenDays.includes(day)).flatMap(([, items]) => items));
+  const hiddenCount = new Set(hiddenDays.flatMap((day) => byDay.get(day)).filter((e) => !shownEvents.has(e))).size;
   const listReady = !loading && !error && view === 'list';
 
   const filterCount = cats.length + (online ? 1 : 0);
@@ -272,7 +288,7 @@ function MonthNav({ ym, onChange }) {
   );
 }
 
-// Лента (макет resources/design_handoff_schedule_2b): слева крупное число и день недели, справа события дня.
+// Лента: слева число и день недели, справа события дня строками расписания — время, название и одна строка подписи.
 // Прошедшие дни бледнее, сегодняшний — на тёплой подложке, без отдельной метки «Сегодня». Первые hiddenDayCount дней спрятаны под кнопку
 // «Показать прошедшие» — она в строке над лентой. key у ListView — месяц.
 function ListView({ byDay, ym, todayNum, hiddenDayCount, showPast, hasFilters, onReset }) {
@@ -322,12 +338,12 @@ function ListView({ byDay, ym, todayNum, hiddenDayCount, showPast, hasFilters, o
               <div className="sched-feed-date">
                 <span className="sched-feed-num">{day}</span>
                 <span className="sched-feed-dow">
-                  <span className="sched-d">{items[0].dowLabel}</span>
-                  <span className="sched-m">{items[0].dowShort}</span>
+                  <span className="sched-d">{weekdayLabel({ ...ym, day })}</span>
+                  <span className="sched-m">{shortDate({ ...ym, day }).dow}</span>
                 </span>
               </div>
               <div className="sched-feed-items">
-                {items.map((e) => <FeedEvent key={e.id} event={e} />)}
+                {items.map((e) => <FeedEvent key={e.id} event={e} date={{ ...ym, day }} />)}
               </div>
             </section>
           );
@@ -337,22 +353,39 @@ function ListView({ byDay, ym, todayNum, hiddenDayCount, showPast, hasFilters, o
   );
 }
 
-// Событие ленты: название, время, первый абзац описания и теги — плашка, эфир, направление, место.
-// На телефоне теги — под описанием, на десктопе — справа.
-function FeedEvent({ event: e }) {
+// Что стоит в колонке времени в этот день. «Весь день» — только у события, где это указано (allDay).
+// Многодневное событие со временем — время начала в первый день, в остальные колонка пустая: срок — в подписи.
+function rowTime(e, date) {
+  if (e.allDay) return { allDay: true };
+  if (dayStamp(date) === dayStamp(isoDate(e.startsAt))) return { time: isoTime(e.startsAt) };
+
+  return {};
+}
+
+// Строка ленты: время, название и подпись — пометка, срок многодневного события, место, трансляция. Описания нет —
+// оно на странице события. Богослужение и главное событие — плашкой цвета своей афиши, остальное — простой строкой;
+// многодневное событие плашкой только в первый день, в остальные — строкой, чтобы лента не пестрела.
+function FeedEvent({ event: e, date }) {
+  const when = rowTime(e, date);
+  const stamp = dayStamp(date);
+  const firstDay = stamp === dayStamp(isoDate(e.startsAt));
+  const info = [e.multiDay && e.untilLabel, e.place, e.live && t('Трансляция')].filter(Boolean).join(' · ');
+
   return (
-    <Link to={`/schedule/${e.id}`} className="sched-feed-event">
-      <span className="sched-feed-main">
-        <span className="sched-feed-title">{e.title}</span>
-        <span className="sched-feed-time">{e.timeRange}</span>
-        {e.desc[0] && <span className="sched-feed-desc">{e.desc[0]}</span>}
+    <Link to={`/schedule/${e.id}`} className={`sched-row is-${firstDay ? eventKind(e) : 'regular'}`}>
+      <span className="sched-row-time">
+        {when.allDay ? <span className="sched-row-allday">{t('Весь день')}</span> : when.time}
       </span>
-      <span className="sched-feed-tags">
-        {e.notice && <NoticeTag>{e.notice}</NoticeTag>}
-        {e.live && <LiveTag />}
-        {e.category && <EventTag>{categoryLabel(e.category)}</EventTag>}
-        {e.place && <EventTag>{e.place}</EventTag>}
+      <span className="sched-row-main">
+        <span className="sched-row-title">{e.title}</span>
+        {(e.notice || info) && (
+          <span className="sched-row-meta">
+            {e.notice && <span className="sched-row-notice">{e.notice}</span>}
+            {info && <span>{info}</span>}
+          </span>
+        )}
       </span>
+      <span className="sched-row-arrow"><LongArrow width={28} stroke={2.6} /></span>
     </Link>
   );
 }
@@ -384,7 +417,7 @@ function MonthView({ ym, byDay, selDay, todayNum, onPick }) {
               <button key={i} type="button" className={classes} onClick={() => onPick(day)} aria-pressed={day === selDay}>
                 <span className="sched-cell-num">{day}</span>
                 <span className="sched-cell-foot">
-                  <span className="sched-cell-time">{items.length ? items[0].timeLabel + (items.length > 1 ? `  +${items.length - 1}` : '') : ''}</span>
+                  <span className="sched-cell-time">{items.length ? cellTime(items) : ''}</span>
                   <span className="sched-cell-dots">
                     {items.slice(0, 4).map((e) => <span key={e.id} className="sched-dot" style={{ '--dot': categoryColor(e) }} />)}
                   </span>

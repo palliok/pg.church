@@ -26,9 +26,9 @@ function useNow() {
 export default function Home() {
   const { events: homeEvents, loading: eventsLoading, error: eventsError } = useEvents({ limit: 30 });
   const now = useNow();
-  // API отдаёт события с начала сегодняшнего дня — закончившиеся сегодня убираем.
-  // Событие на весь день без окончания идёт до конца своего дня.
-  const upcoming = useMemo(() => homeEvents.filter((e) => (e.allDay && !e.endsAt ? daysFromToday(e) >= 0 : Date.parse(e.endsAt ?? e.startsAt) > now)), [homeEvents, now]);
+  // API отдаёт события, которые идут с начала сегодняшнего дня, — закончившиеся сегодня убираем.
+  // Событие на весь день идёт до конца своего последнего дня.
+  const upcoming = useMemo(() => homeEvents.filter((e) => (e.allDay ? daysFromToday(e.lastDay) >= 0 : Date.parse(e.endsAt ?? e.startsAt) > now)), [homeEvents, now]);
   // Карусель на телефоне — события на неделю вперёд от текущего момента.
   const week = useMemo(() => upcoming.filter((e) => Date.parse(e.startsAt) < now + 7 * 86_400_000), [upcoming, now]);
   // Вопрос «Кто такой Иисус?» нарисован картинкой только по-русски, на en/ky — текстом.

@@ -187,17 +187,16 @@ export function ScheduleFeedSkeleton() {
         {[2, 1, 1, 2].map((count, day) => (
           <section key={day} className="sched-feed-day">
             <div className="sched-feed-date">
-              <span className="skel skel-bar" style={{ width: 44, height: 38 }} />
-              <span className="skel skel-bar" style={{ width: 28, height: 11 }} />
+              <span className="skel skel-bar" style={{ width: 36, height: 30 }} />
+              <span className="skel skel-bar" style={{ width: 24, height: 11, marginTop: 10 }} />
             </div>
             <div className="sched-feed-items">
               {Array.from({ length: count }, (_, i) => (
                 <div key={i} className="skel-feed-event">
-                  <Lines n={1} h={22} from={day + i} />
-                  <span className="skel skel-bar" style={{ width: 110, height: 19 }} />
-                  <span className="skel-row">
-                    <span className="skel skel-pill" style={{ width: 90, height: 26 }} />
-                    <span className="skel skel-pill" style={{ width: 120, height: 26 }} />
+                  <span className="skel skel-bar" style={{ width: 48, height: 18 }} />
+                  <span className="skel-feed-text">
+                    <Lines n={1} h={18} from={day + i} />
+                    <span className="skel skel-bar" style={{ width: 120, height: 11 }} />
                   </span>
                 </div>
               ))}
@@ -223,25 +222,22 @@ export function ScheduleMonthSkeleton() {
 export function EventSkeleton() {
   return (
     <Loading className="skel-ev">
-      <span className="skel skel-bar" style={{ width: 110, height: 12 }} />
-      <div className="skel-ev-layout">
-        <div className="skel-ev-head">
-          <span className="skel-row">
-            <span className="skel skel-pill" style={{ width: 110, height: 30 }} />
-            <span className="skel skel-pill" style={{ width: 80, height: 30 }} />
-          </span>
-          <span className="skel skel-bar skel-ev-title" style={{ width: '85%' }} />
-          <span className="skel skel-bar skel-ev-title" style={{ width: '55%' }} />
-        </div>
-        <div className="skel skel-ev-panel">
-          <span className="skel-mark" style={{ width: 120, height: 64 }} />
-          <span className="skel-mark" style={{ width: 160, height: 24 }} />
-          <span className="skel-mark" style={{ width: '70%', height: 14 }} />
-          <span className="skel-mark" style={{ width: '100%', height: 52, marginTop: 'auto', borderRadius: 99 }} />
-        </div>
-        <div className="skel-ev-body">
-          <Lines n={5} h={16} />
-        </div>
+      <div className="skel-row is-between">
+        <span className="skel skel-bar" style={{ width: 110, height: 12 }} />
+        <span className="skel-row" style={{ gap: 8 }}>
+          <span className="skel skel-pill" style={{ width: 40, height: 40 }} />
+          <span className="skel skel-pill" style={{ width: 40, height: 40 }} />
+        </span>
+      </div>
+      <div className="skel skel-ev-poster">
+        <span className="skel-mark skel-ev-title" style={{ width: '78%' }} />
+        <span className="skel-mark skel-ev-title" style={{ width: '46%' }} />
+        <span className="skel-mark skel-ev-date" />
+        <span className="skel-mark" style={{ width: '70%', height: 14 }} />
+        <span className="skel-mark skel-ev-cta" />
+      </div>
+      <div className="skel-ev-body">
+        <Lines n={5} h={16} />
       </div>
     </Loading>
   );
