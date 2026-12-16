@@ -1,6 +1,6 @@
 /* Контакты (AboutContacts.jsx): без подложки — список на белом фоне, рядом карта карточкой.
-   На телефоне карта под списком, от 861px — справа. Карта не выше 460px: чем выше виджет Яндекса,
-   тем крупнее его реклама внизу. Подписей у пунктов нет: адрес, телефон и почту узнают по виду. */
+   На телефоне карта под списком, от 861px — справа, высотой ровно со список (невысокая карта —
+   и реклама Яндекса внизу меньше). Подписей у пунктов нет: адрес, телефон и почту узнают по виду. */
 .contacts { display: flex; flex-direction: column; gap: 24px; }
 .contacts-body { display: flex; flex-direction: column; gap: 24px; }
 
@@ -21,10 +21,10 @@
 
 @media (min-width: 861px) {
   .contacts { gap: 32px; }
-  .contacts-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 32px; }
-  .contacts-list { gap: 28px; padding-top: 6px; }
+  .contacts-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; }
+  .contacts-list { gap: 28px; }
   .contacts-address { font-size: 30px; }
-  .contacts-map { height: 460px; }
+  .contacts-map { height: auto; min-height: 260px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
