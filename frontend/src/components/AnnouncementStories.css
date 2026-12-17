@@ -15,8 +15,8 @@
   padding: 18px 18px 18px 20px;
   border: 0;
   border-radius: 26px;
-  /* Непрочитанная — тёмно-серая, между --c-ink и --c-body */
-  background: #363233;
+  /* Непрочитанная — тёмная с голубым светом, как богослужение в ленте расписания; прочитанная гаснет до тёплого серого. */
+  background: var(--glow-ink-row);
   color: #fff;
   text-align: left;
   font: inherit;
@@ -74,7 +74,7 @@
   display: flex;
   flex-direction: column;
   padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
-  background: var(--c-ink);
+  background: var(--glow-ink);
   color: #fff;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -170,12 +170,13 @@
   height: 54px;
   padding: 0 18px;
   border-radius: 99px;
-  background: var(--c-main);
+  background: var(--glow-main);
   color: var(--c-ink);
   font: 700 16px var(--f-sans);
   white-space: nowrap;
+  transition: filter .2s;
 }
-.ann-story-call:hover { background: var(--c-main-hover); color: var(--c-ink); }
+.ann-story-call:hover { color: var(--c-ink); filter: brightness(1.08); }
 /* Кнопка с выбором из нескольких способов связи — <button>, вид тот же. */
 button.ann-story-call { border: 0; cursor: pointer; }
 .ann-story-phone { flex: 0 0 auto; }

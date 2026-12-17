@@ -78,7 +78,7 @@ export default function SermonDetail() {
           {(sermon.audioUrl || sermon.durationLabel) && (
             <a href={sermon.audioUrl ?? '#listen'} className="pill-btn" style={{ padding: '8px 8px 8px 22px', background: '#231f20', color: '#fff' }}>
               <span style={{ flex: 1, fontSize: 13 }}>{sermon.durationLabel ?? t('Слушать')}</span>
-              <ArrowKnob size={40} bg="var(--c-main)" fg="#231f20" symbol="▶" />
+              <ArrowKnob size={40} bg="var(--glow-main)" fg="#231f20" symbol="▶" />
             </a>
           )}
         </div>

@@ -21,12 +21,7 @@
   transition: filter .2s;
 }
 .home-next:hover { color: var(--next-fg); filter: brightness(1.06); }
-.home-next.is-service {
-  background:
-    radial-gradient(70% 55% at 100% 0%, rgba(2, 183, 227, .85), rgba(2, 183, 227, 0) 70%),
-    radial-gradient(60% 50% at 0% 100%, rgba(11, 74, 134, .55), rgba(11, 74, 134, 0) 72%),
-    var(--c-ink);
-}
+.home-next.is-service { background: var(--glow-ink); }
 .home-next.is-oneoff {
   background:
     radial-gradient(70% 55% at 100% 0%, rgba(255, 120, 70, .85), rgba(255, 120, 70, 0) 70%),
@@ -97,11 +92,7 @@
 }
 .home-sched-row:hover { color: var(--row-fg); background: var(--c-page); }
 .home-sched-row.is-service, .home-sched-row.is-oneoff { --row-fg: #fff; --row-muted: rgba(255, 255, 255, .66); }
-.home-sched-row.is-service {
-  background:
-    radial-gradient(60% 120% at 100% 0%, rgba(2, 183, 227, .7), rgba(2, 183, 227, 0) 70%),
-    var(--c-ink);
-}
+.home-sched-row.is-service { background: var(--glow-ink-row); }
 .home-sched-row.is-oneoff {
   background:
     radial-gradient(60% 120% at 100% 0%, rgba(255, 120, 70, .75), rgba(255, 120, 70, 0) 70%),
@@ -123,8 +114,8 @@
 .home-sched-note { padding: 12px; font: 400 13px/1.5 var(--f-sans); color: var(--c-gray-text); }
 
 /* Кнопка наезжает на низ ленты, белая тень над ней растворяет день, ушедший под неё. */
-.home-sched-all { position: relative; z-index: 1; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; height: 44px; margin-top: -30px; box-shadow: 0 -14px 18px 8px #fff; border-radius: var(--radius-pill); background: var(--c-main); color: var(--c-ink); font: 400 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; transition: background .2s; }
-.home-sched-all:hover { background: var(--c-main-hover); color: var(--c-ink); }
+.home-sched-all { position: relative; z-index: 1; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; height: 44px; margin-top: -30px; box-shadow: 0 -14px 18px 8px #fff; border-radius: var(--radius-pill); background: var(--glow-main); color: var(--c-ink); font: 400 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; transition: filter .2s; }
+.home-sched-all:hover { color: var(--c-ink); filter: brightness(1.08); }
 
 /* Узкий десктоп: блок во всю ширину сетки — карточка слева во всю высоту ленты (дата прижата к низу), лента справа
    и растворяется книзу сама; кнопка под ними без тени. */
@@ -144,12 +135,7 @@
 /* Цвет — по типу события, как у панели на странице события: встреча — тёплый серый, богослужение — тёмный,
    важное разовое событие — винный. Свет в углах — тот же, что у афиши (EventDetail.css, .ev-poster). */
 .home-carousel-card.is-service, .home-carousel-card.is-oneoff { --tag-line: rgba(255,255,255,.4); color: #fff; }
-.home-carousel-card.is-service {
-  background:
-    radial-gradient(70% 55% at 100% 0%, rgba(2, 183, 227, .85), rgba(2, 183, 227, 0) 70%),
-    radial-gradient(60% 50% at 0% 100%, rgba(11, 74, 134, .55), rgba(11, 74, 134, 0) 72%),
-    var(--c-ink);
-}
+.home-carousel-card.is-service { background: var(--glow-ink); }
 .home-carousel-card.is-oneoff {
   --tag-alert-bg: #fff;
   --tag-alert-fg: var(--c-ink);

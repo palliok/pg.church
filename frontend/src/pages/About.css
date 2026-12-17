@@ -33,7 +33,7 @@
 .about-cover-title { max-width: 10.5em; margin: 0; overflow: hidden; font: 700 34px/.95 var(--f-sans); letter-spacing: -.05em; text-wrap: balance; }
 .about-cover-title span { display: block; padding-bottom: .08em; animation: coverLine .9s cubic-bezier(.2, .8, .2, 1) .85s both; }
 .about-cover-lead { max-width: 34em; margin: 0; font: 400 17px/1.45 var(--f-sans); color: rgba(255, 255, 255, .86); text-wrap: pretty; animation: coverFade .7s ease 1.05s both; }
-.about-cover-cta { display: inline-flex; align-items: center; gap: 14px; height: 52px; margin-top: 6px; padding: 0 24px; border-radius: var(--radius-pill); background: var(--c-main); color: var(--c-ink); font: 700 15px var(--f-sans); transition: background .2s; animation: coverFade .7s ease 1.15s both; }
+.about-cover-cta { display: inline-flex; align-items: center; gap: 14px; height: 52px; margin-top: 6px; padding: 0 24px; border-radius: var(--radius-pill); background: var(--glow-main); color: var(--c-ink); font: 700 15px var(--f-sans); transition: background .2s; animation: coverFade .7s ease 1.15s both; }
 .about-cover-cta:hover { background: #fff; color: var(--c-ink); }
 .about-cover-cta svg { transition: transform .2s; }
 .about-cover-cta:hover svg { transform: translateX(3px); }

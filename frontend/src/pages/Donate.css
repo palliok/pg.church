@@ -20,8 +20,8 @@
 .donate-qr-caption { font: 400 11px/1.6 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .7); text-align: center; }
 .donate-qr-caption .is-mobile { display: none; }
 /* «Скачать QR-код» нужен только на телефоне. */
-.donate-qr-download { display: none; align-items: center; justify-content: center; width: 100%; box-sizing: border-box; height: 48px; border-radius: var(--radius-pill); background: var(--c-main); color: var(--c-ink); font: 400 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; transition: background .2s; }
-.donate-qr-download:hover { background: var(--c-main-hover); color: var(--c-ink); }
+.donate-qr-download { display: none; align-items: center; justify-content: center; width: 100%; box-sizing: border-box; height: 48px; border-radius: var(--radius-pill); background: var(--glow-main); color: var(--c-ink); font: 400 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; transition: filter .2s; }
+.donate-qr-download:hover { color: var(--c-ink); filter: brightness(1.08); }
 .donate-qr-download:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 .donate-status { margin-top: 14px; }

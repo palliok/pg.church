@@ -20,7 +20,7 @@
 .tabbar-tab.is-drawing .tabbar-icon--draw path, .tabbar-tab.is-drawing .tabbar-icon--draw rect { stroke-dashoffset: 0; }
 
 /* Бургер выступает над панелью на 10px */
-.tabbar-burger { flex: 0 0 auto; width: 70px; height: 70px; margin-top: -10px; padding: 0; border-radius: 50%; background: var(--c-main); border: 4px solid var(--c-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tabbar-burger { flex: 0 0 auto; width: 70px; height: 70px; margin-top: -10px; padding: 0; border-radius: 50%; background: var(--glow-main); border: 4px solid var(--c-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tabbar-burger-icon { width: 34px; height: 22px; display: flex; flex-direction: column; justify-content: space-between; }
 .tabbar-burger-icon span { display: block; width: 100%; height: 4px; background: var(--c-ink); transition: transform .3s, opacity .3s; }
 .tabbar-burger-icon span:nth-child(2) { width: 80%; }

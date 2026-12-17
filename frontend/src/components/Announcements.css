@@ -59,7 +59,7 @@
   z-index: 3;
   overflow: hidden;
   border-radius: 26px;
-  background: var(--c-ink);
+  background: var(--glow-ink);
   color: #fff;
   padding: 20px;
   display: flex;

@@ -16,9 +16,8 @@
   flex-direction: column;
   padding: 22px 34px 32px;
   border-radius: 30px;
-  /* Градиент — под будущее фото на фоне */
-  background-color: var(--c-ink);
-  background-image: linear-gradient(70deg, rgba(20, 18, 18, .95) 22%, rgba(20, 18, 18, .45) 64%, rgba(20, 18, 18, .25) 100%);
+  /* Свет в углах — как у афиши богослужения: голубой справа сверху, за рупором. */
+  background: var(--glow-ink);
   color: #fff;
 }
 .ann7-story > :not(.ann-megaphone, .ann7-tap) { position: relative; }
@@ -153,7 +152,7 @@ button.ann7-contact { border: 0; cursor: pointer; }
 }
 .ann7-row:hover,
 .ann7-row:focus-visible { outline: 0; background: var(--c-main); color: var(--c-ink); }
-.ann7-row.is-active { background: var(--c-ink); color: #fff; cursor: default; }
+.ann7-row.is-active { background: var(--glow-ink-row); color: #fff; cursor: default; }
 
 .ann7-tile { position: relative; width: 76px; height: 76px; border-radius: 20px; background: #f4f4f1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
 .ann7-row.is-active .ann7-tile { background: rgba(255, 255, 255, .12); }

@@ -62,7 +62,7 @@
 .sched-filters-sep { height: 1px; margin: 14px 0; background: var(--c-line); }
 /* Внизу — сколько событий останется; на десктопе лента за карточкой уже отфильтрована, кнопка просто закрывает её. */
 .sched-filters-apply { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 52px; margin-top: 18px; padding: 0 8px 0 20px; border: none; border-radius: var(--radius-pill); background: var(--c-ink); color: #fff; font: 400 12px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
-.sched-filters-go { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--c-main); color: var(--c-ink); transition: transform .2s; }
+.sched-filters-go { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--glow-main); color: var(--c-ink); transition: transform .2s; }
 .sched-filters-apply:hover .sched-filters-go { transform: translateX(3px); }
 
 /* Чип направления: подпись капсом, выбранное — голубым, как буква в сборнике песен. */
@@ -95,8 +95,8 @@
 .sched-active-chip:hover svg { opacity: 1; }
 
 .sched-subscribe { position: relative; flex: none; margin-left: auto; }
-.sched-subscribe-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: none; border-radius: var(--radius-pill); cursor: pointer; background: var(--c-main); color: var(--c-ink); font: 400 12px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; transition: background .2s, color .2s; }
-.sched-subscribe-btn:hover { background: var(--c-main-hover); }
+.sched-subscribe-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: none; border-radius: var(--radius-pill); cursor: pointer; background: var(--glow-main); color: var(--c-ink); font: 400 12px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; transition: background .2s, color .2s, filter .2s; }
+.sched-subscribe-btn:hover { filter: brightness(1.08); }
 .sched-subscribe-btn.is-on { background: var(--c-ink); color: #fff; }
 /* На телефоне — круглая кнопка с иконкой: место в строке отдано месяцу, его листают чаще, чем подписываются. */
 @media (max-width: 860px) {
@@ -182,11 +182,7 @@
 .sched-row:hover { color: var(--row-fg); background: var(--c-page); }
 .sched-feed-day.is-today .sched-row.is-regular:hover { background: rgba(255, 255, 255, .6); }
 .sched-row.is-service, .sched-row.is-oneoff { --row-fg: #fff; --row-muted: rgba(255, 255, 255, .66); }
-.sched-row.is-service {
-  background:
-    radial-gradient(60% 120% at 100% 0%, rgba(2, 183, 227, .7), rgba(2, 183, 227, 0) 70%),
-    var(--c-ink);
-}
+.sched-row.is-service { background: var(--glow-ink-row); }
 .sched-row.is-oneoff {
   background:
     radial-gradient(60% 120% at 100% 0%, rgba(255, 120, 70, .75), rgba(255, 120, 70, 0) 70%),

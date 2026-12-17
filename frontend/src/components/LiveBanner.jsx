@@ -55,7 +55,7 @@ export default function LiveBanner() {
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        style={{ flex: '0 0 auto', gap: 0, background: 'var(--c-main)', color: 'var(--c-ink)', fontSize: 11, padding: '8px 15px' }}
+        style={{ flex: '0 0 auto', gap: 0, background: 'var(--glow-main)', color: 'var(--c-ink)', fontSize: 11, padding: '8px 15px' }}
       >
         <span className="live-play-d">▶ </span>
         <span className="play-dot" aria-hidden="true">

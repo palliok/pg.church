@@ -38,7 +38,7 @@
 .live-row-text { flex: 1; min-width: 0; }
 .live-row-name { display: block; font: 700 16px var(--f-sans); }
 .live-row-note { display: block; margin-top: 3px; font: 500 12px var(--f-sans); color: rgba(255,255,255,.6); }
-.live-row-go { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 99px; background: var(--c-main); color: var(--c-ink); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.live-row-go { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 99px; background: var(--glow-main); color: var(--c-ink); display: flex; align-items: center; justify-content: center; font-size: 15px; }
 
 .live-row--sign { margin-top: 10px; background: none; border: 1.5px solid rgba(255,255,255,.3); }
 .live-row--sign:hover { background: none; border-color: #fff; }

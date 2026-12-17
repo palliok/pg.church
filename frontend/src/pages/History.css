@@ -29,7 +29,7 @@
 #today .hp-year { font-size: 54px; color: var(--c-main); }
 .hp-text > p { max-width: 34em; margin: 0 0 10px; font: 400 17px/1.6 var(--f-sans); color: rgba(255, 255, 255, .8); text-wrap: pretty; }
 
-.hp-cta { display: inline-flex; align-self: flex-start; align-items: center; gap: 14px; height: 52px; margin-top: 14px; padding: 0 24px; border-radius: var(--radius-pill); background: var(--c-main); color: var(--c-ink); font: 700 15px var(--f-sans); transition: background .2s; }
+.hp-cta { display: inline-flex; align-self: flex-start; align-items: center; gap: 14px; height: 52px; margin-top: 14px; padding: 0 24px; border-radius: var(--radius-pill); background: var(--glow-main); color: var(--c-ink); font: 700 15px var(--f-sans); transition: background .2s; }
 .hp-cta:hover { background: #fff; color: var(--c-ink); }
 
 /* Снимки и рисунки — над текстом на телефоне, напротив текста на десктопе. */

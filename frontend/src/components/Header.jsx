@@ -46,7 +46,7 @@ export default function Header() {
               fontSize: 12,
               letterSpacing: '.02em',
               textTransform: 'uppercase',
-              background: isActive ? 'var(--c-main)' : 'transparent',
+              background: isActive ? 'var(--glow-main)' : 'transparent',
               color: 'var(--c-ink)',
               boxShadow: 'none',
               transition: 'background .18s ease',
@@ -60,7 +60,7 @@ export default function Header() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <NotifyButton />
         <LangSwitcher />
-        <NavLink to="/donate" className="pill-btn" style={{ background: 'var(--c-main)', color: 'var(--c-ink)', fontSize: 12, padding: '11px 20px' }}>
+        <NavLink to="/donate" className="pill-btn" style={{ background: 'var(--glow-main)', color: 'var(--c-ink)', fontSize: 12, padding: '11px 20px' }}>
           Поддержать
         </NavLink>
       </div>

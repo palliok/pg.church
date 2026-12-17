@@ -33,12 +33,7 @@
   /* Ширина афиши задаёт кегль числа у диапазона дат: «28 ДЕК – 10 ЯНВ» должно помещаться и на узком телефоне. */
   container-type: inline-size;
 }
-.ev-poster.is-service {
-  background:
-    radial-gradient(70% 55% at 100% 0%, rgba(2, 183, 227, .85), rgba(2, 183, 227, 0) 70%),
-    radial-gradient(60% 50% at 0% 100%, rgba(11, 74, 134, .55), rgba(11, 74, 134, 0) 72%),
-    var(--c-ink);
-}
+.ev-poster.is-service { background: var(--glow-ink); }
 .ev-poster.is-oneoff {
   --ev-cta-bg: #fff;
   background:
