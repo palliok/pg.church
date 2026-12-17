@@ -1,43 +1,138 @@
-/* Блок «Расписание» на главной (десктоп). Макет: resources/design_handoff_overview, блок 04. */
+/* Блок «Расписание» на главной (десктоп): карточка ближайшего события и под ней лента ближайших дней.
+   Метрики и цвета ленты — как у ленты расписания на телефоне
+   (pages/Schedule.css, .sched-feed-day и .sched-row): колонка главной такой же ширины. Классы свои — стили страницы
+   расписания остаются в документе после перехода на неё и на десктопе перестраивают строку в одну линию.
+   Невидимые поля строки срезаны отрицательными margin, как в Schedule.css. */
 
-.home-sched { display: flex; flex-direction: column; gap: 6px; min-width: 0; border-radius: 22px; background: #fff; color: var(--c-ink); overflow: hidden; }
-
-/* Ближайшее событие — тёмная карточка с числом дня на фоне */
-.home-sched-next { position: relative; overflow: hidden; flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; padding: 16px 16px 14px; border-radius: 22px; background: var(--c-ink); color: #fff; }
-.home-sched-next:hover { color: #fff; }
-.home-sched-next > * { position: relative; }
-.home-sched-next .home-sched-next-mark { position: absolute; right: -6px; top: -18px; font: 400 150px/1 var(--f-num); letter-spacing: -.06em; color: rgba(255,255,255,.14); pointer-events: none; user-select: none; }
-.home-sched-next-label { font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; }
-.home-sched-next-title { margin-top: 14px; font: 700 26px/1.05 var(--f-sans); letter-spacing: -.05em; overflow-wrap: anywhere; }
-.home-sched-next-time { font: 400 32px/1 var(--f-num); letter-spacing: -.04em; }
-.home-sched-next-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-right: 4px; }
-.home-sched-next-place { display: flex; align-items: center; gap: 4px; min-width: 0; font: 400 11px var(--f-mono); letter-spacing: .02em; text-transform: uppercase; }
-.home-sched-next-place > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home-sched-next:hover .home-sched-next-foot svg { transform: translateX(3px); }
-.home-sched-next-foot svg { transition: transform .2s; }
-
-/* Следующие события: плашка даты, название, время и место, стрелка. Что не влезло — обрезается и уходит под кнопку. */
+.home-sched { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: var(--c-ink); }
 .home-sched-list { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.home-sched-item { flex: 0 0 auto; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 6px 12px 6px 8px; border-radius: 22px; color: var(--c-ink); transition: background .2s; }
-.home-sched-item:hover { background: var(--c-main); color: var(--c-ink); }
-.home-sched-date { width: 56px; height: 56px; border-radius: 16px; background: var(--c-page); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-.home-sched-date-num { font: 400 24px/.9 var(--f-num); letter-spacing: -.04em; }
-.home-sched-date-mon { font: 400 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c-gray-text); }
-.home-sched-item-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.home-sched-item-name { min-width: 0; font: 700 17px/1.05 var(--f-sans); letter-spacing: -.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home-sched-item-time { font: 400 15px var(--f-num); letter-spacing: -.02em; }
-.home-sched-item-place { display: flex; align-items: center; gap: 4px; min-width: 0; font: 400 11px var(--f-mono); letter-spacing: .02em; text-transform: uppercase; color: var(--c-body); }
-.home-sched-item-place > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home-sched-note { padding: 0 10px; font: 400 13px/1.5 var(--f-sans); color: var(--c-gray-text); }
 
-/* Кнопка наезжает на низ списка, белая тень над ней растворяет строку, ушедшую под неё. */
+/* Ближайшее событие — карточка цвета своей афиши (EventDetail.css, .ev-poster): тот же свет в углах и та же дата —
+   число и столбик «месяц / день недели», время строкой ниже, — только мельче. */
+.home-next {
+  --next-fg: #fff;
+  --next-muted: rgba(255, 255, 255, .66);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 22px;
+  border-radius: 26px;
+  color: var(--next-fg);
+  transition: filter .2s;
+}
+.home-next:hover { color: var(--next-fg); filter: brightness(1.06); }
+.home-next.is-service {
+  background:
+    radial-gradient(70% 55% at 100% 0%, rgba(2, 183, 227, .85), rgba(2, 183, 227, 0) 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(11, 74, 134, .55), rgba(11, 74, 134, 0) 72%),
+    var(--c-ink);
+}
+.home-next.is-oneoff {
+  background:
+    radial-gradient(70% 55% at 100% 0%, rgba(255, 120, 70, .85), rgba(255, 120, 70, 0) 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(236, 58, 47, .55), rgba(236, 58, 47, 0) 72%),
+    var(--c-third);
+}
+.home-next.is-regular {
+  --next-fg: var(--c-ink);
+  --next-muted: rgba(35, 31, 32, .62);
+  background:
+    radial-gradient(70% 55% at 100% 0%, rgba(2, 183, 227, .38), rgba(2, 183, 227, 0) 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 72%),
+    var(--c-warm);
+}
+.home-next.is-regular:hover { filter: brightness(.97); }
+
+/* Пометка над названием — белой плашкой с красной точкой, как на афише. */
+.home-next-pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: var(--radius-pill); background: #fff; color: var(--c-ink); font: 400 10.5px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.home-next-pill::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--c-signal); }
+/* Верх прописных названия — на поле карточки; от пометки до них — 16px. */
+.home-next-title { margin: -.185em 0 -.175em; font: 700 26px/1.05 var(--f-sans); letter-spacing: -.045em; text-wrap: balance; overflow-wrap: anywhere; }
+.home-next-pill + .home-next-title { margin-top: calc(16px - .185em); }
+
+/* Дата: низ столбика — на базовой линии числа; от названия до верха цифр — 28px. */
+.home-next-date { display: flex; align-items: flex-end; margin-top: 28px; white-space: nowrap; }
+.home-next-part { display: flex; align-items: flex-end; }
+.home-next-day { margin: .035em 0 -.185em; font: 400 56px/1 var(--f-num); letter-spacing: -.045em; }
+.home-next-side { display: flex; flex-direction: column; align-items: flex-start; margin-left: 10px; }
+.home-next-mon { margin: -.13em 0 -.14em; font: 400 14px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; }
+.home-next-dow { margin: calc(7px - .13em) 0 -.14em; font: 400 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--next-muted); }
+.home-next-dash { margin: .035em 6px -.185em; font: 400 28px/1 var(--f-num); }
+
+/* Время строкой ниже (от базовой линии числа до верха цифр — 20px), справа от него место и стрелка. */
+.home-next-foot { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+.home-next-time { display: flex; align-items: center; gap: 8px; margin: .035em 0 -.185em; font: 400 28px/1 var(--f-num); letter-spacing: -.04em; white-space: nowrap; }
+.home-next-time.is-small { font-size: 22px; }
+.home-next-sep { color: var(--next-muted); }
+.home-next-arrow { display: flex; color: var(--next-muted); }
+.home-next-info { min-width: 0; margin: -.13em 0 -.14em auto; font: 400 11px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--next-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-next-foot > svg { flex: none; margin-left: auto; transition: transform .2s; }
+.home-next-info + svg { margin-left: 0; }
+.home-next:hover .home-next-foot > svg { transform: translateX(3px); }
+
+/* День: число и день недели слева, события справа. Число стоит на базовой линии первой строки дня; слева поле 20px —
+   число вровень с текстом карточек над лентой, справа поля нет — плашки вровень с их краем. */
+.home-sched-day { flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; padding: 9px 0 8px 20px; border-top: 1px solid var(--c-line); }
+/* Сегодняшний день без тёплой подложки, как в ленте расписания: на главной сегодня отмечает карточка над лентой. */
+.home-sched-day:first-child { border-top: none; }
+.home-sched-date { display: flex; flex-direction: column; align-items: flex-start; margin-top: -2px; }
+.home-sched-num { margin: .035em 0 -.185em; font: 400 36px/1 var(--f-num); letter-spacing: -.05em; }
+.home-sched-dow { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 10px; font: 400 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c-gray-text); }
+/* Месяц — часть даты, цветом текста; день недели — подпись, приглушённая. */
+.home-sched-mon { color: var(--c-ink); }
+.home-sched-items { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+/* Строка события: плашкой — богослужение (тёмная с голубым светом) и главное событие (винная), как их афиши. */
+.home-sched-row {
+  --row-fg: var(--c-ink);
+  --row-muted: var(--c-gray-text);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 16px 14px;
+  border-radius: 20px;
+  color: var(--row-fg);
+  transition: background .2s, filter .2s;
+}
+.home-sched-row:hover { color: var(--row-fg); background: var(--c-page); }
+.home-sched-row.is-service, .home-sched-row.is-oneoff { --row-fg: #fff; --row-muted: rgba(255, 255, 255, .66); }
+.home-sched-row.is-service {
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgba(2, 183, 227, .7), rgba(2, 183, 227, 0) 70%),
+    var(--c-ink);
+}
+.home-sched-row.is-oneoff {
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgba(255, 120, 70, .75), rgba(255, 120, 70, 0) 70%),
+    var(--c-third);
+}
+.home-sched-row.is-service:hover, .home-sched-row.is-oneoff:hover { filter: brightness(1.12); }
+
+.home-sched-time { display: flex; align-items: center; margin: .035em 0 -.185em; font: 400 20px/1 var(--f-num); letter-spacing: -.03em; white-space: nowrap; }
+.home-sched-allday { margin: -.03em 0 -.1em; font: 400 10.5px/1.25 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--row-muted); white-space: normal; }
+.home-sched-main { display: flex; flex-direction: column; min-width: 0; }
+.home-sched-title { margin: -.235em 0 -.225em; font: 700 18px/1.15 var(--f-sans); letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
+.home-sched-meta { display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: 6px; margin-top: 10px; font: 400 11px/1.2 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--row-muted); }
+/* «Через 3 ч», «идёт сейчас» — цветом текста: это главное в подписи. */
+.home-sched-soon { color: var(--row-fg); }
+.home-sched-notice { display: inline-flex; align-items: center; gap: 6px; color: var(--row-fg); }
+.home-sched-notice::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--c-signal); }
+.home-sched-row.is-oneoff .home-sched-notice::before { background: #fff; }
+
+.home-sched-note { padding: 12px; font: 400 13px/1.5 var(--f-sans); color: var(--c-gray-text); }
+
+/* Кнопка наезжает на низ ленты, белая тень над ней растворяет день, ушедший под неё. */
 .home-sched-all { position: relative; z-index: 1; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; height: 44px; margin-top: -30px; box-shadow: 0 -14px 18px 8px #fff; border-radius: var(--radius-pill); background: var(--c-main); color: var(--c-ink); font: 400 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; transition: background .2s; }
 .home-sched-all:hover { background: var(--c-main-hover); color: var(--c-ink); }
 
-/* Узкий десктоп: блок во всю ширину сетки и по высоте содержимого — карточка слева, список справа. */
+/* Узкий десктоп: блок во всю ширину сетки — карточка слева во всю высоту ленты (дата прижата к низу), лента справа
+   и растворяется книзу сама; кнопка под ними без тени. */
 @media (max-width: 1080px) {
-  .home-sched { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; }
-  .home-sched-list { flex: none; height: calc(4 * 68px); }
+  .home-sched { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; row-gap: 10px; }
+  .home-next-title { margin-bottom: calc(28px - .175em); }
+  .home-next-date { margin-top: auto; }
+  .home-sched-list { flex: none; height: 340px; mask-image: linear-gradient(to bottom, #000 75%, transparent); }
   .home-sched-all { grid-column: 1 / -1; margin-top: 0; box-shadow: none; }
 }
 
@@ -47,21 +142,44 @@
 
 .home-carousel-card { --tag-h: 28px; --tag-px: 11px; --tag-fs: 11px; flex: 0 0 270px; height: 310px; scroll-snap-align: start; display: flex; flex-direction: column; padding: 18px; border-radius: 30px; background: var(--c-warm); color: var(--c-ink); }
 /* Цвет — по типу события, как у панели на странице события: встреча — тёплый серый, богослужение — тёмный,
-   важное разовое событие — винный. */
-.home-carousel-card.is-service, .home-carousel-card.is-oneoff { --tag-line: rgba(255,255,255,.4); background: var(--c-ink); color: #fff; }
-.home-carousel-card.is-oneoff { --tag-alert-bg: #fff; --tag-alert-fg: var(--c-ink); --tag-alert-dot: var(--c-signal); background: var(--c-third); }
+   важное разовое событие — винный. Свет в углах — тот же, что у афиши (EventDetail.css, .ev-poster). */
+.home-carousel-card.is-service, .home-carousel-card.is-oneoff { --tag-line: rgba(255,255,255,.4); color: #fff; }
+.home-carousel-card.is-service {
+  background:
+    radial-gradient(70% 55% at 100% 0%, rgba(2, 183, 227, .85), rgba(2, 183, 227, 0) 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(11, 74, 134, .55), rgba(11, 74, 134, 0) 72%),
+    var(--c-ink);
+}
+.home-carousel-card.is-oneoff {
+  --tag-alert-bg: #fff;
+  --tag-alert-fg: var(--c-ink);
+  --tag-alert-dot: var(--c-signal);
+  background:
+    radial-gradient(70% 55% at 100% 0%, rgba(255, 120, 70, .85), rgba(255, 120, 70, 0) 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(236, 58, 47, .55), rgba(236, 58, 47, 0) 72%),
+    var(--c-third);
+}
+.home-carousel-card.is-regular {
+  background:
+    radial-gradient(70% 55% at 100% 0%, rgba(2, 183, 227, .38), rgba(2, 183, 227, 0) 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 72%),
+    var(--c-warm);
+}
 /* Последняя карточка «В календарь» — белая с обводкой: это переход, а не событие. */
 .home-carousel-card.is-more { background: #fff; box-shadow: inset 0 0 0 1px var(--c-line); }
 
 .home-carousel-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .home-carousel-date { display: flex; flex-direction: column; gap: 4px; }
 .home-carousel-num { font: 400 64px/.85 var(--f-num); letter-spacing: -.05em; }
+/* Срок многодневного «15–19» мельче: рядом может стоять пометка. */
+.home-carousel-num.is-range { font-size: 48px; }
 .home-carousel-label { font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
 .home-carousel-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; --tag-h: 26px; --tag-px: 10px; --tag-fs: 11px; }
 .home-carousel-soon { padding: 6px 11px; border-radius: var(--radius-pill); background: var(--c-main); color: var(--c-ink); font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 
 .home-carousel-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.home-carousel-time { font: 400 24px var(--f-num); letter-spacing: -.03em; }
+.home-carousel-time { display: flex; align-items: center; gap: 8px; font: 400 24px var(--f-num); letter-spacing: -.03em; }
+.home-carousel-arrow { display: flex; opacity: .66; }
 .home-carousel-more-sub { font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-gray-text); }
 .home-carousel-title { font: 700 28px/1 var(--f-sans); letter-spacing: -.05em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .home-carousel-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; min-width: 0; }

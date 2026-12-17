@@ -5,96 +5,162 @@
 @media (max-width: 860px) { .sched-d { display: none !important; } }
 @media (min-width: 861px) { .sched-m { display: none !important; } }
 
-/* Фильтры и переключатель «Лента / Месяц» пока скрыты: страница всегда показывает ленту. Код оставлен, чтобы вернуть.
-   Строка фильтров тоже скрыта: в ней остаются только фильтры. */
-.sched-filter-round, .sched-filter-btn, .sched-seg, .sched-toolbar { display: none !important; }
+/* Переключатель «Лента / Месяц» пока скрыт: страница всегда показывает ленту. Код оставлен, чтобы вернуть. */
+.sched-seg { display: none !important; }
 
-/* ===== Шапка ===== */
-/* Заголовок фоновый (вне потока), в строке остаётся только кнопка фильтра справа. */
-.sched-title-row { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+/* ===== Строка управления ===== */
+/* Месяц со стрелками и «Фильтры» слева, «Подписаться» справа. Подписи кнопок — моноширинным капсом, как остальные
+   подписи сайта. Отступ при прокрутке к строке — под липкой шапкой телефона (56px). */
+.sched-bar { display: flex; align-items: center; gap: 8px; margin-top: 6px; scroll-margin-top: 68px; }
 
-/* Отрицательные поля: кнопка выше заголовка, но не сдвигает его вниз — отступ сверху как у других страниц. */
-.sched-filter-round { position: relative; flex: 0 0 auto; width: 46px; height: 46px; margin: -4px 0; border: none; border-radius: 99px; background: var(--c-ink); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.sched-badge { position: absolute; top: 1px; right: 1px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--c-main); color: var(--c-ink); font: 700 11px var(--f-sans); display: flex; align-items: center; justify-content: center; }
-.sched-badge--inline { position: static; min-width: 22px; height: 22px; padding: 0 6px; font-size: 11px; }
+/* Месяц: ⟵ Декабрь ⌄ ⟶ в тёплой капсуле. На телефоне капсула тянется до кнопок, стрелки — у её краёв, под пальцем. */
+.sched-monthnav { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 4px; border-radius: var(--radius-pill); background: var(--c-page); }
+.sched-arrow { flex: none; width: 36px; height: 36px; padding: 0; border: none; border-radius: 50%; background: transparent; color: var(--c-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s; }
+.sched-arrow:hover { background: #fff; }
+.sched-arrow.is-prev svg { transform: scaleX(-1); }
+.sched-month { flex: 0 1 auto; min-width: 0; height: 36px; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border: none; border-radius: var(--radius-pill); background: transparent; color: var(--c-ink); cursor: pointer; white-space: nowrap; transition: background .2s; }
+.sched-month:hover, .sched-month[aria-expanded='true'] { background: #fff; }
+/* Название и год — на общей базовой линии: у цифр Prata своя высота, по центру они встали бы выше букв. */
+.sched-month-label { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.sched-month-name { overflow: hidden; text-overflow: ellipsis; font: 700 17px/1 var(--f-sans); letter-spacing: -.035em; }
+.sched-month-year { font: 400 16px/1 var(--f-num); letter-spacing: -.02em; color: var(--c-gray-text); }
+.sched-month-caret { display: flex; color: var(--c-gray-text); transition: transform .2s; }
+.sched-month-caret svg { width: 12px; height: 12px; }
+.sched-month[aria-expanded='true'] .sched-month-caret { transform: rotate(180deg); }
 
-.sched-controls { display: flex; flex-direction: column; gap: 10px; }
+/* Выбор месяца — белая карточка, как у «Подписаться». Сверху год цифрами Prata, справа «Сегодня» и стрелки года;
+   под ними месяцы, выбранный — тёмный, текущий отмечен голубой точкой. На телефоне — во всю ширину строки. */
+.sched-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 50; width: calc(100vw - 28px); max-width: 360px; padding: 12px; border-radius: 24px; background: #fff; box-shadow: 0 24px 54px -18px rgba(0,0,0,.45), 0 0 0 1px rgba(35,31,32,.06); }
+.sched-pop-head { display: flex; align-items: center; gap: 4px; padding: 2px 0 10px 10px; }
+.sched-pop-year { margin: .035em auto -.185em 0; font: 400 26px/1 var(--f-num); letter-spacing: -.03em; }
+.sched-pop-today { height: 32px; margin-right: 6px; padding: 0 12px; border: none; border-radius: var(--radius-pill); background: var(--c-page); color: var(--c-ink); font: 400 11px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; transition: background .2s; }
+.sched-pop-today:hover { background: var(--c-main); }
+.sched-pop-arrow { flex: none; width: 32px; height: 32px; padding: 0; border: none; border-radius: 50%; background: transparent; color: var(--c-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s, opacity .2s; }
+.sched-pop-arrow:hover:not(:disabled) { background: var(--c-page); }
+.sched-pop-arrow:disabled { opacity: .25; cursor: default; }
+.sched-pop-months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.sched-pop-months button { position: relative; height: 44px; padding: 0 4px; border: none; border-radius: 14px; background: transparent; color: var(--c-ink); font: 600 15px var(--f-sans); letter-spacing: -.02em; cursor: pointer; transition: background .2s; }
+.sched-pop-months button:hover { background: var(--c-page); }
+.sched-pop-months button.is-on { background: var(--c-ink); color: #fff; }
+.sched-pop-months button.is-now::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--c-main); }
 
-.sched-today { height: 46px; padding: 0 20px; border: none; border-radius: 99px; cursor: pointer; background: var(--c-panel); color: var(--c-ink); font: 700 12px var(--f-sans); letter-spacing: .05em; text-transform: uppercase; transition: background .2s, color .2s; }
-.sched-today.is-on { background: var(--c-ink); color: #fff; }
+/* «Фильтры»: на телефоне — круглая кнопка с иконкой, подпись остаётся для экранного диктора. Включён фильтр —
+   кнопка тёмная, число выбранных — голубым кружком. */
+.sched-filters { position: relative; flex: none; }
+.sched-filters-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 44px; height: 44px; padding: 0; border: none; border-radius: var(--radius-pill); background: var(--c-page); color: var(--c-ink); font: 400 12px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+.sched-filters-btn:hover, .sched-filters-btn.is-open { background: var(--c-warm); }
+.sched-filters-btn.is-active { background: var(--c-ink); color: #fff; }
+.sched-filters-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sched-filters-count { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--c-main); color: var(--c-ink); font: 700 11px/18px var(--f-sans); text-align: center; }
 
-/* ‹ Месяц ▾ Год ▾ › */
-.sched-monthnav { position: relative; display: flex; align-items: center; gap: 8px; }
-.sched-arrow { flex: 0 0 auto; width: 46px; height: 46px; border: none; border-radius: 99px; background: var(--c-panel); color: var(--c-ink); font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .18s; }
-/* На телефоне выпадающие списки — во всю ширину навигации, на десктопе — под своей кнопкой. */
-.sched-pick--month { flex: 1 1 auto; min-width: 0; }
-.sched-pick--year { flex: 0 0 90px; }
-.sched-pick > button { width: 100%; height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 99px; background: var(--c-panel); color: var(--c-ink); font: 700 14px var(--f-sans); letter-spacing: .02em; text-transform: uppercase; cursor: pointer; }
-.sched-pick-caret { font-size: 9px; color: #8a8a8a; }
+/* Карточка фильтров (на десктопе — под кнопкой; на телефоне та же разметка становится шторкой, см. ниже). */
+.sched-filters-panel { position: absolute; top: calc(100% + 8px); left: 0; z-index: 50; width: 420px; padding: 18px; border-radius: 24px; background: #fff; color: var(--c-ink); box-shadow: 0 24px 54px -18px rgba(0,0,0,.45), 0 0 0 1px rgba(35,31,32,.06); }
+.sched-filters-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 20px; }
+.sched-filters-label { font: 400 11px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-gray-text); }
+.sched-filters-reset { padding: 4px 0; border: none; background: none; color: var(--c-ink); font: 400 11px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sched-filters-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.sched-filters-sep { height: 1px; margin: 14px 0; background: var(--c-line); }
+/* Внизу — сколько событий останется; на десктопе лента за карточкой уже отфильтрована, кнопка просто закрывает её. */
+.sched-filters-apply { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 52px; margin-top: 18px; padding: 0 8px 0 20px; border: none; border-radius: var(--radius-pill); background: var(--c-ink); color: #fff; font: 400 12px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.sched-filters-go { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--c-main); color: var(--c-ink); transition: transform .2s; }
+.sched-filters-apply:hover .sched-filters-go { transform: translateX(3px); }
 
-.sched-pop { position: absolute; top: calc(100% + 7px); z-index: 50; background: #fff; border-radius: 18px; box-shadow: 0 24px 54px -18px rgba(0,0,0,.45), 0 0 0 1px rgba(35,31,32,.06); }
-.sched-pop button { border: none; cursor: pointer; border-radius: 11px; background: transparent; color: var(--c-ink); font: 600 13px var(--f-sans); text-transform: uppercase; }
-.sched-pop button.is-on { background: var(--c-main); font-weight: 700; }
-.sched-pop--months { left: 0; right: 0; padding: 9px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-.sched-pop--months button { padding: 11px 2px; text-align: center; overflow-wrap: anywhere; }
-.sched-pop--years { right: 0; min-width: 118px; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
-.sched-pop--years button { width: 100%; padding: 11px 14px; text-align: left; }
+/* Чип направления: подпись капсом, выбранное — голубым, как буква в сборнике песен. */
+.sched-type { flex: none; height: 36px; padding: 0 14px; border: 1px solid var(--c-line); border-radius: var(--radius-pill); background: transparent; color: var(--c-ink); font: 400 11px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s, opacity .2s; }
+.sched-type:hover:not(:disabled) { border-color: var(--c-ink); }
+.sched-type.is-on, .sched-type.is-on:hover { border-color: var(--c-main); background: var(--c-main); }
+.sched-type:disabled { opacity: .35; cursor: default; }
+/* Трансляция — с красной точкой, как плашка «В эфире». */
+.sched-type--live { display: inline-flex; align-items: center; gap: 7px; }
+.sched-type--live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c-signal); }
 
-/* Лента / Месяц */
-.sched-seg { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 99px; background: var(--c-panel); }
-.sched-seg button { flex: 1 1 0; padding: 12px 0; border: none; border-radius: 99px; cursor: pointer; background: transparent; color: var(--c-gray-text); font: 700 12px var(--f-sans); letter-spacing: .03em; text-transform: uppercase; transition: background .2s, color .2s; }
-.sched-seg button.is-on { background: var(--c-ink); color: #fff; }
+/* Шторка фильтров на телефоне: та же карточка, прижатая к низу экрана, над затемнением. */
+.sched-sheet { position: fixed; inset: 0; z-index: 100; }
+.sched-sheet-backdrop { position: absolute; inset: 0; background: rgba(35,31,32,.55); animation: schedFade .22s ease-out; }
+.sched-sheet .sched-filters-panel { top: auto; right: 0; bottom: 0; width: auto; max-height: 100dvh; overflow-y: auto; padding: 12px 18px calc(22px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; box-shadow: 0 -20px 60px -20px rgba(0,0,0,.5); animation: sheetIn .3s cubic-bezier(.2,.8,.2,1); }
+.sched-sheet-handle { width: 44px; height: 4px; margin: 0 auto 18px; border-radius: 99px; background: #e0e0e2; }
+.sched-sheet-title { margin: -.185em 0 calc(22px - .175em); font: 700 26px/1.05 var(--f-sans); letter-spacing: -.04em; }
+.sched-sheet .sched-type { height: 40px; padding: 0 15px; }
+.sched-sheet .sched-filters-chips { gap: 8px; }
+@keyframes schedFade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .sched-sheet-backdrop, .sched-sheet .sched-filters-panel { animation: none; }
+}
 
-/* ===== Фильтры ===== */
-.sched-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-.sched-filter-btn { display: inline-flex; align-items: center; gap: 12px; height: 46px; padding: 0 18px; border: none; border-radius: 99px; cursor: pointer; background: var(--c-panel); color: var(--c-ink); font: 700 12px var(--f-sans); letter-spacing: .04em; text-transform: uppercase; transition: background .2s, color .2s; }
-.sched-filter-btn.is-on { background: var(--c-ink); color: #fff; }
-.sched-caret { font-size: 9px; opacity: .6; transition: transform .2s; }
-.sched-filter-btn[aria-expanded="true"] .sched-caret { transform: rotate(180deg); }
-.sched-active-chip { display: inline-flex; align-items: center; gap: 8px; padding: 11px 15px; border: none; border-radius: 99px; cursor: pointer; background: var(--c-panel); color: var(--c-ink); font: 700 12px var(--f-sans); text-transform: uppercase; }
-.sched-active-chip.is-live { background: var(--c-signal); color: #fff; }
-.sched-reset { padding: 9px 14px; border: none; border-radius: 99px; cursor: pointer; background: var(--c-panel); color: var(--c-gray-text); font: 700 11px var(--f-sans); letter-spacing: .03em; text-transform: uppercase; }
+/* Выбранные фильтры рядом с кнопкой (только десктоп): тихие капсулы с ✕, снимаются одним нажатием. */
+.sched-active { display: flex; gap: 6px; min-width: 0; overflow-x: auto; }
+.sched-active-chip { flex: none; display: inline-flex; align-items: center; gap: 9px; height: 36px; padding: 0 12px 0 14px; border: none; border-radius: var(--radius-pill); background: var(--c-page); color: var(--c-ink); font: 400 12px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: background .2s; }
+.sched-active-chip svg { opacity: .55; transition: opacity .2s; }
+.sched-active-chip:hover { background: var(--c-warm); }
+.sched-active-chip:hover svg { opacity: 1; }
 
-.sched-panel { margin-top: 12px; padding: 22px 24px; border-radius: 22px; background: var(--c-panel); }
-.sched-label { font: 700 11px var(--f-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--c-gray-text); }
-.sched-label--sheet { margin-top: 20px; font-size: 11px; color: #a3a3a3; }
-.sched-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
-.sched-chip { padding: 11px 15px; border: 1.5px solid rgba(35,31,32,.16); border-radius: 99px; cursor: pointer; background: transparent; color: var(--c-ink); font: 700 12px var(--f-sans); text-transform: uppercase; }
-.sched-chip.is-on { border-color: var(--c-ink); background: var(--c-ink); color: #fff; }
-.sched-chip--live.is-on { border-color: var(--c-signal); background: var(--c-signal); }
-
-.sched-subscribe { position: relative; }
-.sched-subscribe-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border: none; border-radius: 99px; cursor: pointer; background: var(--c-main); color: var(--c-ink); font: 700 11px var(--f-sans); letter-spacing: .03em; text-transform: uppercase; }
+.sched-subscribe { position: relative; flex: none; margin-left: auto; }
+.sched-subscribe-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: none; border-radius: var(--radius-pill); cursor: pointer; background: var(--c-main); color: var(--c-ink); font: 400 12px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; transition: background .2s, color .2s; }
+.sched-subscribe-btn:hover { background: var(--c-main-hover); }
 .sched-subscribe-btn.is-on { background: var(--c-ink); color: #fff; }
+/* На телефоне — круглая кнопка с иконкой: место в строке отдано месяцу, его листают чаще, чем подписываются. */
+@media (max-width: 860px) {
+  .sched-subscribe-btn { width: 44px; padding: 0; justify-content: center; }
+  .sched-subscribe-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 .sched-subscribe-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; width: min(380px, calc(100vw - 36px)); padding: 16px; border-radius: 22px; background: #fff; box-shadow: 0 24px 54px -18px rgba(0,0,0,.45), 0 0 0 1px rgba(35,31,32,.06); }
 
 /* ===== Лента (макет design_handoff_schedule_2b) ===== */
 /* Отступ при прокрутке к началу ленты — под липкой шапкой телефона (56px). */
-.sched-feed-wrap { margin-top: 16px; color: var(--c-ink); }
+/* Якорение прокрутки в ленте выключено: раскрытые прошедшие дни растут вниз от своей плашки, и браузер не сдвигает
+   страницу, чтобы удержать на месте сегодняшний день. */
+.sched-feed-wrap { margin-top: 12px; color: var(--c-ink); overflow-anchor: none; }
 .sched-feed { display: flex; flex-direction: column; margin-top: 10px; }
-.sched-feed-past { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 44px; padding: 0 18px; border: none; border-radius: var(--radius-pill); cursor: pointer; background: var(--c-bg); box-shadow: inset 0 0 0 1px var(--c-stroke); color: var(--c-ink); font: 400 12px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; transition: background .2s; }
-.sched-feed-past:hover { background: var(--c-main); }
-/* Строка над лентой: «Показать прошедшие», выбор месяца, «Подписаться». На телефоне выбор месяца — во всю ширину сверху,
-   под ним остальные две кнопки; без прошедших «Подписаться» прижата вправо. Отступ как у объявлений: строка закрывает
-   низ фонового заголовка. Отступ при прокрутке к строке — под липкой шапкой телефона (56px). */
-.sched-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 6px; scroll-margin-top: 68px; }
-.sched-bar .sched-controls { order: -1; flex: 1 1 100%; }
-.sched-bar .sched-feed-past { flex: 1 1 auto; width: auto; min-width: 0; white-space: nowrap; }
-.sched-bar .sched-feed-past > span:first-child { overflow: hidden; text-overflow: ellipsis; }
-.sched-bar .sched-subscribe-btn { height: 44px; }
-/* На телефоне кнопки в строку не помещаются со счётчиком — он виден только на десктопе. */
-@media (max-width: 860px) { .sched-bar .sched-feed-past-count { display: none; } }
-.sched-feed-past-count { color: var(--c-gray-text); }
+/* ===== Прошедшие дни, свёрнутые в линию сгиба (PastFold) ===== */
+/* Капсула «Прошедшие · 18 событий ⌄» на линии — как подпись на сгибе: от капсулы до края ленты идёт черта.
+   Белое кольцо вокруг капсулы отодвигает от неё черту. */
+.sched-fold { position: relative; margin: 18px 0 6px; }
+.sched-fold::before { content: ''; position: absolute; top: 18px; left: 0; right: 0; height: 1px; background: var(--c-line); }
+.sched-fold-btn { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; width: fit-content; height: 36px; padding: 0 13px 0 16px; border: none; border-radius: var(--radius-pill); background: var(--c-page); color: var(--c-ink); box-shadow: 0 0 0 6px #fff; font: 400 11px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+.sched-fold-btn:hover { background: var(--c-warm); }
+.sched-fold-btn:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+/* Число событий — серым после точки. */
+.sched-fold-count { display: flex; align-items: center; gap: 8px; color: var(--c-gray-text); }
+.sched-fold-count::before { content: ''; width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+.sched-fold-btn svg { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+/* Раскрыто: капсула тёмная и плавает у верха экрана, пока видны прошедшие дни, — свернуть можно из любого места. */
+.sched-fold.is-open .sched-fold-btn { position: sticky; top: var(--fold-top); background: var(--c-ink); color: #fff; box-shadow: 0 0 0 6px #fff, 0 14px 28px -12px rgba(0,0,0,.45); }
+.sched-fold.is-open .sched-fold-btn svg { transform: rotate(180deg); }
+
+/* Раскрытие — высота от 0 до содержимого (0fr → 1fr), дни при этом проявляются. */
+.sched-fold-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.2, .7, .2, 1); }
+.sched-fold.is-open .sched-fold-body { grid-template-rows: 1fr; }
+.sched-fold-days { min-height: 0; overflow: hidden; opacity: 0; transition: opacity .3s; }
+.sched-fold.is-open .sched-fold-days { opacity: 1; transition-delay: .1s; }
+/* Первый раскрытый день — под линией сгиба: своя черта ему не нужна. */
+.sched-fold-days > .sched-feed-day:first-child { margin-top: 6px; border-top: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sched-fold-body, .sched-fold-days, .sched-fold-btn svg { transition: none; }
+}
+
+/* «Следующий месяц · Январь ⟶» в конце ленты — строкой, как день ленты: линия сверху, стрелка справа. */
+.sched-next { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 8px; padding: 22px 0 6px; border: none; border-top: 1px solid var(--c-line); background: none; color: var(--c-ink); text-align: left; cursor: pointer; }
+.sched-next-label { font: 400 11px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-gray-text); }
+.sched-next-month { display: flex; align-items: baseline; gap: 8px; margin-right: auto; font: 700 22px/1 var(--f-sans); letter-spacing: -.04em; }
+.sched-next-year { font: 400 22px/1 var(--f-num); color: var(--c-gray-text); }
+.sched-next svg { transition: transform .2s; }
+.sched-next:hover svg { transform: translateX(4px); }
 
 /* День: колонка даты и строки событий. Расстояния — между буквами: у текста срезаны невидимые поля строки
    (доли кегля — как на странице события: Prata .035em / −.185em, Arimo 1.15 — −.235em / −.225em). */
-.sched-feed-day { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; padding: 8px 0; border-top: 1px solid var(--c-line); }
+/* Верх дня задают цифры числа — они выше первой строки события, поэтому сверху поле чуть больше: от линии до цифр
+   столько же, сколько от последнего события до следующей линии. */
+.sched-feed-day { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; padding: 9px 0 8px; border-top: 1px solid var(--c-line); }
 /* Подложка сегодняшнего дня выходит за край полями — содержимое не сдвигается. */
-.sched-feed-day.is-today { margin: 4px -12px; padding: 8px 12px; border-top: none; border-radius: 24px; background: var(--c-warm); }
+.sched-feed-day.is-today { margin: 4px -12px; padding: 9px 12px 8px; border-top: none; border-radius: 24px; background: var(--c-warm); }
 .sched-feed-day.is-today + .sched-feed-day { border-top: none; }
-.sched-feed-day.is-past { opacity: .4; }
-/* Верх цифр числа — вровень с верхом названия первого события. */
-.sched-feed-date { display: flex; flex-direction: column; align-items: flex-start; padding-top: 16px; }
+/* Прошедший день — серым, без полупрозрачности: на ней цветные афиши становились грязными пятнами. */
+.sched-feed-day.is-past .sched-feed-num { color: #a3a3a3; }
+.sched-row.is-past { --row-fg: var(--c-gray-text); --row-muted: #a3a3a3; }
+/* Число стоит на базовой линии первой строки дня — вместе со временем и названием первого события, поэтому
+   держится у верха дня и не свисает к следующим событиям. Сдвиг замерен: база числа на 18px ниже верха колонки,
+   база названия — на 28px ниже верха строки события (16px поля строки и подрезанная строка Arimo). */
+.sched-feed-date { display: flex; flex-direction: column; align-items: flex-start; margin-top: -2px; }
 .sched-feed-num { margin: .035em 0 -.185em; font: 400 36px/1 var(--f-num); letter-spacing: -.05em; }
 .sched-feed-dow { display: flex; flex-direction: column; align-items: flex-start; margin-top: 10px; font: 400 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c-gray-text); }
 .sched-feed-items { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -185,50 +251,32 @@
 .sched-day-empty { margin-top: 18px; padding: 30px 18px; border-radius: 20px; background: var(--c-panel); text-align: center; }
 .sched-day-empty .sched-empty-text { max-width: none; }
 
-/* ===== Шторка фильтра (телефон) ===== */
-.sched-sheet { position: fixed; inset: 0; z-index: 100; }
-.sched-sheet-backdrop { position: absolute; inset: 0; background: rgba(35,31,32,.55); animation: schedFade .22s ease-out; }
-.sched-sheet-panel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 100dvh; overflow-y: auto; background: #fff; border-radius: 28px 28px 0 0; padding: 14px 18px calc(26px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px -20px rgba(0,0,0,.5); animation: sheetIn .3s cubic-bezier(.2,.8,.2,1); }
-.sched-sheet-handle { width: 44px; height: 4px; border-radius: 99px; background: #e0e0e2; margin: 0 auto; }
-.sched-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
-.sched-sheet-title { font: 700 26px var(--f-sans); letter-spacing: -.03em; text-transform: uppercase; }
-.sched-sheet-reset { border: none; background: none; padding: 0; font: 700 11px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; cursor: pointer; }
-.sched-cells { display: flex; gap: 8px; margin-top: 11px; }
-.sched-cells button { flex: 1; padding: 12px 0; border: none; border-radius: 14px; cursor: pointer; background: var(--c-panel); color: var(--c-ink); font: 700 12px var(--f-sans); text-transform: uppercase; }
-.sched-cells button.is-on { background: var(--c-main); }
-.sched-sheet-apply { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 24px; padding: 8px 8px 8px 20px; border: none; border-radius: 99px; background: var(--c-ink); color: #fff; cursor: pointer; font: 700 14px var(--f-sans); text-transform: uppercase; text-align: left; }
-.sched-sheet-apply > span:first-child { flex: 1; }
-.sched-sheet-go { width: 44px; height: 44px; border-radius: 99px; background: var(--c-main); color: var(--c-ink); display: flex; align-items: center; justify-content: center; font-size: 17px; }
-
-@keyframes schedFade { from { opacity: 0; } to { opacity: 1; } }
-
 /* ===== Десктоп ===== */
 @media (min-width: 861px) {
 
-  .sched-controls { flex-direction: row; align-items: center; gap: 10px; }
-  /* Всё в один ряд, ниже верха фонового заголовка. */
-  .sched-bar { flex-wrap: nowrap; margin-top: 58px; scroll-margin-top: 16px; }
-  .sched-bar .sched-controls { order: 0; flex: 0 0 auto; }
+  /* Строка ниже верха фонового заголовка; месяц и фильтры — по своей ширине, «Подписаться» справа. */
+  .sched-bar { gap: 10px; margin-top: 58px; scroll-margin-top: 16px; }
+  .sched-monthnav { flex: none; height: 48px; }
+  .sched-arrow { width: 40px; height: 40px; }
+  /* Под название — место по «Сентябрю», чтобы стрелка «вперёд» не прыгала при листании. */
+  .sched-month { min-width: 150px; height: 40px; }
+  .sched-month-name { font-size: 18px; }
+  .sched-month-year { font-size: 17px; }
+  .sched-pop { width: 360px; }
+  .sched-filters-btn { width: auto; height: 48px; padding: 0 20px 0 18px; }
+  .sched-filters-text { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .sched-filters-count { position: static; margin-left: 2px; }
+  .sched-subscribe-btn { height: 48px; padding: 0 22px; }
 
-  .sched-monthnav { gap: 3px; padding: 4px; border-radius: 99px; background: var(--c-panel); }
-  .sched-arrow { width: 38px; height: 38px; background: transparent; }
-  .sched-arrow:hover { background: rgba(255,255,255,.9); }
-  .sched-pick { position: relative; }
-  .sched-pick--month { flex: 0 0 auto; }
-  .sched-pick--year { flex: 0 0 auto; }
-  .sched-pick > button { height: 38px; background: #fff; font-size: 14px; }
-  .sched-pick--month > button { min-width: 146px; padding: 0 14px; }
-  .sched-pick--year > button { min-width: 78px; text-transform: none; }
-  .sched-pop { top: calc(100% + 11px); }
-  .sched-pop--months { left: 50%; right: auto; transform: translateX(-50%); width: 320px; }
-  .sched-pop--years { left: 50%; right: auto; transform: translateX(-50%); min-width: 124px; }
+  .sched-fold { margin: 26px 0 10px; }
+  .sched-fold::before { top: 20px; }
+  .sched-fold-btn { height: 40px; padding: 0 16px 0 20px; font-size: 12px; }
+
+  .sched-next { margin-top: 12px; padding: 28px 0 8px; }
+  .sched-next-label { font-size: 12px; }
+  .sched-next-month, .sched-next-year { font-size: 28px; }
 
   .sched-seg button { padding: 11px 20px; font-size: 12px; }
-
-  .sched-toolbar { margin-top: 20px; }
-  .sched-reset { padding: 10px 16px; }
-  .sched-chip { padding: 11px 16px; background: #fff; }
-  .sched-chips { gap: 9px; margin-top: 12px; }
 
   .sched-empty { margin-top: 16px; padding: 56px 20px; border-radius: 24px; }
   .sched-empty-title { font-size: 22px; }
@@ -236,13 +284,14 @@
   .sched-empty-btn { margin-top: 18px; padding: 14px 24px; font-size: 12px; }
 
   /* Лента: дата — колонкой, событие — одной строкой таблицы: время, название, подпись, стрелка. */
-  .sched-feed-wrap { margin-top: 20px; }
-  .sched-feed-past { height: 48px; padding: 0 22px; font-size: 13px; }
-  .sched-bar .sched-subscribe-btn { height: 48px; }
-  .sched-feed-day { grid-template-columns: 180px minmax(0, 1fr); gap: 8px; padding: 10px 0; }
-  .sched-feed-day.is-today { margin: 6px -24px; padding: 10px 24px; border-radius: 32px; }
-  /* Число и справа день недели на его базовой линии — день не выше своих событий. */
-  .sched-feed-date { flex-direction: row; align-self: start; align-items: flex-end; gap: 14px; padding-top: 27px; }
+  .sched-feed-wrap { margin-top: 16px; }
+  .sched-feed-day { grid-template-columns: 180px minmax(0, 1fr); gap: 8px; padding: 18px 0 10px; }
+  /* Подложка сегодняшнего дня выходит за ленту на --bleed (до 1368px — меньше, см. конец файла). */
+  .sched-feed-wrap { --bleed: 24px; }
+  .sched-feed-day.is-today { margin: 6px calc(-1 * var(--bleed)); padding: 18px var(--bleed) 10px; border-radius: 32px; }
+  /* Число и справа день недели на его базовой линии; база числа — на базовой линии времени и названия первого
+     события: верх цифр — вровень с верхом плашки, вся первая строка дня читается одной линией. */
+  .sched-feed-date { flex-direction: row; align-self: start; align-items: flex-end; gap: 14px; margin-top: -11px; }
   .sched-feed-num { font-size: 64px; }
   .sched-feed-dow { margin: -.13em 0 -.14em; font-size: 12px; }
 
@@ -298,6 +347,12 @@
   .sched-monthview { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sched-sheet-panel, .sched-sheet-backdrop { animation: none; }
+/* Узкий десктоп: колонке подписи не хватает её 380px — название и подпись делят место поровну, время уже. */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .sched-row { grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr) 28px; }
+}
+
+/* До 1368px у страницы поле 18px: подложка выносится меньше, чтобы скругления не срезал край окна. */
+@media (min-width: 861px) and (max-width: 1367px) {
+  .sched-feed-wrap { --bleed: 12px; }
 }

@@ -206,6 +206,16 @@ export function CalendarIcon({ size = 18 }) {
   );
 }
 
+// Подписаться на календарь — листок календаря с плюсом.
+export function CalendarAddIcon({ size = 18 }) {
+  return (
+    <svg {...lineProps(size)}>
+      <rect x="3" y="5" width="18" height="16" rx="2.5" />
+      <path d="M3 9.5h18M8 3v4M16 3v4M12 12.5v5M9.5 15h5" />
+    </svg>
+  );
+}
+
 // Поделиться — стрелка из коробки.
 export function ShareLineIcon({ size = 18 }) {
   return (

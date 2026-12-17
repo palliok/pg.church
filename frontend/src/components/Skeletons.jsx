@@ -156,22 +156,28 @@ export function HomeCarouselSkeleton() {
   );
 }
 
-// Блок «Расписание» на главной (десктоп): тёмная карточка ближайшего события и строки следующих.
+// Блок «Расписание» на главной (десктоп): карточка ближайшего события и дни ленты — число и день недели слева,
+// справа строки событий.
 export function HomeScheduleSkeleton() {
   return (
     <Loading className="skel-home-sched">
-      <span className="skel skel-next">
-        <span className="skel-mark" style={{ width: '55%', height: 11 }} />
-        <span className="skel-mark" style={{ width: '70%', height: 26, marginTop: 14 }} />
-        <span className="skel-mark" style={{ width: 100, height: 32 }} />
-        <span className="skel-mark" style={{ width: 140, height: 11, marginTop: 10 }} />
-      </span>
-      {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} className="skel-sched-item">
-          <span className="skel skel-sched-date" />
-          <span className="skel-song-text">
-            <Lines n={1} h={17} from={i} />
-            <span className="skel skel-bar" style={{ width: 60, height: 14 }} />
+      <span className="skel skel-home-next" />
+      {[2, 1, 1, 1].map((count, day) => (
+        <span key={day} className="skel-home-day">
+          <span className="skel-home-date">
+            <span className="skel skel-bar" style={{ width: 36, height: 30 }} />
+            <span className="skel skel-bar" style={{ width: 24, height: 11 }} />
+          </span>
+          <span className="skel-home-items">
+            {Array.from({ length: count }, (_, i) => (
+              <span key={i} className="skel-home-event">
+                <span className="skel skel-bar" style={{ width: 48, height: 18 }} />
+                <span className="skel-feed-text">
+                  <Lines n={1} h={18} from={day + i} />
+                  <span className="skel skel-bar" style={{ width: 110, height: 11 }} />
+                </span>
+              </span>
+            ))}
           </span>
         </span>
       ))}

@@ -6,6 +6,7 @@ import { useChurch } from '../api/church.js';
 import { churchToday, dayLabel, dayStamp, daysFromToday, isoDate, isoTime, shortDate, weekdayLabel } from '../api/dates.js';
 import { EVENT_CATEGORIES, categoryLabel, eventKind, useEvents } from '../api/events.js';
 import CalendarOptions from '../components/CalendarOptions.jsx';
+import { CalendarAddIcon } from '../components/Icons.jsx';
 import LoadStatus from '../components/LoadStatus.jsx';
 import LongArrow from '../components/LongArrow.jsx';
 import { ScheduleFeedSkeleton, ScheduleMonthSkeleton } from '../components/Skeletons.jsx';
@@ -29,6 +30,11 @@ const categoryColor = (e) => CATEGORY_STYLE[e.category]?.color ?? '#a3a3a3';
 const eventTone = (e) => (e.main ? 'purple' : CATEGORY_STYLE[e.category]?.tone ?? 'dark');
 const pad = (n) => String(n).padStart(2, '0');
 const daysInMonth = ({ year, month }) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+// Месяц на delta вперёд или назад: { year: 2026, month: 12 } и 1 → { year: 2027, month: 1 }.
+function shiftMonth({ year, month }, delta) {
+  const index = year * 12 + month - 1 + delta;
+  return { year: Math.floor(index / 12), month: (index % 12) + 1 };
+}
 
 // Подпись в клетке календаря: время первого события и «+2». У события на весь день и многодневного времени нет.
 function cellTime(items) {
@@ -48,7 +54,7 @@ function eventsWord(n) {
 }
 
 // Расписание по месяцам (макет «Расписание» в resources/): лента событий по дням или календарь месяца,
-// фильтр по направлению и трансляции. На телефоне фильтр открывается шторкой снизу.
+// фильтр по направлению и трансляции.
 export default function Schedule() {
   const today = useMemo(() => churchToday(), []);
   const [ym, setYm] = useState({ year: today.year, month: today.month });
@@ -56,9 +62,8 @@ export default function Schedule() {
   const [pickedDay, setPickedDay] = useState(null);
   const [cats, setCats] = useState([]);
   const [online, setOnline] = useState(false);
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
   const [showPast, setShowPast] = useState(false);
+  const barRef = useRef(null);
 
   const dim = daysInMonth(ym);
   const monthPrefix = `${ym.year}-${pad(ym.month)}`;
@@ -87,12 +92,11 @@ export default function Schedule() {
   const todayNum = isCurrentMonth ? today.day : null;
   // Выбранный день календаря: сегодня, а в другом месяце — первый день с событиями.
   const selDay = pickedDay ?? todayNum ?? (byDay.keys().next().value ?? 1);
-  // В текущем месяце лента начинается с сегодняшнего дня, прошедшие дни — под кнопкой «Показать прошедшие».
+  // В текущем месяце лента начинается с сегодняшнего дня, прошедшие дни сложены в плашку над ним.
   const hiddenDays = todayNum == null ? [] : [...byDay.keys()].filter((day) => day < todayNum);
   // Многодневное событие считаем один раз и не считаем вовсе, если оно ещё видно в ленте.
   const shownEvents = new Set([...byDay].filter(([day]) => !hiddenDays.includes(day)).flatMap(([, items]) => items));
   const hiddenCount = new Set(hiddenDays.flatMap((day) => byDay.get(day)).filter((e) => !shownEvents.has(e))).size;
-  const listReady = !loading && !error && view === 'list';
 
   const filterCount = cats.length + (online ? 1 : 0);
 
@@ -101,6 +105,12 @@ export default function Schedule() {
     setYm(next);
     setPickedDay(null);
     setShowPast(false);
+  }
+
+  // «Следующий месяц» в конце ленты: новый месяц открывается с начала — со строки управления.
+  function goNextMonth() {
+    goMonth(shiftMonth(ym, 1));
+    barRef.current?.scrollIntoView({ block: 'start' });
   }
 
   function toggleCat(category) {
@@ -116,84 +126,32 @@ export default function Schedule() {
 
   return (
     <div className="page-enter container page-bg" style={{ '--title-chars': t('Расписание').length }}>
-      <div className="sched-head">
-        <div className="sched-title-row">
-          <h1 className="page-title page-title--bg">Расписание</h1>
-          <button type="button" className="sched-m sched-filter-round" onClick={() => setSheetOpen(true)} aria-label="Фильтр">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
-            {filterCount > 0 && <span className="sched-badge">{filterCount}</span>}
-          </button>
-        </div>
-      </div>
+      <h1 className="page-title page-title--bg">Расписание</h1>
 
-      {/* Одна строка: «Показать прошедшие», выбор месяца и «Подписаться». На телефоне выбор месяца — отдельным рядом сверху. */}
-      <div className="sched-bar">
-        {listReady && hiddenCount > 0 && (
-          <button type="button" className="sched-feed-past" onClick={() => setShowPast((on) => !on)} aria-expanded={showPast}>
-            {/* Через t(): React меняет текст в том же узле, а translatePage() такие правки не видит. */}
-            <span>{showPast ? t('Скрыть прошедшие') : t('Показать прошедшие')}</span>
-            {!showPast && <span className="sched-feed-past-count">{hiddenCount} {eventsWord(hiddenCount)}</span>}
-          </button>
-        )}
-        <div className="sched-controls">
-          <button type="button" className={`sched-d sched-today${isCurrentMonth ? ' is-on' : ''}`} onClick={() => { goMonth({ year: today.year, month: today.month }); setPickedDay(today.day); }}>
-            Сегодня
-          </button>
-          <MonthNav ym={ym} onChange={goMonth} />
-          <div className="sched-seg">
-            {viewTabs.map(([key, desktopLabel, mobileLabel]) => (
-              <button key={key} type="button" className={view === key ? 'is-on' : ''} onClick={() => setView(key)} aria-pressed={view === key}>
-                <span className="sched-d">{desktopLabel}</span>
-                <span className="sched-m">{mobileLabel}</span>
-              </button>
+      {/* Одна строка: месяц со стрелками и фильтры — то, что решает, какие события видны, — справа «Подписаться».
+          Выбранные направления на десктопе видны рядом с кнопкой, чтобы не забыть, что лента отфильтрована.
+          Прошедшие дни сложены в плашку в начале ленты — там, где они и раскрываются. */}
+      <div className="sched-bar" ref={barRef}>
+        <MonthNav ym={ym} onChange={goMonth} />
+        <Filters events={events} loading={loading} count={filtered.length} cats={cats} online={online} onToggle={toggleCat} onOnline={() => setOnline((on) => !on)} onReset={resetFilters} />
+        {filterCount > 0 && (
+          <div className="sched-d sched-active hide-scrollbar">
+            {cats.map((category) => (
+              <ActiveFilter key={category} label={categoryLabel(category)} onRemove={() => toggleCat(category)} />
             ))}
+            {online && <ActiveFilter label={t('С трансляцией')} onRemove={() => setOnline(false)} />}
           </div>
-        </div>
+        )}
         <Subscribe />
       </div>
-
-      <div className="sched-toolbar">
-        <button type="button" className={`sched-d sched-filter-btn${panelOpen || filterCount ? ' is-on' : ''}`} onClick={() => setPanelOpen((open) => !open)} aria-expanded={panelOpen}>
-          <span>Фильтры</span>
-          {filterCount > 0 && <span className="sched-badge sched-badge--inline">{filterCount}</span>}
-          <span className="sched-caret" aria-hidden="true">▾</span>
-        </button>
-        {cats.map((category) => (
-          <button key={category} type="button" className="sched-d sched-active-chip" onClick={() => toggleCat(category)}>
-            {categoryLabel(category)} ✕
+      <div className="sched-seg">
+        {viewTabs.map(([key, desktopLabel, mobileLabel]) => (
+          <button key={key} type="button" className={view === key ? 'is-on' : ''} onClick={() => setView(key)} aria-pressed={view === key}>
+            <span className="sched-d">{desktopLabel}</span>
+            <span className="sched-m">{mobileLabel}</span>
           </button>
         ))}
-        {online && (
-          <button type="button" className="sched-d sched-active-chip is-live" onClick={() => setOnline(false)}>
-            <span>С трансляцией</span> ✕
-          </button>
-        )}
-        {filterCount > 0 && (
-          <>
-            <button type="button" className="sched-d sched-reset" onClick={resetFilters}>Сбросить</button>
-            <button type="button" className="sched-m sched-reset" onClick={resetFilters}>Сбросить фильтры</button>
-          </>
-        )}
       </div>
-
-      {panelOpen && (
-        <div className="sched-d sched-panel">
-          <div className="sched-label">Направление</div>
-          <div className="sched-chips">
-            {EVENT_CATEGORIES.map((category) => (
-              <button key={category} type="button" className={`sched-chip${cats.includes(category) ? ' is-on' : ''}`} onClick={() => toggleCat(category)} aria-pressed={cats.includes(category)}>
-                {categoryLabel(category)}
-              </button>
-            ))}
-          </div>
-          <div className="sched-label" style={{ marginTop: 20 }}>Формат</div>
-          <div className="sched-chips">
-            <button type="button" className={`sched-chip sched-chip--live${online ? ' is-on' : ''}`} onClick={() => setOnline((on) => !on)} aria-pressed={online}>
-              Есть трансляция
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Пока грузится — заготовка ленты или календаря; не загрузилось — сообщение с «Повторить». */}
       {error ? (
@@ -201,107 +159,225 @@ export default function Schedule() {
       ) : loading ? (
         view === 'list' ? <ScheduleFeedSkeleton /> : <ScheduleMonthSkeleton />
       ) : view === 'list' ? (
-        <ListView key={monthPrefix} byDay={byDay} ym={ym} todayNum={todayNum} hiddenDayCount={showPast ? 0 : hiddenDays.length} showPast={showPast} hasFilters={filterCount > 0} onReset={resetFilters} />
+        <>
+          <ListView key={monthPrefix} byDay={byDay} ym={ym} todayNum={todayNum} pastCount={hiddenCount} showPast={showPast} onTogglePast={() => setShowPast((on) => !on)} hasFilters={filterCount > 0} onReset={resetFilters} />
+          <NextMonth ym={shiftMonth(ym, 1)} onClick={goNextMonth} />
+        </>
       ) : (
         <MonthView ym={ym} byDay={byDay} selDay={selDay} todayNum={todayNum} onPick={setPickedDay} />
-      )}
-
-      {sheetOpen && (
-        <FilterSheet
-          cats={cats}
-          online={online}
-          count={filtered.length}
-          onToggleCat={toggleCat}
-          onOnline={setOnline}
-          onReset={resetFilters}
-          onClose={() => setSheetOpen(false)}
-        />
       )}
     </div>
   );
 }
 
-// ‹ Месяц ▾ Год ▾ › — выпадающие списки закрываются кликом мимо и клавишей Esc.
-function MonthNav({ ym, onChange }) {
-  const [picker, setPicker] = useState(null);
-  const ref = useRef(null);
-  const thisYear = churchToday().year;
-  const years = [thisYear - 1, thisYear, thisYear + 1, thisYear + 2];
+// Совпадает ли медиазапрос сейчас; следит за поворотом экрана и изменением окна.
+function useMedia(query) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
 
   useEffect(() => {
-    if (!picker) return undefined;
+    const list = window.matchMedia(query);
+    const onChange = () => setMatches(list.matches);
+    list.addEventListener('change', onChange);
+    return () => list.removeEventListener('change', onChange);
+  }, [query]);
 
-    const onPointer = (event) => { if (!ref.current?.contains(event.target)) setPicker(null); };
-    const onKey = (event) => { if (event.key === 'Escape') setPicker(null); };
+  return matches;
+}
+
+// Закрывает всплывающее окно кликом мимо него и клавишей Esc. ref — кнопка вместе с окном; portalRef — окно,
+// если оно вынесено в портал: клик внутри них «мимо» не считается.
+function useDismiss(open, setOpen, ref, portalRef = null) {
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const onPointer = (event) => {
+      if (!ref.current?.contains(event.target) && !portalRef?.current?.contains(event.target)) setOpen(false);
+    };
+    const onKey = (event) => { if (event.key === 'Escape') setOpen(false); };
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('pointerdown', onPointer);
       document.removeEventListener('keydown', onKey);
     };
-  }, [picker]);
+  }, [open, setOpen, ref, portalRef]);
+}
 
-  function shift(delta) {
-    const index = ym.year * 12 + ym.month - 1 + delta;
-    setPicker(null);
-    onChange({ year: Math.floor(index / 12), month: (index % 12) + 1 });
+const Chevron = ({ dir }) => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={dir === 'left' ? 'M8.5 3 4.5 7l4 4' : dir === 'right' ? 'M5.5 3l4 4-4 4' : 'M3 5.5l4 4 4-4'} />
+  </svg>
+);
+
+// ⟵ Декабрь ⌄ ⟶ — стрелки листают месяцы, нажатие на название открывает выбор месяца. Стрелки длинные, как в строках
+// ленты: галочка в строке одна и значит «открыть выбор». Год у названия — только у другого года («Январь 2027»),
+// экранный диктор слышит его всегда. Место под название — по самому длинному месяцу, чтобы стрелка не прыгала.
+// В окне выбора год стоит слева, его стрелки — справа, «Сегодня» — только когда открыт другой месяц.
+function MonthNav({ ym, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [year, setYear] = useState(ym.year);
+  const ref = useRef(null);
+  const now = churchToday();
+  // Годы в выборе — как в календаре церкви: прошлый, текущий и два вперёд.
+  const minYear = now.year - 1;
+  const maxYear = now.year + 2;
+  const isNow = ym.year === now.year && ym.month === now.month;
+
+  useDismiss(open, setOpen, ref);
+
+  function toggle() {
+    setYear(ym.year);
+    setOpen((on) => !on);
   }
 
-  function pick(next) {
-    setPicker(null);
+  function go(next) {
+    setOpen(false);
     onChange(next);
   }
 
   return (
     <div className="sched-monthnav" ref={ref}>
-      <button type="button" className="sched-arrow" onClick={() => shift(-1)} aria-label="Предыдущий месяц">‹</button>
-      <div className="sched-pick sched-pick--month">
-        <button type="button" onClick={() => setPicker(picker === 'month' ? null : 'month')} aria-expanded={picker === 'month'}>
-          {t(MONTHS[ym.month - 1])} <span className="sched-pick-caret" aria-hidden="true">▾</span>
-        </button>
-        {picker === 'month' && (
-          <div className="sched-pop sched-pop--months">
-            {MONTHS.map((name, index) => (
-              <button key={name} type="button" className={index + 1 === ym.month ? 'is-on' : ''} onClick={() => pick({ year: ym.year, month: index + 1 })}>
-                {t(name)}
-              </button>
-            ))}
+      <button type="button" className="sched-arrow is-prev" onClick={() => go(shiftMonth(ym, -1))} aria-label="Предыдущий месяц"><LongArrow width={22} stroke={5} /></button>
+      <button type="button" className="sched-month" onClick={toggle} aria-expanded={open} aria-haspopup="dialog">
+        <span className="sched-month-label">
+          <span className="sched-month-name">{t(MONTHS[ym.month - 1])}</span>
+          <span className={ym.year === now.year ? 'visually-hidden' : 'sched-month-year'}>{ym.year}</span>
+        </span>
+        <span className="sched-month-caret"><Chevron dir="down" /></span>
+      </button>
+      <button type="button" className="sched-arrow" onClick={() => go(shiftMonth(ym, 1))} aria-label="Следующий месяц"><LongArrow width={22} stroke={5} /></button>
+
+      {open && (
+        <div className="sched-pop" role="dialog" aria-label={t('Выбор месяца')}>
+          <div className="sched-pop-head">
+            <span className="sched-pop-year">{year}</span>
+            {!isNow && <button type="button" className="sched-pop-today" onClick={() => go({ year: now.year, month: now.month })}>Сегодня</button>}
+            <button type="button" className="sched-pop-arrow" onClick={() => setYear((y) => y - 1)} disabled={year <= minYear} aria-label="Предыдущий год"><Chevron dir="left" /></button>
+            <button type="button" className="sched-pop-arrow" onClick={() => setYear((y) => y + 1)} disabled={year >= maxYear} aria-label="Следующий год"><Chevron dir="right" /></button>
           </div>
-        )}
-      </div>
-      <div className="sched-pick sched-pick--year">
-        <button type="button" onClick={() => setPicker(picker === 'year' ? null : 'year')} aria-expanded={picker === 'year'}>
-          {ym.year} <span className="sched-pick-caret" aria-hidden="true">▾</span>
-        </button>
-        {picker === 'year' && (
-          <div className="sched-pop sched-pop--years">
-            {years.map((year) => (
-              <button key={year} type="button" className={year === ym.year ? 'is-on' : ''} onClick={() => pick({ year, month: ym.month })}>
-                {year}
-              </button>
-            ))}
+          <div className="sched-pop-months">
+            {MONTHS.map((name, index) => {
+              const month = index + 1;
+              const current = year === now.year && month === now.month;
+              const classes = [year === ym.year && month === ym.month && 'is-on', current && 'is-now'].filter(Boolean).join(' ');
+              return (
+                <button key={name} type="button" className={classes || undefined} onClick={() => go({ year, month })} aria-current={current ? 'date' : undefined}>
+                  {t(name)}
+                </button>
+              );
+            })}
           </div>
-        )}
-      </div>
-      <button type="button" className="sched-arrow" onClick={() => shift(1)} aria-label="Следующий месяц">›</button>
+        </div>
+      )}
     </div>
   );
 }
 
-// Лента: слева число и день недели, справа события дня строками расписания — время, название и одна строка подписи.
-// Прошедшие дни бледнее, сегодняшний — на тёплой подложке, без отдельной метки «Сегодня». Первые hiddenDayCount дней спрятаны под кнопку
-// «Показать прошедшие» — она в строке над лентой. key у ListView — месяц.
-function ListView({ byDay, ym, todayNum, hiddenDayCount, showPast, hasFilters, onReset }) {
-  const feedRef = useRef(null);
+// Кнопка «Фильтры»: на десктопе открывает карточку под собой, на телефоне — шторку снизу: до неё легко дотянуться
+// пальцем, и внизу помещается «Показать 12 событий». Пока фильтр включён, кнопка тёмная и с числом.
+// Направления можно выбрать несколько; которых в этом месяце нет — не нажать: лента по ним была бы пустой.
+// Выбранное остаётся нажимаемым, чтобы его можно было снять и в месяце, где таких событий нет.
+function Filters({ events, loading, count, cats, online, onToggle, onOnline, onReset }) {
+  const [open, setOpen] = useState(false);
+  const phone = useMedia('(max-width: 860px)');
+  const ref = useRef(null);
+  const panelRef = useRef(null);
+  const active = cats.length + (online ? 1 : 0);
+  const present = new Set(events.map((e) => e.category));
+  const unavailable = (has, on) => !loading && !has && !on;
 
-  const visibleDays = [...byDay.entries()].slice(hiddenDayCount);
+  useDismiss(open, setOpen, ref, panelRef);
 
-  // Раскрытые прошедшие дни появляются выше — показываем их с начала месяца.
+  // Под шторкой страница не прокручивается.
   useEffect(() => {
-    if (showPast) feedRef.current?.firstElementChild?.scrollIntoView({ block: 'start' });
-  }, [showPast]);
+    if (!open || !phone) return undefined;
 
-  if (byDay.size === 0) {
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = overflow; };
+  }, [open, phone]);
+
+  const panel = (
+    <div className="sched-filters-panel" ref={panelRef} role="dialog" aria-modal={phone || undefined} aria-label={t('Фильтры')}>
+      {phone && (
+        <>
+          <div className="sched-sheet-handle" aria-hidden="true" />
+          <div className="sched-sheet-title">Фильтры</div>
+        </>
+      )}
+      <div className="sched-filters-top">
+        <span className="sched-filters-label">Направление</span>
+        {active > 0 && <button type="button" className="sched-filters-reset" onClick={onReset}>Сбросить</button>}
+      </div>
+      <div className="sched-filters-chips">
+        {EVENT_CATEGORIES.map((category) => {
+          const on = cats.includes(category);
+          return (
+            <button key={category} type="button" className={`sched-type${on ? ' is-on' : ''}`} onClick={() => onToggle(category)} aria-pressed={on} disabled={unavailable(present.has(category), on)}>
+              {categoryLabel(category)}
+            </button>
+          );
+        })}
+      </div>
+      <div className="sched-filters-sep" />
+      <button type="button" className={`sched-type sched-type--live${online ? ' is-on' : ''}`} onClick={onOnline} aria-pressed={online} disabled={unavailable(events.some((e) => e.live), online)}>
+        С трансляцией
+      </button>
+      <button type="button" className="sched-filters-apply" onClick={() => setOpen(false)}>
+        <span>{t('Показать')} {count} {eventsWord(count)}</span>
+        <span className="sched-filters-go"><LongArrow width={20} stroke={5} /></span>
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="sched-filters" ref={ref}>
+      <button type="button" className={`sched-filters-btn${active ? ' is-active' : ''}${open ? ' is-open' : ''}`} onClick={() => setOpen((on) => !on)} aria-expanded={open} aria-haspopup="dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+        <span className="sched-filters-text">Фильтры</span>
+        {active > 0 && <span className="sched-filters-count">{active}</span>}
+      </button>
+      {/* Шторка — в портале: у страницы есть анимация с transform, и fixed внутри неё встал бы не к экрану. */}
+      {open && (phone
+        ? createPortal(<div className="sched-sheet"><div className="sched-sheet-backdrop" />{panel}</div>, document.body)
+        : panel)}
+    </div>
+  );
+}
+
+// Выбранный фильтр в строке на десктопе: подпись и ✕ — снимается одним нажатием.
+function ActiveFilter({ label, onRemove }) {
+  return (
+    <button type="button" className="sched-active-chip" onClick={onRemove} aria-label={`${t('Снять фильтр')}: ${label}`}>
+      {label}
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg>
+    </button>
+  );
+}
+
+// «Следующий месяц · Январь ⟶» в конце ленты: дочитал месяц — листаешь дальше, не возвращаясь к стрелкам наверху.
+function NextMonth({ ym, onClick }) {
+  return (
+    <button type="button" className="sched-next" onClick={onClick}>
+      <span className="sched-next-label">{t('Следующий месяц')}</span>
+      <span className="sched-next-month">
+        {t(MONTHS[ym.month - 1])}
+        {ym.year !== churchToday().year && <> <span className="sched-next-year">{ym.year}</span></>}
+      </span>
+      <LongArrow width={28} stroke={2.6} />
+    </button>
+  );
+}
+
+// Лента: слева число и день недели, справа события дня строками расписания — время, название и одна строка подписи.
+// Сегодняшний день — на тёплой подложке, без отдельной метки «Сегодня». В текущем месяце прошедшие дни свёрнуты
+// над сегодняшним (PastFold) и раскрываются там же. Прошедший день — тихий: серым, без цветных афиш. key у ListView — месяц.
+function ListView({ byDay, ym, todayNum, pastCount, showPast, onTogglePast, hasFilters, onReset }) {
+  const days = [...byDay.entries()];
+  const past = todayNum == null ? [] : days.filter(([day]) => day < todayNum);
+  const upcoming = days.slice(past.length);
+
+  if (days.length === 0) {
     return (
       <div className="sched-empty">
         <div className="sched-empty-title">Ничего не нашлось</div>
@@ -317,39 +393,75 @@ function ListView({ byDay, ym, todayNum, hiddenDayCount, showPast, hasFilters, o
     );
   }
 
-  // Все собрания месяца уже прошли — они под кнопкой «Показать прошедшие».
-  if (visibleDays.length === 0) {
+  const renderDay = ([day, items]) => {
+    const isPast = daysFromToday({ ...ym, day }) < 0;
+    const classes = ['sched-feed-day', day === todayNum && 'is-today', isPast && 'is-past'].filter(Boolean).join(' ');
+
     return (
-      <div className="sched-empty">
-        <div className="sched-empty-title">Собрания этого месяца прошли</div>
-        <div className="sched-empty-text">Переключите на следующий месяц или откройте прошедшие.</div>
-      </div>
+      <section key={day} className={classes} aria-current={day === todayNum ? 'date' : undefined}>
+        <div className="sched-feed-date">
+          <span className="sched-feed-num">{day}</span>
+          <span className="sched-feed-dow">
+            <span className="sched-d">{weekdayLabel({ ...ym, day })}</span>
+            <span className="sched-m">{shortDate({ ...ym, day }).dow}</span>
+          </span>
+        </div>
+        <div className="sched-feed-items">
+          {items.map((e) => <FeedEvent key={e.id} event={e} date={{ ...ym, day }} past={isPast} />)}
+        </div>
+      </section>
     );
-  }
+  };
 
   return (
     <div className="sched-feed-wrap">
-      <div className="sched-feed" ref={feedRef}>
-        {visibleDays.map(([day, items]) => {
-          const classes = ['sched-feed-day', day === todayNum && 'is-today', daysFromToday({ ...ym, day }) < 0 && 'is-past'].filter(Boolean).join(' ');
-
-          return (
-            <section key={day} className={classes} aria-current={day === todayNum ? 'date' : undefined}>
-              <div className="sched-feed-date">
-                <span className="sched-feed-num">{day}</span>
-                <span className="sched-feed-dow">
-                  <span className="sched-d">{weekdayLabel({ ...ym, day })}</span>
-                  <span className="sched-m">{shortDate({ ...ym, day }).dow}</span>
-                </span>
-              </div>
-              <div className="sched-feed-items">
-                {items.map((e) => <FeedEvent key={e.id} event={e} date={{ ...ym, day }} />)}
-              </div>
-            </section>
-          );
-        })}
-      </div>
+      {past.length > 0 && (
+        <PastFold count={pastCount} open={showPast} onToggle={onTogglePast}>
+          {past.map(renderDay)}
+        </PastFold>
+      )}
+      {upcoming.length > 0 ? (
+        <div className="sched-feed">{upcoming.map(renderDay)}</div>
+      ) : (
+        <div className="sched-empty">
+          <div className="sched-empty-title">Собрания этого месяца прошли</div>
+          <div className="sched-empty-text">Переключите на следующий месяц или откройте прошедшие.</div>
+        </div>
+      )}
     </div>
+  );
+}
+
+// Отступ капсулы от верха экрана, пока раскрытые дни прокручиваются под ней.
+const FOLD_STICKY_TOP = 10;
+
+// Прошедшие дни месяца, свёрнутые в линию сгиба с капсулой «Прошедшие · 18 событий ⌄». Дат на ней нет: и так ясно,
+// что это дни до сегодняшнего, а числа над «17» спорили бы с ним. По нажатию дни раскрываются вниз, капсула остаётся
+// на месте — страница не прыгает. Пока дни раскрыты, капсула «Скрыть прошедшие» плавает у верха экрана — свернуть
+// можно из любого места; страница при этом возвращается к линии, и капсула остаётся под пальцем.
+function PastFold({ count, open, onToggle, children }) {
+  const ref = useRef(null);
+
+  function toggle() {
+    const top = ref.current?.getBoundingClientRect().top ?? 0;
+    if (open && top < FOLD_STICKY_TOP) window.scrollBy(0, top - FOLD_STICKY_TOP);
+    onToggle();
+  }
+
+  return (
+    <section className={`sched-fold${open ? ' is-open' : ''}`} ref={ref} style={{ '--fold-top': `${FOLD_STICKY_TOP}px` }}>
+      <button type="button" className="sched-fold-btn" onClick={toggle} aria-expanded={open} aria-controls="sched-fold-days">
+        {/* Через t(): React меняет текст в том же узле, а translatePage() такие правки не видит. */}
+        <span>{open ? t('Скрыть прошедшие') : t('Прошедшие')}</span>
+        {/* Многодневное, которое ещё идёт, считается в ленте ниже — среди прошедших может не остаться ни одного. */}
+        {!open && count > 0 && <span className="sched-fold-count">{count} {eventsWord(count)}</span>}
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
+      </button>
+      {/* Свёрнутые дни не уходят из разметки — высота плавно раскрывается; inert убирает их из фокуса и от экранного диктора. */}
+      <div className="sched-fold-body" id="sched-fold-days" inert={!open}>
+        <div className="sched-fold-days">{children}</div>
+      </div>
+    </section>
   );
 }
 
@@ -365,22 +477,23 @@ function rowTime(e, date) {
 // Строка ленты: время, название и подпись — пометка, срок многодневного события, место, трансляция. Описания нет —
 // оно на странице события. Богослужение и главное событие — плашкой цвета своей афиши, остальное — простой строкой;
 // многодневное событие плашкой только в первый день, в остальные — строкой, чтобы лента не пестрела.
-function FeedEvent({ event: e, date }) {
+// Прошедшее — простой серой строкой без пометки («Нужна регистрация» уже ни к чему): афиша зовёт прийти, а прийти уже нельзя.
+function FeedEvent({ event: e, date, past = false }) {
   const when = rowTime(e, date);
   const stamp = dayStamp(date);
   const firstDay = stamp === dayStamp(isoDate(e.startsAt));
   const info = [e.multiDay && e.untilLabel, e.place, e.live && t('Трансляция')].filter(Boolean).join(' · ');
 
   return (
-    <Link to={`/schedule/${e.id}`} className={`sched-row is-${firstDay ? eventKind(e) : 'regular'}`}>
+    <Link to={`/schedule/${e.id}`} className={`sched-row is-${firstDay && !past ? eventKind(e) : 'regular'}${past ? ' is-past' : ''}`}>
       <span className="sched-row-time">
         {when.allDay ? <span className="sched-row-allday">{t('Весь день')}</span> : when.time}
       </span>
       <span className="sched-row-main">
         <span className="sched-row-title">{e.title}</span>
-        {(e.notice || info) && (
+        {((e.notice && !past) || info) && (
           <span className="sched-row-meta">
-            {e.notice && <span className="sched-row-notice">{e.notice}</span>}
+            {e.notice && !past && <span className="sched-row-notice">{e.notice}</span>}
             {info && <span>{info}</span>}
           </span>
         )}
@@ -466,55 +579,6 @@ function MonthView({ ym, byDay, selDay, todayNum, onPick }) {
   );
 }
 
-// Фильтр на телефоне — шторка снизу, как в макете приложения.
-function FilterSheet({ cats, online, count, onToggleCat, onOnline, onReset, onClose }) {
-  useEffect(() => {
-    const overflow = document.body.style.overflow;
-    const onKey = (event) => { if (event.key === 'Escape') onClose(); };
-
-    document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = overflow;
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [onClose]);
-
-  return createPortal(
-    <div className="sched-sheet">
-      <div className="sched-sheet-backdrop" onClick={onClose} />
-      <div className="sched-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sched-sheet-title">
-        <div className="sched-sheet-handle" aria-hidden="true" />
-        <div className="sched-sheet-head">
-          <span id="sched-sheet-title" className="sched-sheet-title">Фильтр</span>
-          <button type="button" className="sched-sheet-reset" onClick={onReset}>Сбросить</button>
-        </div>
-
-        <div className="sched-label sched-label--sheet">Направление</div>
-        <div className="sched-chips">
-          {EVENT_CATEGORIES.map((category) => (
-            <button key={category} type="button" className={`sched-chip${cats.includes(category) ? ' is-on' : ''}`} onClick={() => onToggleCat(category)} aria-pressed={cats.includes(category)}>
-              {categoryLabel(category)}
-            </button>
-          ))}
-        </div>
-
-        <div className="sched-label sched-label--sheet">Место</div>
-        <div className="sched-cells">
-          <button type="button" className={online ? '' : 'is-on'} onClick={() => onOnline(false)} aria-pressed={!online}>Любое место</button>
-          <button type="button" className={online ? 'is-on' : ''} onClick={() => onOnline(true)} aria-pressed={online}>Есть трансляция</button>
-        </div>
-
-        <button type="button" className="sched-sheet-apply" onClick={onClose}>
-          <span>{t('Показать')} {count} {eventsWord(count)}</span>
-          <span className="sched-sheet-go" aria-hidden="true">→</span>
-        </button>
-      </div>
-    </div>,
-    document.body,
-  );
-}
-
 // «+ Подписаться»: расписание календарём, который обновляется сам.
 function Subscribe() {
   const feed = useChurch()?.calendarFeed;
@@ -535,8 +599,9 @@ function Subscribe() {
   return (
     <div className="sched-subscribe">
       <button type="button" className={`sched-subscribe-btn${open ? ' is-on' : ''}`} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-        <span aria-hidden="true">+</span>
-        <span>Подписаться</span>
+        <CalendarAddIcon />
+        {/* На телефоне видна только иконка, подпись остаётся для экранного диктора. */}
+        <span className="sched-subscribe-text">Подписаться</span>
       </button>
       {open && (
         <div className="sched-subscribe-pop">

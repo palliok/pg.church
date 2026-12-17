@@ -1,47 +1,38 @@
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { getLang, t } from '../i18n.js';
-import { daysFromToday, startsIn } from '../api/dates.js';
+import { churchToday, dayStamp, daysFromToday, isoDate, isoTime, monthLabel, shortDate, startsIn, weekdayLabel } from '../api/dates.js';
 import { eventKind } from '../api/events.js';
 import { EventTag, LiveTag, NoticeTag } from './EventVisuals.jsx';
-import { PlaceIcon } from './Icons.jsx';
 import LongArrow from './LongArrow.jsx';
 import { HomeScheduleSkeleton } from './Skeletons.jsx';
 import './HomeSchedule.css';
 
-// Строк в списке с запасом: сколько из них видно, решает высота блока, остальные уходят под кнопку.
+// Событий в ленте с запасом: сколько из них видно, решает высота блока, остальные уходят под кнопку.
 const LIST_LIMIT = 8;
 
-// Блок «Расписание» на главной (десктоп, макет design_handoff_overview, блок 04): тёмная карточка
-// ближайшего события, под ней следующие строками; список обрезается кнопкой «Всё расписание»
-// и растворяется под ней — видно, что событий дальше больше.
-// events — ближайшие события по порядку, now — текущее время (от него «через 3 ч»).
+// Блок «Расписание» на главной (десктоп): сверху карточка ближайшего события, под ней — та же лента, что на странице
+// расписания: по дням, слева число и день недели, справа строки «время, название, одна строка подписи». Богослужение
+// и главное событие — плашкой цвета своей афиши, у идущих — «идёт сейчас».
+// Лента обрезается кнопкой «Всё расписание» и растворяется под ней — видно, что событий дальше больше.
+// events — ближайшие события по порядку, now — текущее время.
 export default function HomeSchedule({ events, loading, error, now, className = '' }) {
-  const [next, ...rest] = events;
+  // Карточкой — ближайшее событие, которое начинается сегодня или позже: многодневное, начавшееся раньше, —
+  // в ленте под сегодняшним днём. Если других нет, карточкой и оно.
+  const today = dayStamp(churchToday());
+  const next = events.find((e) => dayStamp(isoDate(e.startsAt)) >= today) ?? events[0];
+  const days = groupByDay(events.filter((e) => e !== next).slice(0, LIST_LIMIT));
 
   return (
     <div className={`home-sched ${className}`}>
-      {loading && !next && <HomeScheduleSkeleton />}
-      {next && <NextCard event={next} now={now} />}
+      {next && <NextCard event={next} />}
 
       <div className="home-sched-list">
-        {rest.slice(0, LIST_LIMIT).map((e) => (
-          <Link key={e.id} to={`/schedule/${e.id}`} className="home-sched-item">
-            <span className="home-sched-date">
-              <span className="home-sched-date-num">{e.day}</span>
-              <span className="home-sched-date-mon">{e.mon}</span>
-            </span>
-            <span className="home-sched-item-body">
-              <span className="home-sched-item-name">{e.title}</span>
-              <span className="home-sched-item-time">{e.timeShort}</span>
-              {e.place && (
-                <span className="home-sched-item-place">
-                  <PlaceIcon size={13} />
-                  <span>{e.place}</span>
-                </span>
-              )}
-            </span>
-            <LongArrow width={28} stroke={2.6} />
-          </Link>
+        {loading && !next && <HomeScheduleSkeleton />}
+        {days.map(({ date, items }) => (
+          <FeedDay key={dayStamp(date)} date={date}>
+            {items.map((e) => <FeedRow key={e.id} event={e} date={date} now={now} />)}
+          </FeedDay>
         ))}
         {!next && !loading && !error && <div className="home-sched-note">Ближайших событий нет.</div>}
         {error && <div role="alert" className="home-sched-note">Не удалось загрузить данные.</div>}
@@ -52,25 +43,145 @@ export default function HomeSchedule({ events, loading, error, now, className = 
   );
 }
 
-// Ближайшее событие: на фоне — число дня; сверху «Ближайшее · завтра · через 22 ч», название, время,
-// внизу место и стрелка.
-function NextCard({ event: e, now }) {
-  const label = [...new Set([t('Ближайшее'), dayWord(e) ?? `${e.day} ${e.mon}`, startsIn(e, { now })])].filter(Boolean).join(' · ');
+// Ближайшее событие — карточка цвета своей афиши (eventKind): сверху пометка, если есть, и название; ниже дата,
+// как на афише, — число и столбик «месяц / день недели», под ними время, справа от времени место и стрелка.
+function NextCard({ event: e }) {
+  const info = [e.place, e.live && t('Трансляция')].filter(Boolean).join(' · ');
 
   return (
-    <Link to={`/schedule/${e.id}`} className="home-sched-next">
-      <span className="home-sched-next-mark" aria-hidden="true">{e.day}</span>
-      <span className="home-sched-next-label">{label}</span>
-      <span className="home-sched-next-title">{e.title}</span>
-      <span className="home-sched-next-time">{e.timeRange}</span>
-      <span className="home-sched-next-foot">
-        {e.place ? (
-          <span className="home-sched-next-place">
-            <PlaceIcon />
-            <span>{e.place}</span>
-          </span>
-        ) : <span />}
+    <Link to={`/schedule/${e.id}`} className={`home-next is-${eventKind(e)}`}>
+      {e.notice && <span className="home-next-pill">{e.notice}</span>}
+      <span className="home-next-title">{e.title}</span>
+      <NextDate event={e} />
+      <span className="home-next-foot">
+        <NextTime event={e} />
+        {info && <span className="home-next-info">{info}</span>}
         <LongArrow width={28} stroke={2.6} />
+      </span>
+    </Link>
+  );
+}
+
+// Дата карточки — как на афише: «17 ДЕКАБРЯ / ЧЕТВЕРГ»; несколько дней — «15–19 ДЕКАБРЯ / ВТ – СБ»,
+// в разных месяцах — у каждого числа свой столбик: «28 ДЕК / ПН – 3 ЯНВ / ВС».
+function NextDate({ event: e }) {
+  const start = isoDate(e.startsAt);
+  const last = e.lastDay;
+  const first = shortDate(start);
+  const end = shortDate(last);
+
+  let parts;
+  if (!e.multiDay) {
+    parts = [[start.day, monthLabel(start), weekdayLabel(start)]];
+  } else if (start.month === last.month && start.year === last.year) {
+    parts = [[`${start.day}–${last.day}`, monthLabel(start), `${first.dow} – ${end.dow}`]];
+  } else {
+    parts = [[start.day, first.mon, first.dow], [last.day, end.mon, end.dow]];
+  }
+
+  return (
+    <span className="home-next-date">
+      {parts.map(([day, mon, dow], i) => (
+        <Fragment key={i}>
+          {i > 0 && <span className="home-next-dash">–</span>}
+          <span className="home-next-part">
+            <span className="home-next-day">{day}</span>
+            <span className="home-next-side">
+              <span className="home-next-mon">{mon}</span>
+              <span className="home-next-dow">{dow}</span>
+            </span>
+          </span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+// Время под датой: «19:30»; с окончанием — на ступень мельче, «19:00 – 21:00»; окончание в другой день — «19:00 ⟶ 15:00».
+// У события на весь день времени нет.
+function NextTime({ event: e }) {
+  if (e.allDay) return null;
+
+  const start = isoTime(e.startsAt);
+  const end = e.endsAt ? isoTime(e.endsAt) : null;
+  if (e.multiDay && end) {
+    return (
+      <span className="home-next-time is-small">
+        {start}
+        <span className="home-next-arrow"><LongArrow width={22} stroke={2.5} /><span className="visually-hidden"> – </span></span>
+        {end}
+      </span>
+    );
+  }
+  if (end && end !== start) {
+    return <span className="home-next-time is-small">{start}<span className="home-next-sep">{' – '}</span>{end}</span>;
+  }
+
+  return <span className="home-next-time">{start}</span>;
+}
+
+// События по дням: каждое — один раз, в день начала; начавшееся раньше и ещё идущее — в сегодняшнем дне.
+function groupByDay(events) {
+  const today = dayStamp(churchToday());
+  const days = new Map();
+  for (const e of events) {
+    const stamp = Math.max(dayStamp(isoDate(e.startsAt)), today);
+    days.set(stamp, [...(days.get(stamp) ?? []), e]);
+  }
+
+  return [...days].sort(([a], [b]) => a - b).map(([stamp, items]) => {
+    const date = new Date(stamp);
+    return { date: { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() }, items };
+  });
+}
+
+// День ленты: число, под ним день недели; у дня другого месяца над днём недели — месяц, иначе «2» в начале января не прочесть.
+function FeedDay({ date, children }) {
+  const today = churchToday();
+  const { dow, mon } = shortDate(date);
+
+  return (
+    <section className="home-sched-day" aria-current={daysFromToday(date) === 0 ? 'date' : undefined}>
+      <div className="home-sched-date">
+        <span className="home-sched-num">{date.day}</span>
+        <span className="home-sched-dow">
+          {(date.month !== today.month || date.year !== today.year) && <span className="home-sched-mon">{mon}</span>}
+          <span>{dow}</span>
+        </span>
+      </div>
+      <div className="home-sched-items">{children}</div>
+    </section>
+  );
+}
+
+// Строка события, как в ленте расписания: время, название и подпись — «идёт сейчас», пометка, срок многодневного
+// события, место, трансляция. Плашкой — только в день начала: идущее с прошлых дней — простой строкой.
+function FeedRow({ event: e, date, now }) {
+  const firstDay = dayStamp(date) === dayStamp(isoDate(e.startsAt));
+  const time = !e.allDay && firstDay ? isoTime(e.startsAt) : null;
+  // До начала время и так в строке, поэтому «через 3 ч» здесь не пишем — только «идёт сейчас».
+  const soon = Date.parse(e.startsAt) <= now ? startsIn(e, { now }) : null;
+  const info = [e.multiDay && e.untilLabel, e.place, e.live && t('Трансляция')].filter(Boolean).join(' · ');
+
+  return (
+    <Link to={`/schedule/${e.id}`} className={`home-sched-row is-${firstDay ? eventKind(e) : 'regular'}`}>
+      <span className="home-sched-time">
+        {e.allDay ? <span className="home-sched-allday">{t('Весь день')}</span> : time}
+      </span>
+      <span className="home-sched-main">
+        <span className="home-sched-title">{e.title}</span>
+        {(e.notice || soon || info) && (
+          <span className="home-sched-meta">
+            {e.notice && <span className="home-sched-notice">{e.notice}</span>}
+            {(soon || info) && (
+              <span>
+                {soon && <span className="home-sched-soon">{soon}</span>}
+                {soon && info && ' · '}
+                {info}
+              </span>
+            )}
+          </span>
+        )}
       </span>
     </Link>
   );
@@ -110,16 +221,32 @@ function moreTitle() {
 }
 
 // Карточка события: сверху число и день недели («Чт · Сегодня»), внизу время, название и место.
+// У многодневного срок — один раз, сверху: «15–19» и «Вт – Сб» (в разных месяцах — «Дек – Янв»); внизу только время
+// «19:00 ⟶ 15:00», у события на весь день времени нет.
 function CarouselCard({ event: e, now }) {
   const today = daysFromToday(e) === 0;
   const soon = today ? startsIn(e, { now }) : null;
+  const first = shortDate(isoDate(e.startsAt));
+  const last = shortDate(e.lastDay);
+  const range = e.multiDay && (first.mon === last.mon ? `${first.dow} – ${last.dow}` : `${first.mon} – ${last.mon}`);
+
+  let time = e.timeShort;
+  if (e.multiDay) {
+    time = e.allDay ? null : (
+      <>
+        {isoTime(e.startsAt)}
+        <span className="home-carousel-arrow"><LongArrow width={22} stroke={2.5} /><span className="visually-hidden"> – </span></span>
+        {isoTime(e.endsAt)}
+      </>
+    );
+  }
 
   return (
     <Link to={`/schedule/${e.id}`} className={`home-carousel-card is-${eventKind(e)}`}>
       <span className="home-carousel-top">
         <span className="home-carousel-date">
-          <span className="home-carousel-num">{e.day}</span>
-          <span className="home-carousel-label">{[e.dowShort, dayWord(e)].filter(Boolean).join(' · ')}</span>
+          <span className={`home-carousel-num${e.multiDay ? ' is-range' : ''}`}>{e.multiDay ? `${e.day}–${e.lastDay.day}` : e.day}</span>
+          <span className="home-carousel-label">{[range || e.dowShort, dayWord(e)].filter(Boolean).join(' · ')}</span>
         </span>
         <span className="home-carousel-badges">
           {e.notice && <NoticeTag>{e.notice}</NoticeTag>}
@@ -128,7 +255,7 @@ function CarouselCard({ event: e, now }) {
         </span>
       </span>
       <span className="home-carousel-bottom">
-        <span className="home-carousel-time">{e.timeShort}</span>
+        {time && <span className="home-carousel-time">{time}</span>}
         <span className="home-carousel-title">{e.title}</span>
         {e.place && (
           <span className="home-carousel-foot">
