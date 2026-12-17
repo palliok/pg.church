@@ -58,7 +58,7 @@ class SettingSeeder extends Seeder
 
             ['duty_hours', 'Дежурство', 'Часы личных бесед со служителями', SettingType::Text, '11:00–18:00', null],
 
-            ['site_feedback_telegram', 'Сайт', 'Telegram команды сайта', SettingType::Telegram, '@pg_church_vibeteam', 'Куда посетители пишут об ошибках и идеях по работе сайта — ник (@username) или ссылка t.me/username. В подвале сайта появится ссылка «Написать разработчикам». Пустое поле скрывает ссылку.'],
+            ['site_feedback_telegram', 'Сайт', 'Telegram команды сайта', SettingType::Telegram, '@lab_vibe404', 'Куда посетители пишут об ошибках и идеях по работе сайта — ник (@username) или ссылка t.me/username. В подвале сайта появится ссылка «Написать разработчикам». Пустое поле скрывает ссылку.'],
         ];
     }
 }
