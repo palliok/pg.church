@@ -15,8 +15,8 @@
   padding: 18px 18px 18px 20px;
   border: 0;
   border-radius: 26px;
-  /* Непрочитанная — тёмная с голубым светом, как богослужение в ленте расписания; прочитанная гаснет до тёплого серого. */
-  background: var(--glow-ink-row);
+  /* Непрочитанная — тёмная с янтарным светом, как карточка объявления; прочитанная гаснет до тёплого серого. */
+  background: var(--glow-ann-row);
   color: #fff;
   text-align: left;
   font: inherit;
@@ -74,7 +74,7 @@
   display: flex;
   flex-direction: column;
   padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
-  background: var(--glow-ink);
+  background: var(--glow-ann);
   color: #fff;
   overscroll-behavior: contain;
   touch-action: pan-y;
