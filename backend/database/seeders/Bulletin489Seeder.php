@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Enums\AnnouncementAction;
 use App\Enums\AnnouncementWhen;
 use App\Models\Announcement;
+use App\Models\Contact;
 use App\Models\Event;
 use App\Models\Minister;
 use Illuminate\Database\Seeder;
@@ -96,10 +96,8 @@ class Bulletin489Seeder extends Seeder
                 'event_date' => '2026-11-08',
                 'when_note' => 'с 13:30, после членского собрания',
                 'place' => '4 класс',
-                'links' => [['text' => 'Сайт «Мамы в молитве»', 'url' => 'https://www.momsinprayer.ru']],
-                'main_action' => AnnouncementAction::None,
-                'contact_name' => 'Мамы в молитве',
-                'contact_phone' => '8 (981) 725-88-09',
+                'links' => [['text' => 'Сайт «Мамы в молитве»', 'value' => 'https://www.momsinprayer.ru']],
+                'people' => [['Мамы в молитве', '8 (981) 725-88-09']],
             ],
             [
                 'title' => 'Раздача вещей и обуви',
@@ -111,15 +109,14 @@ class Bulletin489Seeder extends Seeder
             ],
             [
                 'title' => 'Встреча Выборгского района',
-                'body' => "Приглашаем на общение братьев и сестёр, живущих в Выборгском районе.\n\n"
-                    .'Регистрация по телефону: 8 (952) 226-55-92 — Андрей, 8 (951) 682-13-81 — Николай, 8 (952) 381-16-89 — Алексей.',
+                'body' => 'Приглашаем на общение братьев и сестёр, живущих в Выборгском районе. Регистрация по телефону.',
                 'when_type' => AnnouncementWhen::Date,
                 'event_date' => '2026-11-14',
                 'when_note' => '11:00–15:00',
                 'place' => 'зал церкви',
-                'main_action' => AnnouncementAction::Contact,
-                'contact_name' => 'Андрей',
-                'contact_phone' => '8 (952) 226-55-92',
+                'people' => [['Андрей', '8 (952) 226-55-92'], ['Николай', '8 (951) 682-13-81'], ['Алексей', '8 (952) 381-16-89']],
+                'main_text' => 'Регистрация',
+                'main_people' => true,
             ],
             [
                 'title' => 'Молитвенная группа «24 часа»',
@@ -128,8 +125,7 @@ class Bulletin489Seeder extends Seeder
                 'event_date' => '2026-11-14',
                 'when_note' => 'с 11:00',
                 'place' => '4 класс',
-                'contact_name' => 'Молитвенная группа «24 часа»',
-                'contact_phone' => '8 (981) 040-19-18',
+                'people' => [['Молитвенная группа «24 часа»', '8 (981) 040-19-18']],
             ],
             [
                 'title' => 'Воскресная чайная ищет помощников',
@@ -146,19 +142,31 @@ class Bulletin489Seeder extends Seeder
                 'when_type' => AnnouncementWhen::None,
                 'when_note' => 'в удобное время',
                 'place' => 'территория Дома молитвы',
-                'main_action' => AnnouncementAction::Contact,
-                'contact_name' => 'Дежурный администратор',
-                'contact_phone' => '8 (911) 123-43-43',
+                'people' => [['Дежурный администратор', '8 (911) 123-43-43']],
+                'main_people' => true,
                 'visible_until' => self::WEEK_END,
             ],
         ] as $data) {
-            $data += ['event_id' => null, 'links' => null, 'main_action' => AnnouncementAction::None, 'is_published' => true];
+            $people = array_map(fn (array $person) => $this->contact(...$person), $data['people'] ?? []);
+            $inButton = ($data['main_people'] ?? false) ? array_map(fn (Contact $contact) => 'contact:'.$contact->id, $people) : [];
+            unset($data['people'], $data['main_people']);
+            $data += ['event_id' => null, 'links' => [], 'main_text' => null, 'main_items' => $inButton, 'is_published' => true];
 
-            Announcement::query()->updateOrCreate(
+            $announcement = Announcement::query()->updateOrCreate(
                 ['title' => $data['title'], 'event_date' => $data['event_date'] ?? null],
                 $data,
             );
+            $announcement->contacts()->sync(array_map(fn (Contact $contact) => $contact->id, $people));
         }
+    }
+
+    /**
+     * Человек из справочника по имени: уже заведённый не дублируется и не меняется.
+     */
+    private function contact(string $name, string $phone): Contact
+    {
+        return Contact::query()->where('name', $name)->first()
+            ?? Contact::query()->create(['name' => $name, 'channels' => [['value' => $phone]]]);
     }
 
     /**

@@ -4,14 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\AnnouncementWhen;
 use App\Enums\PushTopic;
+use App\Http\Controllers\Admin\Concerns\DefinesContactFields;
 use App\Http\Controllers\Admin\Concerns\ValidatesFromFields;
 use App\Models\Announcement;
 use App\Models\Event;
 use App\Models\PushSubscription;
-use App\Rules\ExistingLink;
-use App\Rules\LinkPerLine;
-use App\Rules\PhoneNumber;
-use App\Support\Phone;
 use App\Support\RuDate;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
@@ -24,7 +21,7 @@ use Illuminate\Validation\Rule;
 class AnnouncementCrudController extends CrudController
 {
     use CreateOperation, DeleteOperation, ListOperation, UpdateOperation;
-    use ValidatesFromFields;
+    use DefinesContactFields, ValidatesFromFields;
 
     public function setup(): void
     {
@@ -87,30 +84,11 @@ class AnnouncementCrudController extends CrudController
         CRUD::field('form_script')->type('view')->view('admin.announcement-form')->tab('Когда')
             ->wrapper(['class' => 'd-none']);
 
-        CRUD::field('place')->label('Где')->tab('Где и контакт')
+        CRUD::field('place')->label('Где')->tab('Где и контакты')
             ->hint('Например: «Малый зал». Подсказки — из справочника «Места». Со связанным событием — его место')
             ->attributes(['list' => 'directory-places', 'autocomplete' => 'off'])
             ->validationRules('exclude_with:event_id|nullable|string|max:120');
-        CRUD::field('links_text')->label('Ссылки')->type('textarea')->tab('Где и контакт')
-            ->attributes(['rows' => 4, 'placeholder' => 'Анкета для записи | https://forms.yandex.ru/…'])
-            ->hint('По одной на строку: «Текст кнопки | ссылка». Не больше пяти');
-        CRUD::field('contact_name')->label('Контакт: имя')->tab('Где и контакт')
-            ->hint('Подсказки — из справочника «Контакты», телефон подставится сам')
-            ->attributes(['list' => 'directory-contacts', 'autocomplete' => 'off'])
-            ->validationRules('nullable|string|max:60');
-        CRUD::field('contact_phone')->label('Контакт: телефон')->tab('Где и контакт')
-            ->hint('На сайте — номер с кнопкой звонка; крупной кнопкой внизу — если выбрать звонок основным действием')
-            ->attributes([...Phone::INPUT_ATTRIBUTES, 'list' => 'directory-phones', 'autocomplete' => 'off']);
-        // Варианты — «Нет», ссылки по номеру и звонок; подписи по тексту ссылок и имени контакта
-        // ставит скрипт формы (admin.announcement-form) прямо при вводе.
-        CRUD::field('main_choice')->label('Основное действие')->type('select_from_array')->tab('Где и контакт')
-            ->options([
-                'none' => 'Нет',
-                ...collect(range(0, LinkPerLine::MAX - 1))->mapWithKeys(fn (int $index) => ['link:'.$index => 'Ссылка '.($index + 1)])->all(),
-                'contact' => 'Позвонить контакту',
-            ])->allows_null(false)
-            ->default('none')
-            ->hint('Крупная кнопка внизу объявления на телефоне: регистрация, анкета или звонок. Остальное — обычными плашками');
+        $this->addContactFields('Где и контакты', 'Крупная кнопка внизу объявления на телефоне');
 
         CRUD::field('published_at')->label('Дата публикации')->type('datetime')->tab('Публикация')
             ->default(now()->format('Y-m-d H:i'))
@@ -124,12 +102,6 @@ class AnnouncementCrudController extends CrudController
             ->hint('Это объявление покажется на главной вместо последнего. Можно выбрать только одно: выбор у другого объявления снимется. Пока выбранное снято с публикации или истекло, на главной — последнее');
         CRUD::field('send_push')->label('Отправить уведомление')->type('switch')->tab('Публикация')
             ->hint($this->pushHint());
-
-        CRUD::setValidation([
-            'links_text' => ['nullable', 'string', 'max:2000', new LinkPerLine],
-            'contact_phone' => ['required_with:contact_name', 'required_if:main_choice,contact', 'nullable', 'string', 'max:30', new PhoneNumber],
-            'main_choice' => ['required', 'regex:/^(none|contact|link:\d)$/', new ExistingLink(request()->input('links_text'))],
-        ]);
 
         $this->useFieldLabelsInValidationErrors();
     }

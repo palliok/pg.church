@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\PostType;
 use App\Models\Announcement;
+use App\Models\Contact;
 use App\Models\Event;
 use App\Models\Minister;
 use App\Models\Post;
@@ -208,57 +209,84 @@ class DemoContentSeeder extends Seeder
         $announcements = [
             [0, 'Сбор продуктов для нуждающихся', 'Приносите крупы, консервы и средства гигиены. Всё передадим семьям нашего района.', [
                 'when_type' => 'until', 'deadline' => $day(9), 'when_note' => 'После служений', 'place' => 'Фойе, стол у входа',
-                'contact_name' => 'Анна', 'contact_phone' => '+7 921 000-12-34', 'main_choice' => 'contact',
+                'people' => ['Анна'], 'main_items' => ['person:Анна'],
             ]],
             [2, 'Запись в детский лагерь', 'Открыта запись на летнюю смену для детей 7–12 лет. Мест: 30.', [
                 'important' => true, 'when_type' => 'date', 'event_date' => $day(20), 'event_date_end' => $day(26),
                 'place' => 'База «Сосновый бор», Ленобласть',
-                'links_text' => "Что взять с собой | https://pg.church/\nАнкета для записи | https://forms.yandex.ru/", 'main_choice' => 'link:1',
-                'contact_name' => 'Марина', 'contact_phone' => '8 911 000-45-67',
+                'links' => [['text' => 'Что взять с собой', 'value' => 'https://pg.church/'], ['text' => 'Анкета для записи', 'value' => 'https://forms.yandex.ru/']],
+                'people' => ['Марина'], 'main_text' => 'Записаться', 'main_items' => ['link:1', 'person:Марина'],
             ]],
             [4, 'Нужны волонтёры на кухню', 'Ищем помощников готовить обеды после воскресного служения. Можно на одно воскресенье в месяц.', [
-                'important' => true, 'links_text' => 'Написать в Telegram | https://t.me/', 'contact_name' => 'Олег', 'contact_phone' => '+7 905 000-78-90', 'main_choice' => 'contact',
+                'important' => true, 'links' => [['text' => 'Написать в Telegram', 'value' => 'https://t.me/']], 'people' => ['Олег'], 'main_items' => ['person:Олег'],
             ]],
             [6, 'Изучение Библии для молодёжи', 'Каждую пятницу разбираем Евангелие от Марка. Приходите с друзьями.', [
                 'when_type' => 'weekly', 'weekday' => 5, 'weekly_time' => '19:00', 'event_id' => $youth, 'place' => 'Малый зал',
-                'links_text' => 'Чат молодёжи в Telegram | https://t.me/',
+                'links' => [['text' => 'Чат молодёжи в Telegram', 'value' => 'https://t.me/']],
             ]],
             [9, 'Членское собрание после богослужения', "В воскресенье после богослужения — членское собрание церкви в главном зале.\nПросим членов церкви остаться.", [
                 'important' => true, 'event_id' => $service, 'when_note' => 'После служения', 'place' => 'Главный зал',
             ]],
             [14, 'Генеральная уборка зала', 'Наводим порядок перед зимой: моем окна, разбираем склад, чистим стулья. Перчатки выдадим.', [
                 'when_type' => 'date', 'event_date' => today()->next(Carbon::SATURDAY)->toDateString(), 'when_note' => 'С 10:00', 'place' => 'Главный зал',
-                'links_text' => 'Записаться | https://forms.yandex.ru/',
+                'links' => [['text' => 'Записаться', 'value' => 'https://forms.yandex.ru/']],
             ]],
             [16, 'Подготовка к крещению', 'Если вы хотите принять крещение, приходите на подготовительные встречи. Всего четыре встречи.', [
                 'when_type' => 'date', 'event_date' => $day(12), 'when_note' => 'После служения', 'place' => 'Малый зал',
-                'contact_name' => 'Пастор Алексей', 'contact_phone' => '+7 921 000-55-11', 'main_choice' => 'contact',
+                'people' => ['Пастор Алексей'], 'main_items' => ['person:Пастор Алексей'],
             ]],
             [18, 'Молитвенное служение по средам', 'Собираемся вместе молиться о церкви, городе и друг о друге.', [
                 'when_type' => 'weekly', 'weekday' => 3, 'weekly_time' => '19:30', 'place' => 'Малый зал',
             ]],
             [20, 'Сбор тёплых вещей', 'Принимаем куртки, шапки и обувь в хорошем состоянии. Передадим в приют «Ночлежка».', [
                 'when_type' => 'until', 'deadline' => $day(14), 'when_note' => 'До и после служений', 'place' => 'Фойе',
-                'contact_name' => 'Анна', 'contact_phone' => '+7 921 000-12-34',
+                'people' => ['Анна'],
             ]],
             [25, 'Семейный пикник', 'Едем всей церковью на природу: игры для детей, обед на костре. Возьмите плед и хорошее настроение.', [
                 'important' => true, 'when_type' => 'date', 'event_date' => $day(5), 'when_note' => 'С 12:00', 'place' => 'Парк Сосновка',
-                'links_text' => 'Записаться | https://forms.yandex.ru/',
+                'links' => [['text' => 'Записаться', 'value' => 'https://forms.yandex.ru/']],
             ]],
             [30, 'Женская конференция «Свет»', 'Два дня общения, поклонения и семинаров для сестёр. Регистрация обязательна.', [
                 'when_type' => 'date', 'event_date' => $day(26), 'event_date_end' => $day(27), 'place' => 'Главный зал',
-                'links_text' => 'Регистрация | https://forms.yandex.ru/', 'main_choice' => 'link:0',
-                'contact_name' => 'Марина', 'contact_phone' => '8 911 000-45-67',
+                'links' => [['text' => 'Регистрация', 'value' => 'https://forms.yandex.ru/']], 'main_items' => ['link:0'], 'people' => ['Марина'],
             ]],
         ];
 
+        $people = $this->seedContacts();
+
         foreach ($announcements as [$daysAgo, $title, $body, $fields]) {
+            $contacts = array_map(fn (string $name) => $people[$name]->id, $fields['people'] ?? []);
+            // В кнопке «person:Имя» — человек из справочника.
+            $fields['main_items'] = array_map(fn (string $item) => str_starts_with($item, 'person:')
+                ? 'contact:'.$people[substr($item, strlen('person:'))]->id
+                : $item, $fields['main_items'] ?? []);
+            unset($fields['people']);
+
             Announcement::query()->create([
                 'title' => $title,
                 'body' => $body,
                 'published_at' => now()->subDays($daysAgo),
                 ...$fields,
-            ]);
+            ])->contacts()->attach($contacts);
         }
+    }
+
+    /**
+     * Люди для объявлений — те же, что в моках фронта. Номера ненастоящие, мессенджеры — по номеру.
+     *
+     * @return array<string, Contact>
+     */
+    private function seedContacts(): array
+    {
+        $people = [
+            ['Анна', 'социальное служение', [['value' => '+7 921 000-12-34'], ['type' => 'telegram', 'value' => '+7 921 000-12-34']]],
+            ['Марина', 'детское служение', [['value' => '+7 911 000-45-67'], ['type' => 'whatsapp', 'value' => '+7 911 000-45-67']]],
+            ['Олег', null, [['value' => '+7 905 000-78-90'], ['type' => 'telegram', 'value' => '+7 905 000-78-90']]],
+            ['Пастор Алексей', null, [['value' => '+7 921 000-55-11'], ['value' => '+7 812 000-00-11', 'note' => 'офис']]],
+        ];
+
+        return collect($people)->mapWithKeys(fn (array $person) => [$person[0] => Contact::query()->create([
+            'name' => $person[0], 'role' => $person[1], 'channels' => $person[2],
+        ])])->all();
     }
 }

@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { t } from '../i18n.js';
 import { ownPlace } from '../api/announcements.js';
+import { directWay, onlyPhones } from '../api/contacts.js';
 import { ImportantPill, LinkedEvent, Megaphone } from './AnnouncementCards.jsx';
+import { MainButtonLink, PersonPill, WayPill } from './ContactWays.jsx';
+import useContactSheet from './useContactSheet.jsx';
 import { CampaignIcon, DoneAllIcon, EventIcon, PhoneIcon, PlaceIcon, ScheduleIcon, ShareIcon } from './Icons.jsx';
 import LongArrow from './LongArrow.jsx';
 import './AnnouncementBoard.css';
@@ -183,16 +186,14 @@ function StoryWhen({ item }) {
   return null;
 }
 
-// Карточка объявления: «Важно» и «Поделиться», заголовок, текст, место, ссылки и контакт слева,
-// дата или связанное событие справа. Основное действие — основная ссылка или звонок — белой плашкой последним,
-// остальные ссылки и неосновной телефон — пилюлями с обводкой.
+// Карточка объявления: «Важно» и «Поделиться», заголовок, текст, место, ссылки и люди слева,
+// дата или связанное событие справа. Основная кнопка — белой плашкой последней, остальные ссылки, телефоны
+// и люди — пилюлями с обводкой. Человек с несколькими способами связи и кнопка с выбором открывают окошко.
 function StoryCard({ item, onPrev, onNext, onShare }) {
+  const contacts = useContactSheet();
   const where = item.event ? ownPlace(item) : placeOf(item);
-  const links = item.details.filter((entry) => entry.type === 'link');
-  const main = links.find((link) => link.primary);
-  const other = links.filter((link) => link !== main);
-  const call = item.contact?.primary && !main ? item.contact : null;
-  const contact = item.contact && !call ? item.contact : null;
+  const main = item.mainButton;
+  const call = main && directWay(main.items)?.type === 'phone' ? directWay(main.items) : null;
 
   return (
     <div className="ann7-story">
@@ -220,40 +221,28 @@ function StoryCard({ item, onPrev, onNext, onShare }) {
               {where}
             </span>
           )}
-          {(other.length > 0 || contact) && (
+          {(item.links.length > 0 || item.people.length > 0) && (
             <div className="ann7-story-links">
-              {other.map((link) => (
-                <a key={link.url + link.text} className="ann7-story-link" href={link.url} target="_blank" rel="noopener noreferrer">
-                  {link.text}
-                  <span aria-hidden="true">↗</span>
-                </a>
+              {item.links.map((link) => (
+                <WayPill key={link.url + link.text} way={link} className="ann7-story-link" arrow={<span aria-hidden="true">↗</span>} />
               ))}
-              {contact && (
-                <a className="ann7-story-link" href={contact.tel}>
-                  <PhoneIcon size={14} />
-                  {contact.name ? `${contact.phone} · ${contact.name}` : contact.phone}
-                </a>
-              )}
+              {item.people.map((person) => <PersonPill key={person.id} person={person} className="ann7-story-link" onOpen={contacts.open} />)}
             </div>
           )}
           {main && (
-            <a className="ann7-contact" href={main.url} target="_blank" rel="noopener noreferrer">
-              <span className="ann7-contact-text">{main.text}</span>
-              <span className="ann7-contact-call"><LongArrow /></span>
-            </a>
-          )}
-          {call && (
-            <a className="ann7-contact" href={call.tel}>
-              {/* Номер и имя одной строкой: «+7 921 000-12-34 · Анна» */}
-              <span className="ann7-contact-text">{call.name ? `${call.phone} · ${call.name}` : call.phone}</span>
-              <span className="ann7-contact-call"><PhoneIcon size={20} /></span>
-            </a>
+            <MainButtonLink button={main} className="ann7-contact" onOpen={contacts.open}>
+              {/* Кнопка сразу звонит — номер и надпись одной строкой: «+7 921 000-12-34 · Анна» */}
+              <span className="ann7-contact-text">{call && call.value !== main.text ? `${call.value} · ${main.text}` : main.text}</span>
+              <span className="ann7-contact-call">{call || onlyPhones(main.items) ? <PhoneIcon size={20} /> : <LongArrow />}</span>
+            </MainButtonLink>
           )}
         </div>
         <div className="ann7-story-side">
           <StoryWhen item={item} />
         </div>
       </div>
+
+      {contacts.sheet}
     </div>
   );
 }

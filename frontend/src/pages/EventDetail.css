@@ -124,6 +124,8 @@ a.ev-place:hover .ev-place-text { text-decoration: underline; text-decoration-th
 .ev-cta:hover { color: var(--ev-cta-fg); opacity: .88; }
 .ev-cta.is-secondary { background: none; color: var(--ev-fg); box-shadow: inset 0 0 0 1px var(--ev-muted); }
 .ev-cta.is-secondary:hover { color: var(--ev-fg); opacity: 1; box-shadow: inset 0 0 0 1px var(--ev-fg); }
+/* Номер после надписи кнопки, которая сразу звонит. */
+.ev-cta-value { font-weight: 400; }
 /* Кружок «▶»: цветом текста кнопки, треугольник — цветом её фона. */
 .ev-play { width: 22px; height: 22px; border-radius: 50%; background: var(--ev-cta-fg); color: var(--ev-cta-bg); display: flex; align-items: center; justify-content: center; flex: none; }
 .ev-play svg { display: block; margin-left: 2px; }

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { getLang, t } from '../i18n.js';
-import { formatPhone } from '../phone.js';
+import { toContactBlocks } from './contacts.js';
 import { dayLabel, formatDate, isoDate, monthLabel, shortDate } from './dates.js';
 import { toEvent } from './events.js';
 import { useApi } from './useApi.js';
@@ -50,15 +50,13 @@ function daysLabel(n) {
 // Сколько дней занимает событие с from по to включительно (даты «YYYY-MM-DD»).
 const spanDays = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
 
-const DETAIL_TYPES = ['when', 'where', 'link'];
+const DETAIL_TYPES = ['when', 'where'];
 
-// Строки с иконками в карточке: «когда», «где» и ссылки (primary — основное действие). Ссылки — только http(s),
-// чтобы из админки нельзя было подсунуть javascript: и подобное.
+// Строки с иконками в карточке: «когда» и «где».
 function toDetails(details) {
   return (details ?? [])
     .filter((detail) => DETAIL_TYPES.includes(detail.type) && detail.text)
-    .filter((detail) => detail.type !== 'link' || /^https?:\/\//i.test(detail.url ?? ''))
-    .map((detail) => ({ ...detail, text: t(detail.text), primary: Boolean(detail.primary) }));
+    .map((detail) => ({ type: detail.type, text: t(detail.text) }));
 }
 
 // Регулярное объявление «каждую неделю»: weekly = { dow: 1–7 (пн–вс, как у событий), time: «19:00» }.
@@ -74,6 +72,7 @@ function toRegular(weekly) {
 // Дату публикации на сайте не показываем, только день события, если он назначен:
 // eventDate — день или начало, eventDateEnd — конец, если событие на несколько дней, deadline — срок «до»,
 // weekly — день недели и время регулярного, event — связанное событие из расписания (как в /events).
+// links, people и mainButton — ссылки и телефоны, люди и основная кнопка (api/contacts.js).
 // У объявления со связанным событием без своей даты днём события считается день из расписания.
 function toAnnouncement(raw) {
   const multiDay = Boolean(raw.eventDate && raw.eventDateEnd && raw.eventDateEnd > raw.eventDate);
@@ -85,7 +84,7 @@ function toAnnouncement(raw) {
 
   // У регулярного без «когда» — день и время строкой, как их писали раньше: «Пятница, 19:00».
   if (regular && !details.some((detail) => detail.type === 'when')) {
-    details.unshift({ type: 'when', text: `${regular.weekday[0].toUpperCase()}${regular.weekday.slice(1)}, ${regular.time}`, primary: false });
+    details.unshift({ type: 'when', text: `${regular.weekday[0].toUpperCase()}${regular.weekday.slice(1)}, ${regular.time}` });
   }
 
   return {
@@ -102,7 +101,7 @@ function toAnnouncement(raw) {
     regular,
     event,
     details,
-    contact: raw.contact ? { ...raw.contact, phone: formatPhone(raw.contact.phone), name: raw.contact.name ? t(raw.contact.name) : null, primary: Boolean(raw.contact.primary) } : null,
+    ...toContactBlocks(raw),
   };
 }
 

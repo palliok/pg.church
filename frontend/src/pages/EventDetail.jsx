@@ -2,11 +2,14 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom';
 import { t } from '../i18n.js';
 import CalendarOptions from '../components/CalendarOptions.jsx';
-import { BackIcon, CalendarIcon, ExternalIcon, PinIcon, ShareLineIcon } from '../components/Icons.jsx';
+import { MainButtonLink, PersonPill, WayPill } from '../components/ContactWays.jsx';
+import useContactSheet from '../components/useContactSheet.jsx';
+import { BackIcon, CalendarIcon, ExternalIcon, PhoneIcon, PinIcon, ShareLineIcon } from '../components/Icons.jsx';
 import LiveModal from '../components/LiveModal.jsx';
 import LoadStatus from '../components/LoadStatus.jsx';
 import { EventSkeleton } from '../components/Skeletons.jsx';
 import LongArrow from '../components/LongArrow.jsx';
+import { directWay, onlyPhones } from '../api/contacts.js';
 import { eventKind, useEvent, useEvents } from '../api/events.js';
 import { useLive } from '../api/live.js';
 import { useChurch } from '../api/church.js';
@@ -71,8 +74,8 @@ export default function EventDetail() {
     );
   }
 
-  // Основная ссылка — кнопкой на афише, остальные — плашками под описанием.
-  const otherLinks = ev.links.filter((link) => !link.primary);
+  // Основная кнопка — на афише, остальные ссылки, телефоны и люди — плашками под описанием (API их уже разделил).
+  const hasContacts = ev.links.length > 0 || ev.people.length > 0;
 
   return (
     <div className="page-enter container ev-page">
@@ -81,7 +84,7 @@ export default function EventDetail() {
 
       <div className="ev-main">
         <div className="ev-body">
-          {(ev.desc.length > 0 || otherLinks.length > 0) && <About paragraphs={ev.desc} links={otherLinks} />}
+          {(ev.desc.length > 0 || hasContacts) && <About paragraphs={ev.desc} links={ev.links} people={ev.people} />}
           {ev.sermon && <Sermon eventId={ev.id} sermon={ev.sermon} />}
           {ev.hymns?.length > 0 && <Hymns hymns={ev.hymns} />}
         </div>
@@ -199,12 +202,14 @@ function PlayDot() {
 }
 
 // Афиша: цвет — по типу события (eventKind), сверху пометки и название, внизу дата, место и главная кнопка.
-// Главная кнопка — «Смотреть трансляцию», если её можно смотреть, иначе основная ссылка события (например, регистрация).
+// Главная кнопка — «Смотреть трансляцию», если её можно смотреть, иначе основная кнопка события (например, регистрация).
+// Основная кнопка с одним способом сразу звонит или открывает ссылку, с несколькими — окошко с выбором.
 function Poster({ event: ev }) {
   const live = useLive();
   const [liveOpen, setLiveOpen] = useState(false);
   const closeLive = useCallback(() => setLiveOpen(false), []);
   const church = useChurch();
+  const contacts = useContactSheet();
   const routeUrl = placeMapUrl(ev.addr, church);
 
   // Эфир идёт, а событие сегодня: ссылки в «В эфире» общие, и у будущего богослужения нельзя показать сегодняшнюю трансляцию.
@@ -213,22 +218,26 @@ function Poster({ event: ev }) {
   const liveNow = Boolean(ev.live && live?.isLive && isToday);
   // «Смотреть» — прямая ссылка события или, пока идёт эфир, выбор площадки, как в плашке «В эфире».
   const canWatch = Boolean(ev.streamUrl) || Boolean(liveNow && (live.links.length > 0 || live.signLink));
-  const mainLink = ev.links.find((link) => link.primary);
+  const main = ev.mainButton;
+  const call = main && directWay(main.items)?.type === 'phone' ? directWay(main.items) : null;
 
   const watchButton = ev.streamUrl ? (
     <a href={ev.streamUrl} target="_blank" rel="noreferrer" className="ev-cta"><PlayDot />Смотреть трансляцию</a>
   ) : (
     <button type="button" className="ev-cta" onClick={() => setLiveOpen(true)} aria-haspopup="dialog"><PlayDot />Смотреть трансляцию</button>
   );
-  const linkButton = (primary) => (
-    <a href={mainLink.url} target="_blank" rel="noopener noreferrer" className={primary ? 'ev-cta' : 'ev-cta is-secondary'}>
-      {mainLink.text}
-      <ExternalIcon size={16} />
-    </a>
+  // Кнопка сразу звонит — значок трубки и номер после надписи: на компьютере по нему не позвонить, его нужно видеть.
+  const mainButton = (primary) => (
+    <MainButtonLink button={main} className={primary ? 'ev-cta' : 'ev-cta is-secondary'} onOpen={contacts.open}>
+      {(call || onlyPhones(main.items)) && <PhoneIcon size={18} />}
+      {main.text}
+      {call && call.value !== main.text && <span className="ev-cta-value">· {call.value}</span>}
+      {!call && !onlyPhones(main.items) && <ExternalIcon size={16} />}
+    </MainButtonLink>
   );
-  // Во время эфира главная — трансляция, а основная ссылка встаёт рядом второй кнопкой.
-  const primary = canWatch ? watchButton : mainLink && linkButton(true);
-  const secondary = canWatch && mainLink && linkButton(false);
+  // Во время эфира главная — трансляция, а основная кнопка встаёт рядом второй.
+  const primary = canWatch ? watchButton : main && mainButton(true);
+  const secondary = canWatch && main && mainButton(false);
 
   // Место и адрес одной строкой; перенос — после запятой, адрес не разрывается.
   const placeText = (
@@ -275,6 +284,7 @@ function Poster({ event: ev }) {
       </div>
 
       {liveOpen && live && <LiveModal live={live} onClose={closeLive} />}
+      {contacts.sheet}
     </section>
   );
 }
@@ -356,9 +366,10 @@ function EventWhen({ event: ev }) {
   );
 }
 
-// Описание: первый абзац сразу, остальные раскрываются кнопкой «Читать полностью»; ниже — ссылки события.
-function About({ paragraphs, links = [] }) {
+// Описание: первый абзац сразу, остальные раскрываются кнопкой «Читать полностью»; ниже — ссылки, телефоны и люди.
+function About({ paragraphs, links = [], people = [] }) {
   const [open, setOpen] = useState(false);
+  const contacts = useContactSheet();
   const [lead, ...rest] = paragraphs;
 
   return (
@@ -371,16 +382,13 @@ function About({ paragraphs, links = [] }) {
           {open ? t('Свернуть ↑') : t('Читать полностью ↓')}
         </button>
       )}
-      {links.length > 0 && (
+      {(links.length > 0 || people.length > 0) && (
         <div className="ev-links">
-          {links.map((link) => (
-            <a key={link.url + link.text} href={link.url} target="_blank" rel="noopener noreferrer" className="ev-out">
-              {link.text}
-              <ExternalIcon size={14} />
-            </a>
-          ))}
+          {links.map((link) => <WayPill key={link.url + link.text} way={link} className="ev-out" arrow={<ExternalIcon size={14} />} />)}
+          {people.map((person) => <PersonPill key={person.id} person={person} className="ev-out" onOpen={contacts.open} />)}
         </div>
       )}
+      {contacts.sheet}
     </section>
   );
 }

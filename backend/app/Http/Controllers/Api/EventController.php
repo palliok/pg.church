@@ -29,6 +29,7 @@ class EventController extends Controller
 
         $events = Event::query()
             ->published()
+            ->with('contacts')
             ->where(fn ($query) => $query->where('starts_at', '>=', $from)->orWhere('ends_at', '>=', $from))
             ->when($filters['to'] ?? null, fn ($query, string $to) => $query->where('starts_at', '<=', Carbon::parse($to)->endOfDay()))
             ->orderBy('starts_at')
@@ -46,6 +47,7 @@ class EventController extends Controller
         $event = Event::query()
             ->published()
             ->with([
+                'contacts',
                 'sermon.minister',
                 'hymns' => fn ($query) => $query->select('song_variants.id', 'song_id', 'letter', 'is_default', 'key')
                     ->with('song.category')->orderBySong(),

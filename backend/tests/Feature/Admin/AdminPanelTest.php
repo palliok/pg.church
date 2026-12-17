@@ -113,7 +113,7 @@ class AdminPanelTest extends TestCase
             ->variants()->create(['letter' => 'а', 'is_default' => true, 'key' => 'E', 'chordpro' => '[E]Свят, свят, свят Гос[A]подь']);
         CalendarSource::query()->create(['name' => 'Календарь служений', 'url' => 'https://calendar.google.com/calendar/ical/secret/basic.ics']);
         Place::query()->create(['name' => 'Главный зал']);
-        Contact::query()->create(['name' => 'Андрей', 'phone' => '89522265592']);
+        Contact::query()->create(['name' => 'Андрей', 'channels' => [['value' => '89522265592']]]);
         $this->actingAsAdmin();
 
         $this->get("/admin/{$route}")->assertOk();
@@ -175,23 +175,26 @@ class AdminPanelTest extends TestCase
             ]);
     }
 
-    public function test_places_and_contacts_are_suggested_in_event_and_announcement_forms(): void
+    public function test_places_are_suggested_and_people_are_chosen_in_event_and_announcement_forms(): void
     {
         $this->actingAsAdmin();
         Place::query()->create(['name' => 'Лагерь «Сосновый бор»', 'address' => 'Ленинградская обл., пос. Сосново']);
-        Contact::query()->create(['name' => 'Мамы в молитве', 'phone' => '8 981 725 88 09']);
+        Contact::query()->create(['name' => 'Мамы в молитве', 'role' => 'сестринское служение', 'channels' => [['value' => '8 981 725 88 09']]]);
+        Contact::query()->create(['name' => 'Андрей', 'channels' => [['value' => '8 952 226 55 92']]]);
 
         $this->get('/admin/event/create')->assertOk()
             ->assertSee('list="directory-places"', false)
-            ->assertSee('<option value="Лагерь «Сосновый бор»" label="Ленинградская обл., пос. Сосново"></option>', false);
+            ->assertSee('<option value="Лагерь «Сосновый бор»" label="Ленинградская обл., пос. Сосново"></option>', false)
+            ->assertSee('data-contact-ways', false)
+            ->assertSee('data-main-button-items', false);
 
+        // Одинаковые имена различаются подписью или первым номером.
         $this->get('/admin/announcement/create')->assertOk()
-            ->assertSee('list="directory-contacts"', false)
-            ->assertSee('list="directory-phones"', false)
-            ->assertSee('<option value="Мамы в молитве" label="+7 (981) 725-88-09"></option>', false);
+            ->assertSee('Мамы в молитве · сестринское служение')
+            ->assertSee('Андрей · +7 (952) 226-55-92');
     }
 
-    public function test_directory_place_names_are_unique_and_contact_phones_are_formatted(): void
+    public function test_directory_place_names_are_unique_and_contact_ways_are_recognized(): void
     {
         $this->actingAsAdmin();
         $place = Place::query()->create(['name' => 'Чайная']);
@@ -202,11 +205,44 @@ class AdminPanelTest extends TestCase
             ->assertSessionHasNoErrors();
         $this->assertSame('ул. Пример, 1', $place->fresh()->address);
 
-        $this->post('/admin/contact', ['name' => 'Андрей', 'phone' => 'позвоните мне'])
-            ->assertSessionHasErrors('phone');
-        $this->post('/admin/contact', ['name' => 'Андрей', 'phone' => '89522265592'])
-            ->assertSessionHasNoErrors();
-        $this->assertSame('+7 (952) 226-55-92', Contact::query()->sole()->phone);
+        $phone = ['type' => 'phone', 'value' => '89522265592', 'note' => ''];
+
+        $this->post('/admin/contact', ['name' => 'Андрей', 'channels' => [$phone, ['type' => 'phone', 'value' => 'позвоните мне', 'note' => '']]])
+            ->assertSessionHasErrors(['channels' => 'Строка 2 поля «Как связаться» — «позвоните мне» — не подходит для типа «Телефон» (пример: +7 921 000-12-34).']);
+        // Max по номеру не найти — только ссылкой.
+        $this->post('/admin/contact', ['name' => 'Андрей', 'channels' => [['type' => 'max', 'value' => '89522265592', 'note' => '']]])
+            ->assertSessionHasErrors('channels');
+        $this->post('/admin/contact', ['name' => 'Андрей', 'channels' => [['type' => 'phone', 'value' => '', 'note' => '']]])
+            ->assertSessionHasErrors(['channels' => 'Добавьте в поле «Как связаться» хотя бы один телефон, ник или ссылку.']);
+        $this->post('/admin/contact', ['name' => 'Андрей', 'role' => 'служение района', 'channels' => [
+            $phone,
+            ['type' => 'whatsapp', 'value' => '+7 812 000-00-11', 'note' => ' рабочий '],
+            ['type' => 'telegram', 'value' => 'andrey_pg', 'note' => ''],
+            ['type' => 'vk', 'value' => '@andrey.pg', 'note' => ''],
+        ]])->assertSessionHasNoErrors();
+
+        // Тип — как выбрал сотрудник, значения — в едином виде.
+        $contact = Contact::query()->sole();
+        $this->assertSame([
+            ['type' => 'phone', 'value' => '+7 (952) 226-55-92', 'note' => null],
+            ['type' => 'whatsapp', 'value' => '+7 (812) 000-00-11', 'note' => 'рабочий'],
+            ['type' => 'telegram', 'value' => '@andrey_pg', 'note' => null],
+            ['type' => 'vk', 'value' => 'https://vk.com/andrey.pg', 'note' => null],
+        ], $contact->channels);
+    }
+
+    public function test_copied_event_keeps_its_people(): void
+    {
+        $this->actingAsAdmin();
+        $anna = Contact::query()->create(['name' => 'Анна', 'channels' => [['value' => '+7 921 000-12-34']]]);
+        $event = Event::query()->create(['title' => 'Лагерь', 'starts_at' => '2026-10-18 11:00', 'main_items' => ['contact:'.$anna->id]]);
+        $event->contacts()->attach($anna);
+
+        $this->post("/admin/event/{$event->id}/copy")->assertRedirect();
+
+        $copy = Event::query()->whereKeyNot($event->id)->sole();
+        $this->assertSame([$anna->id], $copy->contacts->modelKeys());
+        $this->assertSame(['contact:'.$anna->id], $copy->main_items);
     }
 
     public function test_song_number_must_be_unique_but_can_stay_on_update(): void

@@ -14,7 +14,7 @@ class AnnouncementController extends Controller
      */
     public function __invoke(): AnonymousResourceCollection
     {
-        $announcements = Announcement::query()->visible()->with('event')
+        $announcements = Announcement::query()->visible()->with(['contacts', 'event.contacts'])
             ->orderByDesc('published_at')->orderByDesc('id')->get();
 
         return AnnouncementResource::collection($announcements);

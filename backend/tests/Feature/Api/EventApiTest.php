@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\Contact;
 use App\Models\Event;
 use App\Models\Minister;
 use App\Models\Setting;
@@ -23,32 +24,41 @@ class EventApiTest extends TestCase
         Carbon::setTestNow('2026-10-14 15:00:00');
     }
 
-    public function test_links_are_saved_from_text_and_returned_with_main_link(): void
+    public function test_links_people_and_main_button_are_returned_in_list_and_detail(): void
     {
+        $marina = Contact::query()->create(['name' => 'Марина', 'channels' => [['value' => '+7 911 000-45-67']]]);
         $event = Event::query()->create([
             'title' => 'Ретрит',
             'starts_at' => '2026-10-18 11:00',
-            'links_text' => "Регистрация | https://example.com/reg\n\nПрограмма | https://example.com/plan",
-            'main_choice' => 'link:0',
+            'links' => [
+                ['text' => 'Регистрация', 'value' => 'https://example.com/reg'],
+                ['text' => 'Программа', 'value' => 'https://example.com/plan'],
+            ],
+            'main_items' => ['link:0', 'contact:'.$marina->id],
+            'main_text' => 'Записаться',
             'notice' => 'Осталось 20 мест',
         ]);
+        $event->contacts()->attach($marina);
         Event::query()->create(['title' => 'Без ссылок', 'starts_at' => '2026-10-19 11:00']);
 
         $this->getJson('/api/v1/events')
             ->assertOk()
             ->assertJsonPath('data.0.links', [
-                ['text' => 'Регистрация', 'url' => 'https://example.com/reg', 'primary' => true],
-                ['text' => 'Программа', 'url' => 'https://example.com/plan', 'primary' => false],
+                ['type' => 'link', 'text' => 'Программа', 'value' => 'example.com', 'url' => 'https://example.com/plan'],
             ])
+            ->assertJsonPath('data.0.contacts', [])
+            ->assertJsonPath('data.0.mainButton.text', 'Записаться')
+            ->assertJsonPath('data.0.mainButton.items.*.type', ['link', 'person'])
             ->assertJsonPath('data.0.notice', 'Осталось 20 мест')
             ->assertJsonPath('data.1.links', [])
+            ->assertJsonPath('data.1.mainButton', null)
             ->assertJsonPath('data.1.notice', null);
 
-        $this->assertSame("Регистрация | https://example.com/reg\nПрограмма | https://example.com/plan", $event->fresh()->links_text);
+        $this->getJson("/api/v1/events/{$event->id}")->assertOk()->assertJsonPath('data.mainButton.items.1.name', 'Марина');
 
-        // Ссылки стёрли — основной ссылки больше нет.
-        $event->update(['links_text' => '']);
-        $this->assertNull($event->fresh()->main_link);
+        // Ссылки стёрли — из кнопки они ушли, человек остался.
+        $event->update(['links' => []]);
+        $this->assertSame(['contact:'.$marina->id], $event->fresh()->main_items);
     }
 
     public function test_index_lists_upcoming_published_events_in_chronological_order(): void

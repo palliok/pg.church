@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../i18n.js';
 import { ownPlace } from '../api/announcements.js';
+import { directWay, onlyPhones } from '../api/contacts.js';
 import { DatePart, ImportantPill, LinkedEvent, Megaphone } from './AnnouncementCards.jsx';
+import { MainButtonLink, PersonPill, WayPill } from './ContactWays.jsx';
+import useContactSheet from './useContactSheet.jsx';
 import { CloseIcon, PauseIcon, PhoneIcon, PlaceIcon, PlayCircleIcon, PlayIcon, ShareIcon } from './Icons.jsx';
 import LongArrow from './LongArrow.jsx';
 import './AnnouncementStories.css';
@@ -67,6 +70,7 @@ export default function AnnouncementStories({ items, index, onIndex, onClose, on
   const holdTimer = useRef(null);
   const swipeStart = useRef(null);
   const closeRef = useRef(null);
+  const contacts = useContactSheet();
   const item = items[index];
 
   const go = (step) => {
@@ -148,13 +152,10 @@ export default function AnnouncementStories({ items, index, onIndex, onClose, on
 
   const where = ownPlace(item);
   const when = item.details.find((detail) => detail.type === 'when');
-  const links = item.details.filter((detail) => detail.type === 'link');
-  // Основное действие — крупной кнопкой внизу: ссылка с primary или звонок, если основной выбран контакт.
-  // Всё остальное, и телефон тоже, — обычными прозрачными плашками в списке ссылок.
-  const main = links.find((link) => link.primary);
-  const other = links.filter((link) => link !== main);
-  const call = item.contact?.primary && !main ? item.contact : null;
-  const contact = item.contact && !call ? item.contact : null;
+  // Основная кнопка — крупной внизу; ссылки, телефоны и люди не из неё — прозрачными плашками.
+  // Кнопка сразу звонит — номер целиком и надпись, как раньше у звонка контакту.
+  const main = item.mainButton;
+  const call = main && directWay(main.items)?.type === 'phone' ? directWay(main.items) : null;
   // Со связанным событием дата — в его карточке, своих дат нет (админка их не сохраняет).
   const hasDates = !item.event && Boolean(item.deadline || item.eventDate);
   const hasPills = Boolean(item.days || when);
@@ -162,7 +163,7 @@ export default function AnnouncementStories({ items, index, onIndex, onClose, on
   // Портал в body: у страницы анимация появления с transform, внутри неё position: fixed не встал бы на весь экран.
   return createPortal(
     <div
-      className={`ann-story ${paused || holding ? 'is-paused' : ''}`}
+      className={`ann-story ${paused || holding || contacts.isOpen ? 'is-paused' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={t('Объявления')}
@@ -240,43 +241,43 @@ export default function AnnouncementStories({ items, index, onIndex, onClose, on
           </span>
         )}
 
-        {(other.length > 0 || contact) && (
+        {(item.links.length > 0 || item.people.length > 0) && (
           <div className="ann-story-links">
-            {other.map((link) => (
-              <a key={link.url + link.text} className="ann-story-link" href={link.url} target="_blank" rel="noopener noreferrer">
-                {link.text}
-                <LongArrow />
-              </a>
-            ))}
-            {contact && (
-              <a className="ann-story-link" href={contact.tel}>
-                <PhoneIcon size={14} />
-                {contact.name ? `${contact.phone} · ${contact.name}` : contact.phone}
-              </a>
-            )}
+            {item.links.map((link) => <WayPill key={link.url + link.text} way={link} className="ann-story-link" arrow={<LongArrow />} />)}
+            {item.people.map((person) => <PersonPill key={person.id} person={person} className="ann-story-link" onOpen={contacts.open} />)}
           </div>
         )}
       </div>
 
       <div className="ann-story-foot">
         {main && (
-          <a className="ann-story-call" href={main.url} target="_blank" rel="noopener noreferrer">
-            <span className="ann-story-call-text">{main.text}</span>
-            <LongArrow />
-          </a>
-        )}
-        {call && (
-          <a className="ann-story-call" href={call.tel}>
-            <PhoneIcon size={20} />
-            {/* Номер всегда целиком, длинное имя обрезается многоточием */}
-            <span className="ann-story-phone">{call.phone}</span>
-            {call.name && <span className="ann-story-call-name">· {call.name}</span>}
-          </a>
+          <MainButtonLink button={main} className="ann-story-call" onOpen={contacts.open}>
+            {call ? (
+              <>
+                <PhoneIcon size={20} />
+                {/* Номер всегда целиком, длинная надпись обрезается многоточием */}
+                <span className="ann-story-phone">{call.value}</span>
+                {main.text !== call.value && <span className="ann-story-call-name">· {main.text}</span>}
+              </>
+            ) : onlyPhones(main.items) ? (
+              <>
+                <PhoneIcon size={20} />
+                <span className="ann-story-call-text">{main.text}</span>
+              </>
+            ) : (
+              <>
+                <span className="ann-story-call-text">{main.text}</span>
+                <LongArrow />
+              </>
+            )}
+          </MainButtonLink>
         )}
         <button type="button" className="ann-story-share" aria-label={t('Поделиться')} onClick={() => onShare(item)}>
           <ShareIcon size={20} />
         </button>
       </div>
+
+      {contacts.sheet}
     </div>,
     document.body,
   );

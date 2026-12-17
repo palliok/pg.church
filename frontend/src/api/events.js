@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { getLang, t } from '../i18n.js';
+import { toContactBlocks } from './contacts.js';
 import { dayLabel, dayStamp, formatDate, isoDate, isoTime, shortDate } from './dates.js';
 import { useApi } from './useApi.js';
 
@@ -144,6 +145,8 @@ export function toEvent(raw) {
     // Короткая подпись времени для плашек и строк: у многодневного — весь диапазон.
     timeShort: multiDay ? timeRange(raw, multiDay, last) : raw.timeLabel ?? t('Весь день'),
     category: eventCategory(raw),
+    // Ссылки и телефоны, люди и основная кнопка на афише.
+    ...toContactBlocks(raw),
   };
 
   if (raw.sermon) event.sermon = toSermon(raw.sermon);

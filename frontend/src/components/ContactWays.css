@@ -1,0 +1,79 @@
+/* Люди и способы связи (ContactWays.jsx). Окошко — белая карточка как «Уведомления»: на телефоне шторка снизу,
+   от 861px — карточка по центру. Внутри — тёплые плашки, строки в них как в расписании: крупный текст, под ним
+   подпись моно-капсом со значком, справа длинная стрелка. Поверх сторис (z-index 200), поэтому выше них. */
+.cw-modal { position: fixed; inset: 0; z-index: 300; display: flex; align-items: flex-end; justify-content: center; }
+.cw-backdrop { position: absolute; inset: 0; background: rgba(35, 31, 32, .45); animation: cwFade .2s ease-out; }
+
+.cw-panel {
+  position: relative;
+  width: 100%;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+  border-radius: 30px 30px 0 0;
+  background: #fff;
+  color: var(--c-ink);
+  box-shadow: 0 -20px 60px -24px rgba(0, 0, 0, .35);
+  outline: none;
+  animation: cwUp .32s cubic-bezier(.2, .8, .2, 1);
+}
+
+.cw-handle { width: 40px; height: 4px; margin: 0 auto 14px; border-radius: var(--radius-pill); background: var(--c-warm); }
+
+/* Заголовок — по левому краю текста в плашках. */
+.cw-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-left: 18px; }
+.cw-head-text { min-width: 0; padding-top: 5px; }
+.cw-title { margin: 0; font: 700 30px/1 var(--f-sans); letter-spacing: -.05em; text-wrap: balance; }
+.cw-subtitle { margin: 10px 0 0; font: 400 11px/1.3 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-gray-text); }
+.cw-close { flex: 0 0 auto; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--c-page); color: var(--c-ink); cursor: pointer; transition: background .15s; }
+.cw-close:hover { background: var(--c-warm); }
+
+.cw-list { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+
+/* Плашка — строка ссылки или человек: имя и подпись, под ними его способы через тонкую линию. */
+.cw-card { padding: 0 16px 0 18px; border-radius: 22px; background: var(--c-page); }
+.cw-card-head { display: flex; flex-direction: column; gap: 7px; padding: 18px 0 6px; }
+.cw-card-name { font: 700 22px/1 var(--f-sans); letter-spacing: -.05em; }
+.cw-card-role { font: 400 11px/1.3 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-gray-text); }
+
+/* Строка: значок, текст, «Копировать», стрелка. Ссылка растянута на всю строку (::after), кнопка — поверх неё.
+   Значок — колонкой слева по центру первой строки, пояснение — под текстом. */
+.cw-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; }
+.cw-row + .cw-row { border-top: 1px solid var(--c-line); }
+.cw-way { flex: 1; min-width: 0; display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-content: center; padding: 16px 0; color: var(--c-ink); outline: none; }
+.cw-way-icon { display: flex; align-items: center; justify-content: center; height: 22px; }
+.cw-way::after { content: ''; position: absolute; inset: 0; }
+.cw-way:hover { color: var(--c-ink); }
+.cw-way-main { font: 700 18px/22px var(--f-sans); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.cw-way-meta { grid-column: 2; min-width: 0; overflow-wrap: anywhere; font: 400 11px/1.3 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-gray-text); }
+.cw-go { flex: 0 0 auto; display: flex; color: var(--c-ink); transition: transform .2s; }
+.cw-row:hover .cw-go { transform: translateX(3px); }
+.cw-copy { position: relative; z-index: 1; flex: 0 0 auto; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: #fff; color: var(--c-ink); cursor: pointer; transition: background .2s, color .2s; }
+.cw-copy:hover { background: var(--c-ink); color: #fff; }
+
+.cw-row:has(.cw-way:focus-visible) { outline: 2px solid var(--c-second); outline-offset: 2px; border-radius: 12px; }
+.cw-panel button:focus-visible { outline: 2px solid var(--c-second); outline-offset: 3px; }
+
+/* Плашка человека на карточках — кнопка, сбрасываем её оформление: вид задаёт класс плашки места. */
+.cw-pill-value { white-space: nowrap; }
+.cw-person-pill { margin: 0; border: 0; background: transparent; cursor: pointer; }
+
+@media (min-width: 861px) {
+  .cw-modal { align-items: center; padding: 24px; }
+  .cw-panel { width: 460px; max-height: calc(100dvh - 48px); padding: 22px 22px 22px; border-radius: 30px; box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .45); animation-name: cwIn; animation-duration: .24s; }
+  .cw-handle { display: none; }
+  .cw-way-meta, .cw-card-role, .cw-subtitle { font-size: 12px; }
+  .cw-title { font-size: 36px; }
+  .cw-list { margin-top: 24px; }
+  .cw-card { border-radius: var(--radius-lg); }
+}
+
+@keyframes cwUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes cwIn { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes cwFade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-panel, .cw-backdrop { animation: none; }
+  .cw-close, .cw-copy, .cw-go { transition: none; }
+}

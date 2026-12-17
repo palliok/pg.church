@@ -85,6 +85,9 @@
   transition: background .2s;
 }
 .ann7-contact:hover { background: var(--c-main); color: var(--c-ink); }
+/* Кнопка с выбором из нескольких способов связи — <button>, вид тот же. Номер в плашке — кеглем текста, а не стрелки. */
+button.ann7-contact { border: 0; cursor: pointer; }
+.ann7-story-link .cw-pill-value { font-size: inherit; }
 .ann7-contact-text { font: 400 13px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 .ann7-contact-call { width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--c-ink); color: #fff; display: flex; align-items: center; justify-content: center; }
 

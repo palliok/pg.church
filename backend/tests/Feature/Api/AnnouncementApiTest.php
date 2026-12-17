@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Enums\AnnouncementWhen;
 use App\Models\Announcement;
+use App\Models\Contact;
 use App\Models\Event;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,6 +17,10 @@ class AnnouncementApiTest extends TestCase
     public function test_returns_announcement_in_frontend_format(): void
     {
         $this->travelTo('2026-11-03 12:00');
+        $marina = Contact::query()->create(['name' => 'Марина', 'role' => 'детское служение', 'channels' => [
+            ['value' => '8 911 000-45-67'],
+            ['type' => 'whatsapp', 'value' => '8 911 000-45-67'],
+        ]]);
 
         $announcement = Announcement::query()->create([
             'title' => 'Запись в детский лагерь',
@@ -26,12 +31,14 @@ class AnnouncementApiTest extends TestCase
             'event_date_end' => '2026-11-21',
             'when_note' => 'С 10:00',
             'place' => 'База «Сосновый бор»',
-            'links_text' => "Анкета | https://forms.yandex.ru/\nЧто взять | https://pg.church/",
-            'main_choice' => 'link:1',
-            'contact_name' => 'Марина',
-            'contact_phone' => '8 911 000-45-67',
+            'links' => [
+                ['text' => 'Анкета', 'value' => 'https://forms.yandex.ru/'],
+                ['text' => 'Запись по телефону', 'value' => '8 921 000-12-34'],
+            ],
+            'main_items' => ['link:0'],
             'published_at' => '2026-11-01 10:00',
         ]);
+        $announcement->contacts()->attach($marina);
 
         $this->getJson('/api/v1/announcements')
             ->assertOk()
@@ -50,31 +57,64 @@ class AnnouncementApiTest extends TestCase
                 'details' => [
                     ['type' => 'when', 'text' => 'С 10:00'],
                     ['type' => 'where', 'text' => 'База «Сосновый бор»'],
-                    ['type' => 'link', 'text' => 'Анкета', 'url' => 'https://forms.yandex.ru/', 'primary' => false],
-                    ['type' => 'link', 'text' => 'Что взять', 'url' => 'https://pg.church/', 'primary' => true],
                 ],
-                'contact' => ['name' => 'Марина', 'phone' => '+7 (911) 000-45-67', 'tel' => 'tel:+79110004567', 'primary' => false],
+                'links' => [
+                    ['type' => 'phone', 'text' => 'Запись по телефону', 'value' => '+7 (921) 000-12-34', 'url' => 'tel:+79210001234'],
+                ],
+                'contacts' => [[
+                    'type' => 'person', 'id' => $marina->id, 'name' => 'Марина', 'role' => 'детское служение', 'ways' => [
+                        ['type' => 'phone', 'text' => null, 'value' => '+7 (911) 000-45-67', 'url' => 'tel:+79110004567'],
+                        ['type' => 'whatsapp', 'text' => null, 'value' => '+7 (911) 000-45-67', 'url' => 'https://wa.me/79110004567'],
+                    ],
+                ]],
+                // Своей надписи нет — у кнопки с одной ссылкой её текст.
+                'mainButton' => [
+                    'text' => 'Анкета',
+                    'items' => [['type' => 'link', 'text' => 'Анкета', 'value' => 'forms.yandex.ru', 'url' => 'https://forms.yandex.ru/']],
+                ],
             ]]]);
     }
 
-    public function test_main_action_marks_contact_or_nothing(): void
+    public function test_main_button_holds_links_and_people_which_are_not_repeated_below(): void
     {
-        $call = Announcement::query()->create([
-            'title' => 'Волонтёры', 'links_text' => 'Чат | https://t.me/', 'contact_phone' => '+7 905 000-78-90', 'main_choice' => 'contact',
+        $andrey = Contact::query()->create(['name' => 'Андрей', 'channels' => [['value' => '8 952 226-55-92']]]);
+        $nikolay = Contact::query()->create(['name' => 'Николай', 'channels' => [['value' => '8 951 682-13-81'], ['value' => '@nikolay_pg']]]);
+        $oleg = Contact::query()->create(['name' => 'Олег', 'channels' => [['value' => '8 905 000-78-90']]]);
+        $meeting = Announcement::query()->create([
+            'title' => 'Встреча района',
+            'links' => [['text' => 'Анкета', 'value' => 'https://forms.yandex.ru/'], ['text' => 'Чат', 'value' => 't.me/district_pg']],
+            'main_text' => 'Регистрация', 'main_items' => ['contact:'.$nikolay->id, 'link:0', 'contact:'.$andrey->id],
             'published_at' => now()->subDay(),
         ]);
-        Announcement::query()->create([
-            'title' => 'Сбор вещей', 'links_text' => 'Чат | https://t.me/', 'contact_phone' => '+7 921 000-12-34',
-        ]);
+        $meeting->contacts()->attach([$andrey->id, $nikolay->id, $oleg->id]);
+        $call = Announcement::query()->create(['title' => 'Волонтёры', 'main_items' => ['contact:'.$oleg->id]]);
+        $call->contacts()->attach($oleg);
 
         $this->getJson('/api/v1/announcements')
             ->assertOk()
-            ->assertJsonPath('data.0.title', 'Сбор вещей')
-            ->assertJsonPath('data.0.details.0.primary', false)
-            ->assertJsonPath('data.0.contact.primary', false)
-            ->assertJsonPath('data.1.id', $call->id)
-            ->assertJsonPath('data.1.details.0.primary', false)
-            ->assertJsonPath('data.1.contact.primary', true);
+            // Одна персона в кнопке без своей надписи — кнопка с её именем.
+            ->assertJsonPath('data.0.mainButton.text', 'Олег')
+            ->assertJsonPath('data.0.mainButton.items.*.id', [$oleg->id])
+            ->assertJsonPath('data.0.contacts', [])
+            ->assertJsonPath('data.1.mainButton.text', 'Регистрация')
+            ->assertJsonPath('data.1.mainButton.items.*.type', ['person', 'link', 'person'])
+            ->assertJsonPath('data.1.mainButton.items.0.ways.1', ['type' => 'telegram', 'text' => null, 'value' => '@nikolay_pg', 'url' => 'https://t.me/nikolay_pg'])
+            ->assertJsonPath('data.1.links', [['type' => 'telegram', 'text' => 'Чат', 'value' => '@district_pg', 'url' => 'https://t.me/district_pg']])
+            ->assertJsonPath('data.1.contacts.*.name', ['Олег']);
+    }
+
+    public function test_person_removed_from_directory_drops_out_of_button(): void
+    {
+        $anna = Contact::query()->create(['name' => 'Анна', 'channels' => [['value' => '+7 921 000-12-34']]]);
+        $announcement = Announcement::query()->create(['title' => 'Сбор вещей', 'main_items' => ['contact:'.$anna->id]]);
+        $announcement->contacts()->attach($anna);
+
+        $anna->delete();
+
+        $this->getJson('/api/v1/announcements')
+            ->assertOk()
+            ->assertJsonPath('data.0.contacts', [])
+            ->assertJsonPath('data.0.mainButton', null);
     }
 
     public function test_linked_event_replaces_own_day_and_place(): void
@@ -94,7 +134,7 @@ class AnnouncementApiTest extends TestCase
             ->assertJsonPath('data.0.event.id', $event->id)
             ->assertJsonPath('data.0.event.title', 'Молодёжная встреча')
             ->assertJsonPath('data.0.details', [['type' => 'when', 'text' => 'После служения']])
-            ->assertJsonPath('data.0.contact', null);
+            ->assertJsonPath('data.0.contacts', []);
     }
 
     public function test_returns_only_visible_announcements_newest_first(): void
@@ -154,6 +194,7 @@ class AnnouncementApiTest extends TestCase
     public function test_admin_creates_announcement(): void
     {
         $this->actingAs(User::factory()->create(), backpack_guard_name());
+        $anna = Contact::query()->create(['name' => 'Анна', 'channels' => [['value' => '+7 921 000-12-34']]]);
 
         $this->post('/admin/announcement', [
             'title' => 'Молитвенная неделя',
@@ -164,11 +205,16 @@ class AnnouncementApiTest extends TestCase
             'event_date' => '2026-11-15',
             'event_date_end' => '2026-11-01',
             'deadline' => '2026-11-20',
-            'links_text' => "Чат | https://t.me/chat\n\nАнкета | https://forms.yandex.ru/",
-            'contact_name' => 'Анна',
-            'contact_phone' => '+7 921 000-12-34',
+            // Пустая строка редактора не считается; номер отмечен для WhatsApp.
+            'links' => [
+                ['text' => 'Чат', 'type' => 'telegram', 'value' => 'https://t.me/chat'],
+                ['text' => '', 'type' => 'phone', 'value' => ''],
+                ['text' => 'Запись', 'type' => 'whatsapp', 'value' => '8 911 000-45-67'],
+            ],
+            'contacts' => [(string) $anna->id],
+            'main_items' => ['link:1', 'contact:'.$anna->id],
+            'main_text' => ' Записаться ',
             'published_at' => '2026-11-03 10:00',
-            'main_choice' => 'link:1',
             'is_published' => '1',
         ])->assertRedirect()->assertSessionHasNoErrors();
 
@@ -177,10 +223,12 @@ class AnnouncementApiTest extends TestCase
         $this->assertNull($announcement->event_date);
         $this->assertNull($announcement->deadline);
         $this->assertSame([
-            ['text' => 'Чат', 'url' => 'https://t.me/chat'],
-            ['text' => 'Анкета', 'url' => 'https://forms.yandex.ru/'],
+            ['text' => 'Чат', 'type' => 'telegram', 'value' => '@chat'],
+            ['text' => 'Запись', 'type' => 'whatsapp', 'value' => '+7 (911) 000-45-67'],
         ], $announcement->links);
-        $this->assertSame('link:1', $announcement->main_choice);
+        $this->assertSame([$anna->id], $announcement->contacts->modelKeys());
+        $this->assertSame(['link:1', 'contact:'.$anna->id], $announcement->main_items);
+        $this->assertSame('Записаться', $announcement->main_text);
     }
 
     public function test_admin_keeps_only_note_with_linked_event(): void
@@ -192,7 +240,7 @@ class AnnouncementApiTest extends TestCase
 
         // Свои «когда» и место остались в скрытой части формы: с событием они не проверяются и не сохраняются.
         $this->post('/admin/announcement', [
-            'title' => 'Членское собрание', 'event_id' => (string) $event->id, 'main_choice' => 'none',
+            'title' => 'Членское собрание', 'event_id' => (string) $event->id,
             'when_type' => 'until', 'deadline' => '', 'when_note' => 'После служения', 'place' => 'Главный зал',
             'published_at' => '2026-11-03 10:00', 'is_published' => '1',
         ])->assertRedirect()->assertSessionHasNoErrors();
@@ -215,7 +263,6 @@ class AnnouncementApiTest extends TestCase
             'id' => $second->id,
             'title' => 'Пикник',
             'when_type' => 'none',
-            'main_choice' => 'none',
             'published_at' => '2026-11-02 10:00',
             'is_published' => '1',
             'is_main' => '1',
@@ -229,16 +276,24 @@ class AnnouncementApiTest extends TestCase
             ->assertJsonPath('data.*.isMain', [true, false]);
     }
 
-    public function test_admin_requires_what_main_action_points_to(): void
+    public function test_admin_main_button_holds_only_what_is_in_the_form(): void
     {
         $this->actingAs(User::factory()->create(), backpack_guard_name());
+        $anna = Contact::query()->create(['name' => 'Анна', 'channels' => [['value' => '+7 921 000-12-34']]]);
+        $form = [
+            'title' => 'Запись', 'when_type' => 'none', 'published_at' => '2026-11-03 10:00',
+            'links' => [['text' => 'Анкета', 'type' => 'link', 'value' => 'https://forms.yandex.ru/']],
+        ];
 
-        foreach (['link:1' => 'main_choice', 'contact' => 'contact_phone'] as $choice => $field) {
-            $this->post('/admin/announcement', [
-                'title' => 'Запись', 'when_type' => 'none', 'links_text' => 'Анкета | https://forms.yandex.ru/',
-                'main_choice' => $choice, 'published_at' => '2026-11-03 10:00',
-            ])->assertSessionHasErrors($field);
+        // Человек отмечен в кнопке, но не выбран в «Людях»; ссылки 2 нет.
+        foreach (['contact:'.$anna->id, 'link:1'] as $item) {
+            $this->post('/admin/announcement', [...$form, 'main_items' => [$item]])
+                ->assertSessionHasErrors(['main_items' => 'В поле «Основная кнопка: что в ней» отмечено то, чего уже нет в «Ссылках и телефонах» или «Людях».']);
         }
+
+        // В кнопке несколько вариантов — без надписи непонятно, что она делает.
+        $this->post('/admin/announcement', [...$form, 'contacts' => [(string) $anna->id], 'main_items' => ['link:0', 'contact:'.$anna->id]])
+            ->assertSessionHasErrors(['main_text' => 'Поле «Основная кнопка: надпись» обязательно для заполнения.']);
 
         $this->assertDatabaseCount('announcements', 0);
     }
@@ -250,12 +305,15 @@ class AnnouncementApiTest extends TestCase
         $this->post('/admin/announcement', [
             'title' => 'Сбор вещей',
             'when_type' => 'until',
-            'links_text' => "Анкета | https://forms.yandex.ru/\nНаписать | javascript:alert(1)",
-            'contact_name' => 'Анна',
-            'contact_phone' => '-- -- --',
-            'main_choice' => 'none',
+            'links' => [
+                ['text' => 'Анкета', 'type' => 'link', 'value' => 'https://forms.yandex.ru/'],
+                ['text' => 'Написать', 'type' => 'link', 'value' => 'javascript:alert(1)'],
+            ],
             'published_at' => '2026-11-03 10:00',
-        ])->assertSessionHasErrors(['deadline', 'links_text', 'contact_phone']);
+        ])->assertSessionHasErrors([
+            'deadline',
+            'links' => 'Строка 2 поля «Ссылки и телефоны» — «javascript:alert(1)» — не подходит для типа «Ссылка» (пример: https://…).',
+        ]);
 
         $this->assertDatabaseCount('announcements', 0);
     }

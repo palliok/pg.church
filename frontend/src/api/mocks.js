@@ -195,10 +195,40 @@ const sermon = {
   durationLabel: 'Слушать 42 мин',
 };
 
+// ===== Люди и способы связи =====
+// Тот же формат, что у links, contacts и mainButton в API (PresentsContactWays на бэке): способ связи
+// { type, text, value, url }, человек { type: 'person', id, name, role, ways }. Номера ненастоящие.
+const phoneWay = (value, text = null) => ({ type: 'phone', text, value, url: `tel:+${value.replace(/\D/g, '')}` });
+const messengerWay = (type, value) => ({
+  type, text: null, value, url: `${type === 'telegram' ? 'https://t.me/+' : 'https://wa.me/'}${value.replace(/\D/g, '')}`,
+});
+const linkWay = (text, url) => (url.includes('t.me/')
+  ? { type: 'telegram', text, value: null, url }
+  : { type: 'link', text, value: new URL(url).hostname.replace(/^www\./, ''), url });
+
+const PEOPLE = {
+  anna: { type: 'person', id: 1, name: 'Анна', role: 'социальное служение', ways: [phoneWay('+7 (921) 000-12-34'), messengerWay('telegram', '+7 (921) 000-12-34')] },
+  marina: { type: 'person', id: 2, name: 'Марина', role: 'детское служение', ways: [phoneWay('+7 (911) 000-45-67'), messengerWay('whatsapp', '+7 (911) 000-45-67')] },
+  oleg: { type: 'person', id: 3, name: 'Олег', role: null, ways: [phoneWay('+7 (905) 000-78-90'), messengerWay('telegram', '+7 (905) 000-78-90')] },
+  alexey: { type: 'person', id: 4, name: 'Пастор Алексей', role: null, ways: [phoneWay('+7 (921) 000-55-11'), phoneWay('+7 (812) 000-00-11', 'офис')] },
+};
+
+// links и people — строки ссылок и люди, main — что из них в основной кнопке, mainText — её надпись.
+// Что в кнопке, плашками не повторяется; без надписи у кнопки текст ссылки или имя, у нескольких — «Связаться».
+function contactBlocks({ links = [], people = [], main = [], mainText = null }) {
+  return {
+    links: links.filter((link) => !main.includes(link)),
+    contacts: people.filter((person) => !main.includes(person)),
+    mainButton: main.length > 0
+      ? { text: mainText ?? (main.length > 1 ? 'Связаться' : main[0].name ?? main[0].text), items: main }
+      : null,
+  };
+}
+
 // category — направление (тег в ленте и фильтр расписания); бэкенд его пока не отдаёт
 // (описано в README фронтенда, раздел «Моки»).
 // endsAt — окончание многодневного события; у события на весь день (allDay) — его последний день в 00:00, как на бэке.
-function event(id, { title, tag, category, startsAt, minutes, endsAt = null, allDay = false, place, addr = ADDRESS, desc, notice = null, links = [], main = false, live: hasStream = false, withSermon = false, hymnNums = [] }) {
+function event(id, { title, tag, category, startsAt, minutes, endsAt = null, allDay = false, place, addr = ADDRESS, desc, notice = null, contacts = {}, main = false, live: hasStream = false, withSermon = false, hymnNums = [] }) {
   const weekday = WEEKDAYS[startsAt.getDay()];
   const time = allDay ? null : `${pad(startsAt.getHours())}:${pad(startsAt.getMinutes())}`;
   // Гимны — песни с буквой выбранного варианта, если он не основной: у песни 60 — «б».
@@ -212,7 +242,7 @@ function event(id, { title, tag, category, startsAt, minutes, endsAt = null, all
     category,
     main,
     live: hasStream,
-    links,
+    ...contactBlocks(contacts),
     streamUrl: null,
     startsAt: iso(startsAt),
     endsAt: endsAt ? iso(endsAt) : minutes ? iso(new Date(startsAt.getTime() + minutes * 60_000)) : null,
@@ -307,10 +337,11 @@ const REGULAR = [
     place: 'Детская комната',
     desc: ['Истории из Библии, поделки и игры для детей от 5 до 11 лет.'],
     notice: 'Осталось 20 мест',
-    links: [
-      { text: 'Регистрация', url: 'https://forms.example.com/kids-club', primary: true },
-      { text: 'Программа занятий', url: 'https://example.com/kids-club', primary: false },
-    ],
+    contacts: (() => {
+      const form = linkWay('Анкета', 'https://forms.example.com/kids-club');
+      // Регистрация — анкетой или у Марины: кнопка открывает окошко с выбором.
+      return { links: [form, linkWay('Программа занятий', 'https://example.com/kids-club')], people: [PEOPLE.marina], main: [form, PEOPLE.marina], mainText: 'Регистрация' };
+    })(),
     main: true,
   }],
   [6, 12, 0, null, 'month', {
@@ -320,7 +351,7 @@ const REGULAR = [
     place: 'Главный зал',
     desc: ['Водное крещение по вере. Если хотите креститься, напишите пастору — перед крещением проходят несколько встреч.'],
     notice: 'Нужна регистрация',
-    links: [{ text: 'Записаться', url: 'https://forms.example.com/baptism', primary: true }],
+    contacts: { people: [PEOPLE.alexey], main: [PEOPLE.alexey], mainText: 'Записаться' },
     main: true,
   }],
 ];
@@ -432,9 +463,9 @@ function eventsBetween(params) {
 // publishedAt — когда опубликовано (для сортировки, на сайте не показывается);
 // eventDate — конкретный день события «YYYY-MM-DD» или null, если дня нет; eventDateEnd — последний день,
 // если событие на несколько дней; deadline — срок «до» у объявления без дня события.
-// details — строки с иконками: { type: 'when' | 'where', text } и ссылки { type: 'link', text, url, primary }.
-// primary — основное действие, крупная кнопка внизу сторис на телефоне: одна из ссылок (регистрация, анкета, на десктопе —
-// белой пилюлей) или звонок контакту (contact.primary). Без основного действия внизу только «Поделиться».
+// details — строки с иконками: { type: 'when' | 'where', text }. links, contacts и mainButton — ссылки и телефоны,
+// люди и основная кнопка (contactBlocks выше): кнопка — крупная внизу сторис на телефоне, на десктопе — белой пилюлей.
+// Без основной кнопки внизу только «Поделиться».
 // weekly — регулярное «каждую неделю»: { dow: 1–7 (пн–вс), time }; event — связанное событие из расписания
 // в том же виде, что в /events (здесь — ближайшее с таким названием).
 
@@ -448,9 +479,7 @@ function nextEvent(title) {
   return found ? eventSummary(found) : null;
 }
 
-function announcement(id, daysAgo, title, body, { important = false, isMain = false, eventIn = null, eventDays = 1, deadlineIn = null, weekly = null, event = null, when = null, where = null, links = [], contact = null } = {}) {
-  const tel = contact ? `tel:+${contact.phone.replace(/\D/g, '')}` : null;
-
+function announcement(id, daysAgo, title, body, { important = false, isMain = false, eventIn = null, eventDays = 1, deadlineIn = null, weekly = null, event = null, when = null, where = null, contacts = {} } = {}) {
   return {
     id,
     title,
@@ -466,16 +495,15 @@ function announcement(id, daysAgo, title, body, { important = false, isMain = fa
     details: [
       ...(when ? [{ type: 'when', text: when }] : []),
       ...(where ? [{ type: 'where', text: where }] : []),
-      ...links.map(([text, url, primary = false]) => ({ type: 'link', text, url, primary })),
     ],
-    contact: contact ? { primary: false, ...contact, tel } : null,
+    ...contactBlocks(contacts),
   };
 }
 
 // По дате, новые сверху — как будет отдавать бэкенд.
 const announcements = [
   announcement(1, 0, 'Сбор продуктов для нуждающихся', 'Приносите крупы, консервы и средства гигиены. Всё передадим семьям нашего района.', {
-    deadlineIn: 9, when: 'После служений', where: 'Фойе, стол у входа', contact: { name: 'Анна', phone: '+7 (921) 000-12-34', primary: true },
+    deadlineIn: 9, when: 'После служений', where: 'Фойе, стол у входа', contacts: { people: [PEOPLE.anna], main: [PEOPLE.anna] },
   }),
   announcement(2, 2, 'Запись в детский лагерь', 'Открыта запись на летнюю смену для детей 7–12 лет. Мест: 30.', {
     important: true,
@@ -483,35 +511,40 @@ const announcements = [
     eventIn: 20,
     eventDays: 7,
     where: 'База «Сосновый бор», Ленобласть',
-    links: [['Что взять с собой', 'https://pg.church/'], ['Анкета для записи', 'https://forms.yandex.ru/', true]],
-    contact: { name: 'Марина', phone: '+7 (911) 000-45-67' },
+    contacts: (() => {
+      const form = linkWay('Анкета для записи', 'https://forms.yandex.ru/');
+      return { links: [linkWay('Что взять с собой', 'https://pg.church/'), form], people: [PEOPLE.marina], main: [form, PEOPLE.marina], mainText: 'Записаться' };
+    })(),
   }),
   announcement(3, 4, 'Нужны волонтёры на кухню', 'Ищем помощников готовить обеды после воскресного служения. Можно на одно воскресенье в месяц.', {
-    important: true, links: [['Написать в Telegram', 'https://t.me/']], contact: { name: 'Олег', phone: '+7 (905) 000-78-90', primary: true },
+    important: true, contacts: { links: [linkWay('Написать в Telegram', 'https://t.me/')], people: [PEOPLE.oleg], main: [PEOPLE.oleg] },
   }),
   announcement(4, 6, 'Изучение Библии для молодёжи', 'Каждую пятницу разбираем Евангелие от Марка. Приходите с друзьями.', {
-    event: 'Молодёжная встреча', links: [['Чат молодёжи в Telegram', 'https://t.me/']],
+    event: 'Молодёжная встреча', contacts: { links: [linkWay('Чат молодёжи в Telegram', 'https://t.me/')] },
   }),
   announcement(5, 9, 'Членское собрание после богослужения', 'В воскресенье после богослужения — членское собрание церкви в главном зале.\nПросим членов церкви остаться.', {
     important: true, event: 'Богослужение', when: 'После служения',
   }),
   announcement(6, 14, 'Генеральная уборка зала', 'Наводим порядок перед зимой: моем окна, разбираем склад, чистим стулья. Перчатки выдадим.', {
-    eventIn: (6 - new Date().getDay() + 7) % 7 || 7, when: 'С 10:00', where: 'Главный зал', links: [['Записаться', 'https://forms.yandex.ru/']],
+    eventIn: (6 - new Date().getDay() + 7) % 7 || 7, when: 'С 10:00', where: 'Главный зал', contacts: { links: [linkWay('Записаться', 'https://forms.yandex.ru/')] },
   }),
   announcement(7, 16, 'Подготовка к крещению', 'Если вы хотите принять крещение, приходите на подготовительные встречи. Всего четыре встречи.', {
-    eventIn: 12, when: 'После служения', where: 'Малый зал', contact: { name: 'Пастор Алексей', phone: '+7 (921) 000-55-11', primary: true },
+    eventIn: 12, when: 'После служения', where: 'Малый зал', contacts: { people: [PEOPLE.alexey], main: [PEOPLE.alexey] },
   }),
   announcement(8, 18, 'Молитвенное служение по средам', 'Собираемся вместе молиться о церкви, городе и друг о друге.', {
     weekly: { dow: 3, time: '19:30' }, where: 'Малый зал',
   }),
   announcement(9, 20, 'Сбор тёплых вещей', 'Принимаем куртки, шапки и обувь в хорошем состоянии. Передадим в приют «Ночлежка».', {
-    deadlineIn: 14, when: 'До и после служений', where: 'Фойе', contact: { name: 'Анна', phone: '+7 (921) 000-12-34' },
+    deadlineIn: 14, when: 'До и после служений', where: 'Фойе', contacts: { people: [PEOPLE.anna] },
   }),
   announcement(10, 25, 'Семейный пикник', 'Едем всей церковью на природу: игры для детей, обед на костре. Возьмите плед и хорошее настроение.', {
-    important: true, eventIn: 5, when: 'С 12:00', where: 'Парк Сосновка', links: [['Записаться', 'https://forms.yandex.ru/']],
+    important: true, eventIn: 5, when: 'С 12:00', where: 'Парк Сосновка', contacts: { links: [linkWay('Записаться', 'https://forms.yandex.ru/')] },
   }),
   announcement(11, 30, 'Женская конференция «Свет»', 'Два дня общения, поклонения и семинаров для сестёр. Регистрация обязательна.', {
-    eventIn: 26, eventDays: 2, where: 'Главный зал', links: [['Регистрация', 'https://forms.yandex.ru/', true]], contact: { name: 'Марина', phone: '+7 (911) 000-45-67' },
+    eventIn: 26, eventDays: 2, where: 'Главный зал', contacts: (() => {
+      const form = linkWay('Регистрация', 'https://forms.yandex.ru/');
+      return { links: [form, phoneWay('+7 (911) 000-45-67', 'Запись по телефону')], people: [PEOPLE.marina], main: [form] };
+    })(),
   }),
 ];
 

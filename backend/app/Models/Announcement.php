@@ -2,9 +2,8 @@
 
 namespace App\Models;
 
-use App\Enums\AnnouncementAction;
 use App\Enums\AnnouncementWhen;
-use App\Support\Phone;
+use App\Models\Concerns\HasContactWays;
 use App\Support\RuDate;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -15,12 +14,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'title', 'body', 'important', 'is_main', 'when_type', 'event_date', 'event_date_end', 'deadline', 'weekday', 'weekly_time',
-    'when_note', 'event_id', 'place', 'links', 'links_text', 'main_action', 'main_link', 'main_choice', 'contact_name', 'contact_phone',
+    'when_note', 'event_id', 'place', 'links', 'main_text', 'main_items',
     'published_at', 'visible_until', 'is_published', 'send_push',
 ])]
 class Announcement extends Model
 {
-    use CrudTrait;
+    use CrudTrait, HasContactWays;
 
     /**
      * Get the attributes that should be cast.
@@ -38,8 +37,6 @@ class Announcement extends Model
             'deadline' => 'date',
             'weekday' => 'integer',
             'links' => 'array',
-            'main_action' => AnnouncementAction::class,
-            'main_link' => 'integer',
             'published_at' => 'datetime',
             'visible_until' => 'date',
             'is_published' => 'boolean',
@@ -85,14 +82,6 @@ class Announcement extends Model
             if ($type !== AnnouncementWhen::Weekly) {
                 $announcement->weekday = null;
                 $announcement->weekly_time = null;
-            }
-
-            // Основной может быть только существующая ссылка; без неё основного действия нет.
-            if ($announcement->main_action !== AnnouncementAction::Link) {
-                $announcement->main_link = null;
-            } elseif (! isset(($announcement->links ?? [])[$announcement->main_link ?? -1])) {
-                $announcement->main_action = AnnouncementAction::None;
-                $announcement->main_link = null;
             }
 
             if ($announcement->event_date_end && $announcement->event_date && $announcement->event_date_end->lte($announcement->event_date)) {
@@ -148,73 +137,6 @@ class Announcement extends Model
         $event = $this->event;
 
         return $event?->is_published && $event->endsAtOrDefault()->gte(today()) ? $event : null;
-    }
-
-    /**
-     * Ссылки в админке — по одной на строку: «Текст | https://…». В базе — [{text, url}].
-     */
-    protected function linksText(): Attribute
-    {
-        return Attribute::make(
-            get: fn () => collect($this->links ?? [])->map(fn (array $link) => $link['text'].' | '.$link['url'])->implode("\n"),
-            set: fn (?string $value) => ['links' => json_encode(self::parseLinks($value ?? ''), JSON_UNESCAPED_UNICODE)],
-        );
-    }
-
-    /**
-     * Основное действие одним значением для поля в админке: «none», «contact» или «link:N»,
-     * где N — номер ссылки с нуля.
-     */
-    protected function mainChoice(): Attribute
-    {
-        return Attribute::make(
-            get: fn () => match ($this->main_action ?? AnnouncementAction::None) {
-                AnnouncementAction::Link => 'link:'.$this->main_link,
-                AnnouncementAction::Contact => 'contact',
-                AnnouncementAction::None => 'none',
-            },
-            set: fn (?string $value) => preg_match('/^link:(\d+)$/', (string) $value, $match)
-                ? ['main_action' => AnnouncementAction::Link->value, 'main_link' => (int) $match[1]]
-                : ['main_action' => AnnouncementAction::tryFrom((string) $value)?->value ?? AnnouncementAction::None->value, 'main_link' => null],
-        );
-    }
-
-    /**
-     * Разбирает строки «Текст | ссылка» (пустые пропускает). Ссылка — после последней «|».
-     *
-     * @return list<array{text: string, url: string}>
-     */
-    public static function parseLinks(string $value): array
-    {
-        $links = [];
-
-        foreach (preg_split('/\R/u', $value) as $line) {
-            $separator = mb_strrpos($line, '|');
-
-            if (trim($line) === '' || $separator === false) {
-                continue;
-            }
-
-            $links[] = ['text' => trim(mb_substr($line, 0, $separator)), 'url' => trim(mb_substr($line, $separator + 1))];
-        }
-
-        return $links;
-    }
-
-    /**
-     * «tel:+79210001234» для кнопки «Позвонить».
-     */
-    public function contactTel(): ?string
-    {
-        return Phone::tel($this->contact_phone);
-    }
-
-    /**
-     * Телефон контакта хранится в едином виде: «+7 (921) 000-12-34».
-     */
-    protected function contactPhone(): Attribute
-    {
-        return Attribute::make(set: fn (?string $value) => Phone::format($value));
     }
 
     /**

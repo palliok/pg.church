@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources;
 
-use App\Enums\AnnouncementAction;
+use App\Http\Resources\Concerns\PresentsContactWays;
 use App\Models\Announcement;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -12,6 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class AnnouncementResource extends JsonResource
 {
+    use PresentsContactWays;
+
     /**
      * Transform the resource into an array.
      *
@@ -19,8 +21,6 @@ class AnnouncementResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $links = $this->links ?? [];
-        $action = $this->main_action ?? AnnouncementAction::None;
         $event = $this->upcomingEvent();
 
         return [
@@ -35,24 +35,13 @@ class AnnouncementResource extends JsonResource
             'deadline' => $this->deadline?->toDateString(),
             'weekly' => $this->weekday ? ['dow' => $this->weekday, 'time' => $this->weekly_time] : null,
             'event' => $event ? new EventResource($event) : null,
-            // Строки с иконками: «когда», «где» и ссылки. Основное действие (крупная кнопка внизу) —
-            // одна из ссылок или звонок контакту: у него primary.
+            // Строки с иконками: «когда» и «где».
             'details' => [
                 ...($this->when_note ? [['type' => 'when', 'text' => $this->when_note]] : []),
                 ...($this->place ? [['type' => 'where', 'text' => $this->place]] : []),
-                ...array_map(fn (array $link, int $index) => [
-                    'type' => 'link',
-                    'text' => $link['text'],
-                    'url' => $link['url'],
-                    'primary' => $action === AnnouncementAction::Link && $index === $this->main_link,
-                ], $links, array_keys($links)),
             ],
-            'contact' => $this->contact_phone ? [
-                'name' => $this->contact_name,
-                'phone' => $this->contact_phone,
-                'tel' => $this->contactTel(),
-                'primary' => $action === AnnouncementAction::Contact,
-            ] : null,
+            // Ссылки и телефоны плашками, люди из справочника и основная кнопка (крупная внизу сторис).
+            ...$this->contactBlocks(),
         ];
     }
 }

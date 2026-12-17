@@ -4,14 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\PushReminder;
 use App\Enums\PushTopic;
+use App\Http\Controllers\Admin\Concerns\DefinesContactFields;
 use App\Http\Controllers\Admin\Concerns\HasListFilters;
 use App\Http\Controllers\Admin\Concerns\ValidatesFromFields;
 use App\Models\CalendarSource;
 use App\Models\Event;
 use App\Models\PushSubscription;
 use App\Models\SongVariant;
-use App\Rules\ExistingLink;
-use App\Rules\LinkPerLine;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
@@ -26,7 +25,7 @@ use Prologue\Alerts\Facades\Alert;
 class EventCrudController extends CrudController
 {
     use CreateOperation, DeleteOperation, ListOperation, UpdateOperation;
-    use HasListFilters, ValidatesFromFields;
+    use DefinesContactFields, HasListFilters, ValidatesFromFields;
 
     public function setup(): void
     {
@@ -70,6 +69,7 @@ class EventCrudController extends CrudController
             $copy->is_published = false;
             $copy->save();
             $copy->hymns()->attach($event->hymns()->allRelatedIds());
+            $copy->contacts()->attach($event->contacts()->allRelatedIds());
 
             if ($event->sermon) {
                 $copy->sermon()->save($event->sermon->replicate());
@@ -113,16 +113,7 @@ class EventCrudController extends CrudController
             ->options(fn ($query) => $query->with(['song' => fn ($query) => $query->withCount('variants')])->orderBySong()->get())
             ->hint('У песни с несколькими вариантами текста выберите нужный: 214а, 214б')
             ->validationRules('nullable|array');
-        CRUD::field('links_text')->label('Ссылки')->type('textarea')->attributes(['rows' => 3])
-            ->hint('По одной на строку: «Текст кнопки | ссылка», например «Регистрация | https://…». Не больше пяти');
-        // Подписи вариантов по тексту ссылок ставит скрипт формы (admin.event-form) прямо при вводе.
-        CRUD::field('main_choice')->label('Основная ссылка')->type('select_from_array')
-            ->options([
-                'none' => 'Нет',
-                ...collect(range(0, LinkPerLine::MAX - 1))->mapWithKeys(fn (int $index) => ['link:'.$index => 'Ссылка '.($index + 1)])->all(),
-            ])->allows_null(false)
-            ->default('none')
-            ->hint('Крупная кнопка в карточке события, например «Регистрация». Остальные ссылки — плашками в описании');
+        $this->addContactFields(buttonHint: 'Крупная кнопка на афише события, например «Регистрация»');
         CRUD::field('form_script')->type('view')->view('admin.event-form');
         CRUD::field('is_main')->label('Главное событие')->type('switch');
         CRUD::field('has_stream')->label('Есть трансляция')->type('switch');
@@ -133,11 +124,6 @@ class EventCrudController extends CrudController
             ->options(PushReminder::options())->allows_null(true)
             ->hint($this->pushHint())
             ->validationRules($this->rules('nullable', Rule::enum(PushReminder::class)));
-
-        CRUD::setValidation([
-            'links_text' => ['nullable', 'string', 'max:2000', new LinkPerLine],
-            'main_choice' => ['nullable', 'regex:/^(none|link:\d)$/', new ExistingLink(request()->input('links_text'))],
-        ]);
 
         $this->useFieldLabelsInValidationErrors();
     }

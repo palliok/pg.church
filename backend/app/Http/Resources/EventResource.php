@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Resources\Concerns\PresentsContactWays;
 use App\Models\Event;
 use App\Services\Calendar\EventExporter;
 use App\Support\RuDate;
@@ -14,6 +15,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class EventResource extends JsonResource
 {
+    use PresentsContactWays;
+
     /**
      * Transform the resource into an array.
      *
@@ -34,12 +37,8 @@ class EventResource extends JsonResource
             'main' => $this->is_main,
             'live' => $this->has_stream,
             'streamUrl' => $this->stream_url,
-            // Ссылки события, например регистрация: [{text, url, primary}]. Основная — крупной кнопкой.
-            'links' => array_map(fn (array $link, int $index) => [
-                'text' => $link['text'],
-                'url' => $link['url'],
-                'primary' => $index === $this->main_link,
-            ], $this->links ?? [], array_keys($this->links ?? [])),
+            // Ссылки и телефоны, люди из справочника и основная кнопка на афише, например «Регистрация».
+            ...$this->contactBlocks(),
             'startsAt' => $this->starts_at->toIso8601String(),
             'endsAt' => $this->ends_at?->toIso8601String(),
             'allDay' => $this->all_day,
