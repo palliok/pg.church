@@ -11,6 +11,14 @@
 .sb-sort { flex: none; min-width: 64px; height: 52px; padding: 0 14px; border: none; border-radius: 99px; background: #f2f2f3; color: var(--c-ink); cursor: pointer; font: 12px var(--f-mono); letter-spacing: .04em; }
 /* Обычный порядок — по алфавиту; тёмная кнопка значит, что включён другой — по номерам. */
 .sb-sort.is-num { background: var(--c-ink); color: #fff; }
+/* При поиске сортировка не действует: результаты идут от самых подходящих. */
+.sb-sort:disabled { opacity: .5; cursor: default; }
+
+/* Список меняется на каждую букву запроса. Браузер не должен «держать» видимую строку (scroll anchoring):
+   иначе, когда приходят результаты, страница уезжает в их середину. Высота не меньше экрана под поиском:
+   закреплённый поиск не съезжает вниз, когда результатов становится мало. */
+:root:has(.sb-list), :root:has(.sb-list) body { overflow-anchor: none; }
+.sb-list { min-height: calc(100vh - var(--sb-bar-h, 70px)); min-height: calc(100dvh - var(--sb-bar-h, 70px)); }
 
 /* Колонка списка не растягивается по ширине полоски букв: та прокручивается внутри. */
 .songs-layout > :first-child { min-width: 0; }

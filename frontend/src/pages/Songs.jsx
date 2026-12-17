@@ -31,6 +31,30 @@ function hasWords(text, words) {
   return words.every((word) => tokens.some((token) => token.startsWith(word)));
 }
 
+// Текст, как его хранит бэк для поиска (Text::searchable): слова строчными через пробел, «ё» как «е».
+function searchable(text) {
+  return text.toLowerCase().replaceAll('ё', 'е').split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(' ');
+}
+
+// Место песни в выдаче, как на бэке (Song::search): название совпало целиком, начинается с запроса,
+// содержит все слова; дальше — слова подряд в строке текста, остальные. Внутри — по номеру.
+function searchRank(song, words) {
+  const phrase = words.join(' ');
+  if (hasWords(song.title, words)) {
+    const title = searchable(song.title);
+    if (title === phrase) return 0;
+    return title.startsWith(phrase) ? 1 : 2;
+  }
+  return ` ${searchable(song.line ?? '')}`.includes(` ${phrase}`) ? 3 : 4;
+}
+
+// Ответ на соседний запрос — тот же с буквами больше или меньше — годится, пока ответ на этот в пути.
+function isRelated(answered, term) {
+  const a = answered.toLowerCase();
+  const b = term.toLowerCase();
+  return a.startsWith(b) || b.startsWith(a);
+}
+
 // Текст с подсвеченными словами запроса: с начала слова, без учёта регистра, «е» и «ё» — одно.
 // Найденное с опечаткой не подсвечивается.
 function highlight(text, words) {
@@ -168,12 +192,19 @@ export default function Songs() {
   // Одни цифры — это номер: ищем по его началу прямо в списке, без запроса.
   const isNum = /^\d+$/.test(term);
   const searchedTerm = useDebounced(isNum ? '' : term, 250);
-  const found = useSongSearch(searchedTerm);
+  const search = useSongSearch(searchedTerm);
+  const byWords = Boolean(term) && !isNum;
+  // Ответ сервера на этот запрос или, пока он в пути, на соседний (stale): тот же запрос с буквами больше или меньше.
+  const answered = byWords && search.songs !== null && search.term === term;
+  const stale = byWords && !answered && search.songs !== null && isRelated(search.term, term) ? search.songs : null;
+  const serverSongs = answered ? search.songs : stale;
+  // Запрос не удался — показываем то, что нашлось без сервера, и предлагаем повторить.
+  const searchFailed = byWords && !answered && search.errorTerm === term;
 
   // Строки с совпадением от сервера (и буква варианта, где оно нашлось): по ним видно, почему песня нашлась.
   const foundLines = useMemo(
-    () => new Map(found && searchedTerm === term ? found.map((s) => [s.id, { line: s.line, variant: s.variant ?? null }]) : []),
-    [found, searchedTerm, term],
+    () => new Map((serverSongs ?? []).map((s) => [s.id, { line: s.line, variant: s.variant ?? null }])),
+    [serverSongs],
   );
 
   const words = useMemo(() => searchWords(term), [term]);
@@ -182,15 +213,25 @@ export default function Songs() {
     if (!term) return songs;
     if (isNum) return songs.filter((s) => String(s.num).startsWith(term));
 
-    // Ответ сервера — в его порядке, самые подходящие выше. Пока его нет, ищем по названию прямо в списке.
-    if (found && searchedTerm === term) return found;
-    return songs.filter((s) => hasWords(s.title, words));
-  }, [songs, found, searchedTerm, term, words, isNum]);
+    // Ответ сервера — в его порядке, самые подходящие выше.
+    if (answered) return search.songs;
+
+    // Пока ответа нет — только то, что точно подходит: слова есть в названии или в известной строке текста
+    // (первой или найденной прошлым запросом). Порядок — как у сервера: с его ответом строки лишь добавятся.
+    const known = new Map(songs.map((s) => [s.id, s]));
+    for (const s of stale ?? []) known.set(s.id, s);
+    return [...known.values()]
+      .filter((s) => hasWords(`${s.title} ${s.line ?? ''}`, words))
+      .map((s) => ({ song: s, rank: searchRank(s, words) }))
+      .sort((a, b) => a.rank - b.rank || (a.song.num ?? 0) - (b.song.num ?? 0))
+      .map(({ song }) => song);
+  }, [songs, search.songs, answered, stale, term, words, isNum]);
 
   // Список группами: по номеру — одна группа без буквы, по алфавиту — группа на каждую букву.
   // У каждой буквы своя группа, чтобы её заголовок при прокрутке выталкивался следующим, а не ложился под него.
+  // Результаты поиска — одной группой, самые подходящие выше: по алфавиту нужное название уезжало бы в середину.
   const groups = useMemo(() => {
-    if (sort === 'num') return [{ letter: null, songs: matched }];
+    if (term || sort === 'num') return [{ letter: null, songs: matched }];
 
     const result = [];
     [...matched].sort((a, b) => a.title.localeCompare(b.title, 'ru')).forEach((song) => {
@@ -200,7 +241,7 @@ export default function Songs() {
     });
 
     return result;
-  }, [matched, sort]);
+  }, [matched, sort, term]);
 
   // Буквы для полоски — только в полном списке по алфавиту: в результатах поиска она лишняя.
   const letters = useMemo(() => (sort === 'alpha' && !term ? groups.map((group) => group.letter) : []), [groups, sort, term]);
@@ -272,7 +313,9 @@ export default function Songs() {
   if (previewSong && previewSong !== shown) setShown(previewSong);
 
   // Список готов, когда сборник загружен и, если ищем словами, пришёл ответ сервера.
-  const ready = songs.length > 0 && (!term || isNum || (found && searchedTerm === term));
+  const ready = songs.length > 0 && (!term || isNum || answered);
+  // Ответа ещё нет: пустой список значит не «ничего не нашлось», а «ищем в текстах».
+  const waiting = byWords && !answered && !searchFailed;
   useEffect(() => {
     if (!ready || restoreY.current == null) return;
     const y = restoreY.current;
@@ -284,10 +327,27 @@ export default function Songs() {
   // Уходя на страницу песни, запоминаем место в списке.
   const remember = () => save({ q, sort });
 
+  const inputRef = useRef(null);
+
   // Новый поиск сбрасывает выбранную песню, очистка строки — нет: выбранная остаётся в карточке.
-  const search = (value) => {
+  // Результаты — с начала: если список был прокручен под закреплённый поиск, поднимаемся к его началу.
+  const changeQuery = (value) => {
     setQ(value);
     if (value.trim()) setPicked(null);
+    const top = barRef.current.parentElement.getBoundingClientRect().top + window.scrollY;
+    if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' });
+  };
+
+  // После очистки можно сразу печатать новый запрос: фокус остаётся в поле, клавиатура телефона не прячется.
+  const clear = () => {
+    changeQuery('');
+    inputRef.current?.focus();
+  };
+
+  // «Найти» на клавиатуре телефона прячет её: результаты уже на экране.
+  const submit = (e) => {
+    e.preventDefault();
+    inputRef.current?.blur();
   };
 
   return (
@@ -299,25 +359,29 @@ export default function Songs() {
             поиск закрепляется при прокрутке, рядом — сортировка. На десктопе справа — превью песни. */}
         <div>
           <div className="sb-bar" ref={barRef}>
-            <div className="sb-bar-row">
+            <form role="search" className="sb-bar-row" onSubmit={submit}>
               <label className="sb-search">
                 <span className="sb-search-icon"><SearchIcon size={22} /></span>
-                <input value={q} onChange={(e) => search(e.target.value)} placeholder={t('Название, строка или номер')} />
+                <input ref={inputRef} value={q} onChange={(e) => changeQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Escape' && q && clear()}
+                  placeholder={t('Название, строка или номер')} enterKeyHint="search" autoComplete="off" />
                 {q && (
-                  <button type="button" className="sb-clear" onClick={() => search('')} aria-label={t('Очистить')}>
+                  <button type="button" className="sb-clear" onClick={clear} aria-label={t('Очистить')}>
                     <CloseIcon size={18} />
                   </button>
                 )}
               </label>
+              {/* При поиске порядок свой — самые подходящие выше, сортировка вернётся вместе со всем сборником. */}
               <button
                 type="button"
                 className={`sb-sort${sort === 'num' ? ' is-num' : ''}`}
                 onClick={() => setSort(sort === 'num' ? 'alpha' : 'num')}
+                disabled={Boolean(term)}
                 aria-label={t('Сортировка')}
               >
                 {sort === 'num' ? '1—9' : t('А—Я')}
               </button>
-            </div>
+            </form>
             {letters.length > 1 && <LetterBar letters={letters} active={activeLetter} onJump={jump} />}
           </div>
 
@@ -337,9 +401,11 @@ export default function Songs() {
               </section>
             ))}
             {/* Пока сборник грузится — серые строки; не загрузился — сообщение с «Повторить». */}
-            {loading && !error && songs.length === 0 && <SongListSkeleton />}
+            {loading && !error && songs.length === 0 && matched.length === 0 && <SongListSkeleton />}
             {error && <LoadStatus error={error} onRetry={retry} />}
-            {!loading && !error && matched.length === 0 && (
+            {!error && searchFailed && <LoadStatus error={search.error} onRetry={search.retry} />}
+            {!loading && !error && waiting && matched.length === 0 && <LoadStatus />}
+            {!loading && !error && !waiting && !searchFailed && matched.length === 0 && (
               <div className="sb-empty">
                 <span className="sb-empty-title">Ничего не нашлось</span>
                 <span>Попробуйте номер песни или слово из первой строки.</span>

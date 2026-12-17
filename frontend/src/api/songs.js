@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../i18n.js';
+import { apiGet } from './client.js';
 import { useApi } from './useApi.js';
 
 const lineText = (parts) => parts.map((part) => part.text).join('');
@@ -54,11 +55,62 @@ export function useSongs() {
   return { songs, ...status };
 }
 
-// Поиск по названию, номеру и строке текста; songs равен null, пока ответа нет.
-export function useSongSearch(term) {
-  const { data } = useApi(term ? `/songs?q=${encodeURIComponent(term)}` : null);
+// Ответы поиска, пока открыта вкладка: стёр букву или вернулся из песни — список сразу, без запроса.
+// Хранится обещание, чтобы одинаковые запросы не уходили дважды; неудачный ответ забывается — «Повторить» спросит снова.
+const searchCache = new Map();
+const searchAnswers = new Map();
+const SEARCH_CACHE_SIZE = 100;
 
-  return useMemo(() => (data ? data.map(toSummary) : null), [data]);
+function searchSongs(term) {
+  if (!searchCache.has(term)) {
+    const request = apiGet(`/songs?q=${encodeURIComponent(term)}`).then((data) => {
+      const songs = data.map(toSummary);
+      searchAnswers.set(term, songs);
+      return songs;
+    });
+    request.catch(() => {
+      if (searchCache.get(term) === request) searchCache.delete(term);
+    });
+    searchCache.set(term, request);
+    if (searchCache.size > SEARCH_CACHE_SIZE) {
+      const oldest = searchCache.keys().next().value;
+      searchCache.delete(oldest);
+      searchAnswers.delete(oldest);
+    }
+  }
+
+  return searchCache.get(term);
+}
+
+// Поиск по названию, номеру и строке текста. Отдаёт последний полученный ответ { term, songs } — даже если он
+// на прежний запрос: пока ответ на новый в пути, список не пустеет на каждую букву. Ответ на более ранний
+// запрос, пришедший позже, новый не заменяет. error и errorTerm — последний запрос не удался.
+export function useSongSearch(term) {
+  const [answer, setAnswer] = useState(() => ({ term, songs: searchAnswers.get(term) ?? null, error: null, errorTerm: null }));
+  const [attempt, setAttempt] = useState(0);
+  const asked = useRef(0);
+  const shown = useRef(0);
+
+  useEffect(() => {
+    if (!term) return;
+    const order = ++asked.current;
+    const show = (update) => {
+      if (order < shown.current) return;
+      shown.current = order;
+      setAnswer(update);
+    };
+
+    searchSongs(term).then(
+      (songs) => show({ term, songs, error: null, errorTerm: null }),
+      (error) => show((prev) => ({ ...prev, error, errorTerm: term })),
+    );
+  }, [term, attempt]);
+
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  // Готовый ответ из кэша — сразу, не дожидаясь эффекта.
+  const cached = term ? searchAnswers.get(term) : undefined;
+
+  return { ...(cached ? { term, songs: cached, error: null, errorTerm: null } : answer), retry };
 }
 
 // Песня с текстом и аккордами; id === null — ничего не загружать.
