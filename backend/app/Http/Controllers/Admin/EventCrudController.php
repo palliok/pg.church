@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\PushReminder;
 use App\Enums\PushTopic;
 use App\Http\Controllers\Admin\Concerns\DefinesContactFields;
 use App\Http\Controllers\Admin\Concerns\HasListFilters;
@@ -11,6 +10,7 @@ use App\Models\CalendarSource;
 use App\Models\Event;
 use App\Models\PushSubscription;
 use App\Models\SongVariant;
+use App\Rules\EventReminderRows;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
@@ -19,7 +19,6 @@ use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Prologue\Alerts\Facades\Alert;
 
 class EventCrudController extends CrudController
@@ -120,10 +119,9 @@ class EventCrudController extends CrudController
         CRUD::field('stream_url')->label('Ссылка на трансляцию')->type('url')
             ->validationRules('nullable|url|max:255');
         CRUD::field('is_published')->label('Опубликовано')->type('switch')->default(true);
-        CRUD::field('push_reminder')->label('Напомнить подписчикам')->type('select_from_array')
-            ->options(PushReminder::options())->allows_null(true)
-            ->hint($this->pushHint())
-            ->validationRules($this->rules('nullable', Rule::enum(PushReminder::class)));
+        CRUD::field('push_reminders')->label('Напомнить подписчикам')->type('push_schedule')->mode('event')
+            ->hint($this->pushHint());
+        CRUD::setValidation(['push_reminders' => ['nullable', 'array', new EventReminderRows]]);
 
         $this->useFieldLabelsInValidationErrors();
     }
@@ -144,17 +142,15 @@ class EventCrudController extends CrudController
     }
 
     /**
-     * Подсказка к напоминанию: сколько подписчиков его получат, а если уже ушло — когда.
+     * Подсказка к напоминаниям: сколько подписчиков их получат и когда ушло последнее.
      */
     private function pushHint(): string
     {
         $sentAt = CRUD::getCurrentEntry() ? CRUD::getCurrentEntry()->push_sent_at : null;
-        $hint = 'Push-уведомление тем, кто подписался на события. Для событий, о которых стоит напомнить отдельно, — не для каждого служения. ';
 
-        if ($sentAt) {
-            return $hint.'Напоминание уже отправлено '.$sentAt->format('d.m.Y в H:i').'; если перенести событие или поменять срок — уйдёт заново';
-        }
-
-        return $hint.'Подписаны на события: '.PushSubscription::query()->wantsTopic(PushTopic::Events)->count();
+        return 'Push-уведомления тем, кто подписался на события, — для событий, о которых стоит напомнить отдельно, не для каждого служения. '
+            .'Сроки считаются от начала: перенесёте событие — напоминания переедут вместе с ним. '
+            .'Подписаны на события: '.PushSubscription::query()->wantsTopic(PushTopic::Events)->count()
+            .($sentAt ? '. Последнее напоминание ушло '.$sentAt->format('d.m.Y в H:i') : '');
     }
 }

@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\Concerns\ValidatesFromFields;
 use App\Models\Announcement;
 use App\Models\Event;
 use App\Models\PushSubscription;
+use App\Rules\PushTimeRows;
 use App\Support\RuDate;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
@@ -100,8 +101,11 @@ class AnnouncementCrudController extends CrudController
         CRUD::field('is_published')->label('Опубликовано')->type('switch')->default(true)->tab('Публикация');
         CRUD::field('is_main')->label('На главной')->type('switch')->tab('Публикация')
             ->hint('Это объявление покажется на главной вместо последнего. Можно выбрать только одно: выбор у другого объявления снимется. Пока выбранное снято с публикации или истекло, на главной — последнее');
-        CRUD::field('send_push')->label('Отправить уведомление')->type('switch')->tab('Публикация')
+        CRUD::field('send_push')->label('Уведомить при публикации')->type('switch')->tab('Публикация')
             ->hint($this->pushHint());
+        CRUD::field('push_times')->label('Уведомить ещё')->type('push_schedule')->mode('announcement')->tab('Публикация')
+            ->hint('Например, накануне сбора или в день встречи. Время московское; уведомление уходит, только пока объявление на сайте');
+        CRUD::setValidation(['push_times' => ['nullable', 'array', new PushTimeRows]]);
 
         $this->useFieldLabelsInValidationErrors();
     }
@@ -112,17 +116,17 @@ class AnnouncementCrudController extends CrudController
     }
 
     /**
-     * Подсказка к уведомлению: когда оно уйдёт и сколько подписчиков его получат, а если уже ушло — когда.
+     * Подсказка к уведомлению при публикации: когда оно уйдёт и сколько подписчиков его получат, а если уведомление уже уходило — когда.
      */
     private function pushHint(): string
     {
         $sentAt = CRUD::getCurrentEntry() ? CRUD::getCurrentEntry()->push_sent_at : null;
 
         if ($sentAt) {
-            return 'Уведомление уже отправлено '.$sentAt->format('d.m.Y в H:i').', второй раз не уйдёт';
+            return 'Последнее уведомление ушло '.$sentAt->format('d.m.Y в H:i').', при публикации второй раз не уйдёт';
         }
 
-        return 'Push-уведомление подписчикам сайта, один раз — в течение минуты после публикации (с будущей датой — когда объявление появится). '
+        return 'Push-уведомление подписчикам сайта в течение минуты после публикации (с будущей датой — когда объявление появится). '
             .'Для действительно важного: частые уведомления заставляют отписываться. Подписаны на объявления: '
             .PushSubscription::query()->wantsTopic(PushTopic::Announcements)->count();
     }

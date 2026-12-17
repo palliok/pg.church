@@ -84,6 +84,8 @@ self.addEventListener('push', (event) => {
     body,
     lang,
     tag: message.tag,
+    // Второе напоминание о том же событии заменяет первое, но звучит заново, а не подменяет его молча.
+    renotify: Boolean(message.tag),
     icon: '/icon-192.png',
     badge: '/badge-96.png',
     data: { url: prefix + (message.path || '/') },

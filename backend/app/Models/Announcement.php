@@ -11,15 +11,20 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Throwable;
 
 #[Fillable([
     'title', 'body', 'important', 'is_main', 'when_type', 'event_date', 'event_date_end', 'deadline', 'weekday', 'weekly_time',
     'when_note', 'event_id', 'place', 'links', 'main_text', 'main_items',
-    'published_at', 'visible_until', 'is_published', 'send_push',
+    'published_at', 'visible_until', 'is_published', 'send_push', 'push_times',
 ])]
 class Announcement extends Model
 {
     use CrudTrait, HasContactWays;
+
+    /** Не больше стольких уведомлений в назначенное время, кроме уведомления при публикации. */
+    public const int PUSH_TIMES_MAX = 5;
 
     /**
      * Get the attributes that should be cast.
@@ -137,6 +142,51 @@ class Announcement extends Model
         $event = $this->event;
 
         return $event?->is_published && $event->endsAtOrDefault()->gte(today()) ? $event : null;
+    }
+
+    /**
+     * Когда ещё уведомить подписчиков, кроме публикации, — по времени церкви.
+     *
+     * @return list<Carbon>
+     */
+    public function pushSchedule(): array
+    {
+        return array_map(fn (string $time) => Carbon::parse($time), $this->push_times);
+    }
+
+    /**
+     * Дата и время из формы: «2026-12-04T19:00» (datetime-local) или «2026-12-04 19:00»; null — не они.
+     */
+    public static function parsePushTime(string $value): ?Carbon
+    {
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?$/', trim($value))) {
+            return null;
+        }
+
+        try {
+            return Carbon::parse(trim($value))->startOfMinute();
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Моменты уведомлений ['2026-12-04 19:00', …] по порядку и без повторов. Форма присылает строки datetime-local
+     * или пустую строку, когда их нет.
+     */
+    protected function pushTimes(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value) => json_decode($value ?? '[]', true) ?: [],
+            set: function (mixed $value) {
+                $rows = is_string($value) ? (json_decode($value, true) ?? []) : (array) $value;
+                $times = collect($rows)->filter(fn (mixed $time) => is_string($time))
+                    ->map(fn (string $time) => self::parsePushTime($time)?->format('Y-m-d H:i'))
+                    ->filter()->unique()->sort()->take(self::PUSH_TIMES_MAX)->values()->all();
+
+                return ['push_times' => $times === [] ? null : json_encode($times)];
+            },
+        );
     }
 
     /**

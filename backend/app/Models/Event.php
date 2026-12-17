@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Enums\AnnouncementWhen;
-use App\Enums\PushReminder;
 use App\Models\Concerns\HasContactWays;
+use App\Support\EventReminder;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'title', 'tag', 'notice', 'starts_at', 'ends_at', 'all_day', 'place', 'address', 'description',
     'is_main', 'has_stream', 'stream_url', 'links', 'main_text', 'main_items', 'is_published', 'calendar_source_id', 'external_uid',
-    'push_reminder',
+    'push_reminders',
 ])]
 class Event extends Model
 {
@@ -40,7 +40,6 @@ class Event extends Model
             'has_stream' => 'boolean',
             'is_published' => 'boolean',
             'links' => 'array',
-            'push_reminder' => PushReminder::class,
             'push_sent_at' => 'datetime',
         ];
     }
@@ -48,16 +47,9 @@ class Event extends Model
     /**
      * Удалённое событие (например, пропавшее из календаря при синхронизации) обнуляет связь у объявлений.
      * Объявлениям без своей даты срок показа ставится по дню события, иначе они висели бы бессрочно.
-     * Перенесли событие или поменяли срок напоминания — напоминание уйдёт заново, к новому сроку.
      */
     protected static function booted(): void
     {
-        static::saving(function (Event $event) {
-            if ($event->isDirty(['starts_at', 'all_day', 'push_reminder'])) {
-                $event->push_sent_at = null;
-            }
-        });
-
         static::deleting(function (Event $event) {
             $event->announcements()
                 ->where('when_type', AnnouncementWhen::None)
@@ -116,11 +108,22 @@ class Event extends Model
     }
 
     /**
-     * Когда напомнить подписчикам; null — напоминание не нужно.
+     * Когда напомнить подписчикам — по строкам напоминаний; пусто — напоминать не нужно.
+     * Перенесли событие — сроки переехали вместе с ним, и напоминания уйдут заново.
+     *
+     * @return list<Carbon>
      */
-    public function pushRemindAt(): ?Carbon
+    public function pushSchedule(): array
     {
-        return $this->push_reminder?->remindAt($this->starts_at, $this->all_day);
+        return array_map(fn (array $reminder) => EventReminder::remindAt($reminder, $this->starts_at, $this->all_day), $this->push_reminders);
+    }
+
+    /**
+     * До какого момента напоминание ещё имеет смысл: до начала, у события на весь день — до конца его первого дня.
+     */
+    public function pushDeadline(): Carbon
+    {
+        return $this->all_day ? $this->starts_at->copy()->endOfDay() : $this->starts_at->copy();
     }
 
     /**
@@ -129,6 +132,18 @@ class Event extends Model
     public function scopePublished(Builder $query): void
     {
         $query->where('is_published', true);
+    }
+
+    /**
+     * Напоминания [{minutes} | {days, time}] (App\Support\EventReminder). Форма присылает строки
+     * {amount, unit, time} или пустую строку, когда напоминаний нет: они приводятся к виду для хранения.
+     */
+    protected function pushReminders(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value) => json_decode($value ?? '[]', true) ?: [],
+            set: fn (mixed $value) => ['push_reminders' => ($reminders = EventReminder::normalize($value)) ? json_encode($reminders) : null],
+        );
     }
 
     /**

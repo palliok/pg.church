@@ -68,7 +68,7 @@ class PushSender
      */
     public function eventReminder(Event $event): int
     {
-        $ttl = $event->all_day ? (int) now()->diffInSeconds($event->starts_at->copy()->endOfDay()) : (int) now()->diffInSeconds($event->starts_at);
+        $ttl = (int) now()->diffInSeconds($event->pushDeadline());
 
         return $this->broadcast(PushTopic::Events, [
             'type' => 'event',
