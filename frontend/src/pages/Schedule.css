@@ -181,14 +181,16 @@
 }
 .sched-row:hover { color: var(--row-fg); background: var(--c-page); }
 .sched-feed-day.is-today .sched-row.is-regular:hover { background: rgba(255, 255, 255, .6); }
-.sched-row.is-service, .sched-row.is-oneoff { --row-fg: #fff; --row-muted: rgba(255, 255, 255, .66); }
+.sched-row.is-service, .sched-row.is-oneoff, .sched-row.is-christmas { --row-fg: #fff; --row-muted: rgba(255, 255, 255, .66); }
 .sched-row.is-service { background: var(--glow-ink-row); }
+/* Рождественская — хвоя со звездой в углу (global.css, .is-christmas); звезда — в поле плашки, текст не задевает. */
+.sched-row.is-christmas { --star-at: 12px; --star-size: 10px; --star-glow: 26% 95%; background: var(--glow-xmas-row); }
 .sched-row.is-oneoff {
   background:
     radial-gradient(60% 120% at 100% 0%, rgba(255, 120, 70, .75), rgba(255, 120, 70, 0) 70%),
     var(--c-third);
 }
-.sched-row.is-service:hover, .sched-row.is-oneoff:hover { filter: brightness(1.12); }
+.sched-row.is-service:hover, .sched-row.is-oneoff:hover, .sched-row.is-christmas:hover { filter: brightness(1.12); }
 
 .sched-row-time { display: flex; align-items: center; margin: .035em 0 -.185em; font: 400 20px/1 var(--f-num); letter-spacing: -.03em; white-space: nowrap; }
 /* «Весь день» — словами, поэтому подписью, а не шрифтом цифр; верх прописных — вровень с цифрами времени. */
@@ -300,6 +302,8 @@
   .sched-row-allday { font-size: 12px; white-space: nowrap; }
   .sched-row-title { font-size: 24px; line-height: 1.1; letter-spacing: -.04em; }
   .sched-row-meta { margin-top: 0; font-size: 12px; line-height: 1.35; }
+  /* Строка во всю ширину: свет — по размеру, а не долей строки, иначе он расплывается на треть экрана. */
+  .sched-row.is-christmas { --star-at: 16px; --star-size: 14px; --star-glow: 240px 95%; }
   .sched-row-arrow { display: block; align-self: center; color: var(--row-muted); transition: color .2s, transform .2s; }
   .sched-row:hover .sched-row-arrow { color: var(--row-fg); transform: translateX(4px); }
 

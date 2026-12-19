@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AnnouncementWhen;
+use App\Enums\EventColor;
 use App\Models\Concerns\HasContactWays;
 use App\Support\EventReminder;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 #[Fillable([
-    'title', 'tag', 'notice', 'starts_at', 'ends_at', 'all_day', 'place', 'address', 'description',
+    'title', 'tag', 'notice', 'color', 'starts_at', 'ends_at', 'all_day', 'place', 'address', 'description',
     'is_main', 'has_stream', 'stream_url', 'links', 'main_text', 'main_items', 'is_published', 'calendar_source_id', 'external_uid',
     'push_reminders',
 ])]
@@ -36,6 +37,7 @@ class Event extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'all_day' => 'boolean',
+            'color' => EventColor::class,
             'is_main' => 'boolean',
             'has_stream' => 'boolean',
             'is_published' => 'boolean',

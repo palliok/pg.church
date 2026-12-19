@@ -34,6 +34,8 @@
   container-type: inline-size;
 }
 .ev-poster.is-service { background: var(--glow-ink); }
+/* Рождественская — хвоя со звездой в углу (global.css, .is-christmas), кнопка цвета звезды. */
+.ev-poster.is-christmas { --star-at: 28px; --star-size: 22px; --ev-cta-bg: #fff4d8; background: var(--glow-xmas); }
 .ev-poster.is-oneoff {
   --ev-cta-bg: #fff;
   background:
@@ -202,6 +204,8 @@ a.ev-place:hover .ev-place-text { text-decoration: underline; text-decoration-th
   .ev-back { font-size: 12px; }
 
   .ev-poster { padding: 64px; border-radius: 36px; }
+  /* Широкая афиша: свет — по размеру, а не долей ширины, звезда крупнее и в поле афиши. */
+  .ev-poster.is-christmas { --star-at: 40px; --star-size: 30px; --star-glow: 460px 320px; }
   .ev-poster-tags { margin-bottom: 40px; }
   .ev-pill { height: 32px; font-size: 12px; }
   .ev-title { font-size: 54px; }

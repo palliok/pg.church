@@ -63,11 +63,22 @@ function eventCategory(raw) {
   return CATEGORY_HINTS.find(([, pattern]) => pattern.test(text))?.[0] ?? (raw.main ? 'Богослужение' : null);
 }
 
+// Цвета, которые сотрудник выбирает в админке (поле color), — какому типу оформления они соответствуют.
+// «Сочельник» и «Рождество» — свой тип: хвойная плашка со звездой (global.css, .is-christmas).
+const KIND_BY_COLOR = { dark: 'service', wine: 'oneoff', light: 'regular', 'christmas-eve': 'christmas', christmas: 'christmas' };
+
 // Тип события задаёт цвет его карточки — одинаково в карусели на главной и на странице события:
 // богослужение — тёмная, важное разовое событие (main) — винная, остальные встречи — тёплые серые.
+// Цвет, выбранный в админке, главнее: «Концерт хора» можно сделать тёмным, а служение — светлым.
 export function eventKind(event) {
+  if (KIND_BY_COLOR[event.color]) return KIND_BY_COLOR[event.color];
   if (event.category === 'Богослужение') return 'service';
   return event.main ? 'oneoff' : 'regular';
+}
+
+// Картинка под праздничным событием (ChristmasSky): в сочельник — пастухи в поле, на Рождество — хлев с яслями.
+export function christmasScene(event) {
+  return event.color === 'christmas-eve' ? 'shepherds' : 'stable';
 }
 
 // Последний день события. У события на весь день окончание — сам последний день,

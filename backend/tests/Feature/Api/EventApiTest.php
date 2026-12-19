@@ -61,6 +61,17 @@ class EventApiTest extends TestCase
         $this->assertSame(['contact:'.$marina->id], $event->fresh()->main_items);
     }
 
+    public function test_color_chosen_in_admin_is_returned_and_null_when_automatic(): void
+    {
+        Event::query()->create(['title' => 'Концерт хора', 'starts_at' => '2026-10-18 18:00', 'color' => 'wine']);
+        Event::query()->create(['title' => 'Хор', 'starts_at' => '2026-10-19 19:00']);
+
+        $this->getJson('/api/v1/events')
+            ->assertOk()
+            ->assertJsonPath('data.0.color', 'wine')
+            ->assertJsonPath('data.1.color', null);
+    }
+
     public function test_index_lists_upcoming_published_events_in_chronological_order(): void
     {
         Event::query()->create(['title' => 'Прошедшее', 'starts_at' => '2026-10-13 19:00']);

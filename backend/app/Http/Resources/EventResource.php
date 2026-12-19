@@ -34,6 +34,8 @@ class EventResource extends JsonResource
             'tag' => $this->tag,
             // Красная плашка: «Нужна регистрация», «Осталось 20 мест».
             'notice' => $this->notice,
+            // Цвет карточки, выбранный в админке: dark, wine, light, christmas-eve, christmas; null — сайт выбирает сам.
+            'color' => $this->color?->value,
             'main' => $this->is_main,
             'live' => $this->has_stream,
             'streamUrl' => $this->stream_url,

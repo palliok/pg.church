@@ -2,7 +2,8 @@ import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { getLang, t } from '../i18n.js';
 import { churchToday, dayStamp, daysFromToday, isoDate, isoTime, monthLabel, shortDate, startsIn, weekdayLabel } from '../api/dates.js';
-import { eventKind } from '../api/events.js';
+import { christmasScene, eventKind } from '../api/events.js';
+import ChristmasSky from './ChristmasSky.jsx';
 import { EventTag, LiveTag, NoticeTag } from './EventVisuals.jsx';
 import LongArrow from './LongArrow.jsx';
 import { HomeScheduleSkeleton } from './Skeletons.jsx';
@@ -50,6 +51,7 @@ function NextCard({ event: e }) {
 
   return (
     <Link to={`/schedule/${e.id}`} className={`home-next is-${eventKind(e)}`}>
+      {eventKind(e) === 'christmas' && <ChristmasSky scene={christmasScene(e)} seed={e.id} />}
       {e.notice && <span className="home-next-pill">{e.notice}</span>}
       <span className="home-next-title">{e.title}</span>
       <NextDate event={e} />
@@ -239,6 +241,7 @@ function CarouselCard({ event: e, now }) {
 
   return (
     <Link to={`/schedule/${e.id}`} className={`home-carousel-card is-${eventKind(e)}`}>
+      {eventKind(e) === 'christmas' && <ChristmasSky scene={christmasScene(e)} seed={e.id} />}
       <span className="home-carousel-top">
         <span className="home-carousel-date">
           <span className={`home-carousel-num${e.multiDay ? ' is-range' : ''}`}>{e.multiDay ? `${e.day}–${e.lastDay.day}` : e.day}</span>

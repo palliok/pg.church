@@ -21,6 +21,7 @@
   --c-main-hover: #00ceff;
   --c-second: #02407d;
   --c-third: #742a2a; /* винный: главное событие в расписании, молодёжь и дети в календаре месяца */
+  --c-fir: #16402e; /* хвоя: рождественские события */
   --c-signal: #ec3a2f;
   --c-stroke: rgba(35, 31, 32, 0.3);
   --c-white-70: rgba(255, 255, 255, 0.7);
@@ -174,6 +175,56 @@ input, textarea, select { font-family: inherit; }
 
 @media (max-width: 900px) {
   .container { padding: 0 16px; }
+}
+
+/* Рождественское событие (цвет «Рождественский» в админке, eventKind christmas): хвойная плашка, и у света в углу
+   есть источник — звезда. Свет собран вокруг неё тесно: широкий золотой круг на зелёном даёт грязную оливковую полосу.
+   Компонент задаёт фон (--glow-xmas — карточка, --glow-xmas-row — строка) и, если надо, где звезда: центр в --star-at
+   от верхнего правого угла, размер --star-size, размер света --star-glow. В строке свет тусклее и короче по высоте:
+   под ним стоят подпись и стрелка, светлое пятно их бы съело.
+   Свет объявлен здесь, а не в :root, — чтобы брал --star-at и --star-glow своей карточки. */
+.is-christmas {
+  --star-at: 16px;
+  --star-size: 14px;
+  --star-glow: 45% 45%;
+  --glow-xmas:
+    radial-gradient(var(--star-glow) at calc(100% - var(--star-at)) var(--star-at), rgba(255, 236, 190, .9), rgba(255, 226, 160, .35) 35%, rgba(255, 226, 160, 0) 75%),
+    radial-gradient(60% 50% at 0% 100%, rgba(64, 160, 110, .5), rgba(64, 160, 110, 0) 72%),
+    var(--c-fir);
+  /* В строке — пара неподвижных звёздочек у звезды, в углу, где нет текста: строка — кусочек той же ночи, что на афише. */
+  --glow-xmas-row:
+    radial-gradient(circle at calc(100% - 46px) 26%, rgba(255, 255, 255, .7) 0 1px, rgba(255, 255, 255, 0) 1.6px),
+    radial-gradient(circle at calc(100% - 30px) 76%, rgba(255, 255, 255, .5) 0 .8px, rgba(255, 255, 255, 0) 1.4px),
+    radial-gradient(circle at calc(100% - 84px) 18%, rgba(255, 255, 255, .45) 0 .8px, rgba(255, 255, 255, 0) 1.4px),
+    radial-gradient(var(--star-glow) at calc(100% - var(--star-at)) var(--star-at), rgba(255, 230, 175, .6), rgba(255, 220, 150, .2) 40%, rgba(255, 220, 150, 0) 75%),
+    var(--c-fir);
+  position: relative;
+  /* Рождественская ночь (ChristmasSky) рисуется под содержимым, но над фоном самой карточки. */
+  isolation: isolate;
+}
+/* В карточке с рождественской ночью звезда своя, большая. */
+.is-christmas:has(> .xmas-sky)::after { display: none; }
+.is-christmas::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--star-at) - var(--star-size) / 2);
+  right: calc(var(--star-at) - var(--star-size) / 2);
+  width: var(--star-size);
+  height: var(--star-size);
+  background: #fff4d8;
+  filter: drop-shadow(0 0 6px rgba(255, 214, 140, .95));
+  pointer-events: none;
+  animation: xmas-star-twinkle 4s ease-in-out infinite;
+  -webkit-mask: var(--star-shape) center / contain no-repeat;
+  mask: var(--star-shape) center / contain no-repeat;
+  --star-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.7 7.3 16.7 11.3 24 12 16.7 12.7 12.7 16.7 12 24 11.3 16.7 7.3 12.7 0 12 7.3 11.3 11.3 7.3 12 0Z'/%3E%3C/svg%3E");
+}
+@keyframes xmas-star-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .6; transform: scale(.72); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-christmas::after { animation: none; }
 }
 
 .visually-hidden {

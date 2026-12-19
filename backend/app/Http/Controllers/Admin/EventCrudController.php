@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\EventColor;
 use App\Enums\PushTopic;
 use App\Http\Controllers\Admin\Concerns\DefinesContactFields;
 use App\Http\Controllers\Admin\Concerns\HasListFilters;
@@ -19,6 +20,7 @@ use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Prologue\Alerts\Facades\Alert;
 
 class EventCrudController extends CrudController
@@ -115,6 +117,12 @@ class EventCrudController extends CrudController
         $this->addContactFields(buttonHint: 'Крупная кнопка на афише события, например «Регистрация»');
         CRUD::field('form_script')->type('view')->view('admin.event-form');
         CRUD::field('is_main')->label('Главное событие')->type('switch');
+        CRUD::field('color')->label('Цвет на сайте')->type('event_color')
+            ->options(['' => 'Автоматически'] + EventColor::options())->default('')
+            ->hint('Цвет карточки в расписании, на главной и на странице события. Автоматически — по названию и метке: '
+                .'богослужение тёмное, главное событие винное, остальные светлые. «Сочельник» и «Рождество» — хвоя со звездой '
+                .'и ночная картинка на афише: пастухи в поле или хлев с яслями; сами не выбираются')
+            ->validationRules($this->rules('nullable', Rule::enum(EventColor::class)));
         CRUD::field('has_stream')->label('Есть трансляция')->type('switch');
         CRUD::field('stream_url')->label('Ссылка на трансляцию')->type('url')
             ->validationRules('nullable|url|max:255');
@@ -134,7 +142,7 @@ class EventCrudController extends CrudController
             CRUD::field('calendar_notice')->type('custom_html')->value(
                 '<div class="alert alert-info mb-0">Событие загружено из календаря «'.e($source->name).'». '
                 .'Название, описание, место и время обновляются при каждой синхронизации — меняйте их в самом календаре. '
-                .'Метку, гимны, трансляцию и публикацию можно менять здесь.</div>'
+                .'Метку, цвет, гимны, трансляцию и публикацию можно менять здесь.</div>'
             );
         }
 

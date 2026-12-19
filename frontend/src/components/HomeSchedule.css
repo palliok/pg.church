@@ -23,6 +23,7 @@
 }
 .home-next:hover { color: var(--next-fg); filter: brightness(1.06); }
 .home-next.is-service { background: var(--glow-ink); }
+.home-next.is-christmas { --star-at: 20px; --star-size: 16px; background: var(--glow-xmas); }
 .home-next.is-oneoff {
   background:
     radial-gradient(70% 55% at 100% 0%, rgba(255, 120, 70, .85), rgba(255, 120, 70, 0) 70%),
@@ -96,14 +97,16 @@
   transition: background .2s, filter .2s;
 }
 .home-sched-row:hover { color: var(--row-fg); background: var(--c-page); }
-.home-sched-row.is-service, .home-sched-row.is-oneoff { --row-fg: #fff; --row-muted: rgba(255, 255, 255, .66); }
+.home-sched-row.is-service, .home-sched-row.is-oneoff, .home-sched-row.is-christmas { --row-fg: #fff; --row-muted: rgba(255, 255, 255, .66); }
 .home-sched-row.is-service { background: var(--glow-ink-row); }
+/* Звезда — в углу плашки, в её поле: строку текста не задевает. */
+.home-sched-row.is-christmas { --star-at: 11px; --star-size: 10px; --star-glow: 26% 95%; background: var(--glow-xmas-row); }
 .home-sched-row.is-oneoff {
   background:
     radial-gradient(60% 120% at 100% 0%, rgba(255, 120, 70, .75), rgba(255, 120, 70, 0) 70%),
     var(--c-third);
 }
-.home-sched-row.is-service:hover, .home-sched-row.is-oneoff:hover { filter: brightness(1.12); }
+.home-sched-row.is-service:hover, .home-sched-row.is-oneoff:hover, .home-sched-row.is-christmas:hover { filter: brightness(1.12); }
 
 .home-sched-time { display: flex; align-items: center; margin: .035em 0 -.185em; font: 400 20px/1 var(--f-num); letter-spacing: -.03em; white-space: nowrap; }
 .home-sched-allday { margin: -.03em 0 -.1em; font: 400 10.5px/1.25 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--row-muted); white-space: normal; }
@@ -144,8 +147,18 @@
 .home-carousel-card { --tag-h: 28px; --tag-px: 11px; --tag-fs: 11px; flex: 0 0 270px; height: 310px; scroll-snap-align: start; display: flex; flex-direction: column; padding: 18px; border-radius: 30px; background: var(--c-warm); color: var(--c-ink); }
 /* Цвет — по типу события, как у панели на странице события: встреча — тёплый серый, богослужение — тёмный,
    важное разовое событие — винный. Свет в углах — тот же, что у афиши (EventDetail.css, .ev-poster). */
-.home-carousel-card.is-service, .home-carousel-card.is-oneoff { --tag-line: rgba(255,255,255,.4); color: #fff; }
+.home-carousel-card.is-service, .home-carousel-card.is-oneoff, .home-carousel-card.is-christmas { --tag-line: rgba(255,255,255,.4); color: #fff; }
 .home-carousel-card.is-service { background: var(--glow-ink); }
+.home-carousel-card.is-christmas { --star-at: 22px; --star-size: 16px; background: var(--glow-xmas); }
+/* Звезда — в пустой середине карточки, между датой и названием: в верхнем углу стоят пометки.
+   Стадо — внизу справа, на уровне плашки места: над ним название, а справа от плашки пусто. */
+.home-carousel-card .xmas-sky { --star-top: 42%; --star-right: 54px; --scene-bottom: 10px; --scene-h: 68px; }
+/* Карточка «ближайшее» в сетке главной невысокая: в хлеву окно со звездой поднимается и становится меньше,
+   чтобы не закрыть Иосифа, а хлев с окном прижимается к правому краю — подальше от конца названия.
+   Окно — над яслями: --star-right = --scene-right + 0,7 × --scene-h. */
+@media (min-width: 1081px) {
+  .home-next .xmas-sky.is-stable { --scene-right: -10px; --star-right: 39px; --star-top: 34%; --star-size: 28px; }
+}
 .home-carousel-card.is-oneoff {
   --tag-alert-bg: #fff;
   --tag-alert-fg: var(--c-ink);

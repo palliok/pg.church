@@ -228,7 +228,7 @@ function contactBlocks({ links = [], people = [], main = [], mainText = null }) 
 // category — направление (тег в ленте и фильтр расписания); бэкенд его пока не отдаёт
 // (описано в README фронтенда, раздел «Моки»).
 // endsAt — окончание многодневного события; у события на весь день (allDay) — его последний день в 00:00, как на бэке.
-function event(id, { title, tag, category, startsAt, minutes, endsAt = null, allDay = false, place, addr = ADDRESS, desc, notice = null, contacts = {}, main = false, live: hasStream = false, withSermon = false, hymnNums = [] }) {
+function event(id, { title, tag, category, startsAt, minutes, endsAt = null, allDay = false, place, addr = ADDRESS, desc, notice = null, color = null, contacts = {}, main = false, live: hasStream = false, withSermon = false, hymnNums = [] }) {
   const weekday = WEEKDAYS[startsAt.getDay()];
   const time = allDay ? null : `${pad(startsAt.getHours())}:${pad(startsAt.getMinutes())}`;
   // Гимны — песни с буквой выбранного варианта, если он не основной: у песни 60 — «б».
@@ -239,6 +239,7 @@ function event(id, { title, tag, category, startsAt, minutes, endsAt = null, all
     title,
     tag,
     notice,
+    color,
     category,
     main,
     live: hasStream,
@@ -356,9 +357,33 @@ const REGULAR = [
   }],
 ];
 
-// Разовое главное событие на этой неделе: [через сколько дней, часы, минуты, длительность в минутах, событие].
-// Нужно, чтобы в карусели на главной была видна карточка главного события (не богослужения).
+// Разовые события: [через сколько дней, часы, минуты, длительность в минутах, событие].
+// Концерт — карточка главного события (не богослужения) в карусели на главной. Рождественский вечер — сегодня,
+// ближайшим: картинка «внутри хлева» (цвет «Рождество», ChristmasSky) видна сразу на главной и на афише, хвойная
+// плашка — в ленте; служение в сочельник — ночное поле с пастухами (цвет «Сочельник»).
 const ONE_OFF = [
+  [0, 19, 0, 120, {
+    title: 'Рождественский вечер',
+    tag: 'Праздник',
+    category: 'Общение',
+    place: 'Главный зал',
+    desc: [
+      'Рождественские гимны при свечах, сценка о Рождестве от детского служения и короткое слово о том, зачем Бог стал человеком.',
+      'После — чай с пирогами в фойе. Приходите всей семьёй и зовите друзей.',
+    ],
+    color: 'christmas',
+    main: true,
+    live: true,
+  }],
+  [5, 18, 0, 90, {
+    title: 'Служение в сочельник',
+    tag: 'Праздник',
+    category: 'Богослужение',
+    place: 'Главный зал',
+    desc: ['Читаем о рождении Христа по Евангелию от Луки, поём рождественские гимны и молимся вместе.'],
+    color: 'christmas-eve',
+    live: true,
+  }],
   [2, 18, 0, 120, {
     title: 'Концерт хора',
     tag: 'Праздник',

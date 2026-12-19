@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\EventColor;
 use App\Enums\PostType;
 use App\Models\Announcement;
 use App\Models\CalendarSource;
@@ -173,6 +174,35 @@ class AdminPanelTest extends TestCase
                 'title' => 'Поле «Название» обязательно для заполнения.',
                 'starts_at' => 'Поле «Дата и время начала» должно быть датой.',
             ]);
+    }
+
+    public function test_admin_chooses_event_color_or_leaves_it_automatic(): void
+    {
+        $this->actingAsAdmin();
+
+        $this->get('/admin/event/create')->assertOk()
+            ->assertSee('event-color-swatch is-wine', false)
+            ->assertSee('Автоматически');
+
+        $this->post('/admin/event', ['title' => 'Концерт хора', 'starts_at' => '2026-10-18T18:00', 'color' => 'wine'])
+            ->assertSessionHasNoErrors();
+        $this->post('/admin/event', ['title' => 'Хор', 'starts_at' => '2026-10-19T19:00', 'color' => ''])
+            ->assertSessionHasNoErrors();
+        // Самое длинное значение помещается в колонку.
+        $this->post('/admin/event', ['title' => 'Сочельник', 'starts_at' => '2026-12-24T18:00', 'color' => 'christmas-eve'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(EventColor::ChristmasEve, Event::query()->where('title', 'Сочельник')->sole()->color);
+
+        $concert = Event::query()->where('title', 'Концерт хора')->sole();
+        $this->assertSame(EventColor::Wine, $concert->color);
+        $this->assertNull(Event::query()->where('title', 'Хор')->sole()->color);
+
+        // Форма правки показывает выбранный цвет.
+        $this->get("/admin/event/{$concert->id}/edit")->assertOk()
+            ->assertSee('<input type="hidden" value="wine" name="color" />', false);
+
+        $this->post('/admin/event', ['title' => 'Пикник', 'starts_at' => '2026-10-20T12:00', 'color' => 'green'])
+            ->assertSessionHasErrors('color');
     }
 
     public function test_places_are_suggested_and_people_are_chosen_in_event_and_announcement_forms(): void

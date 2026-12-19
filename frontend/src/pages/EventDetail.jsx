@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom';
 import { t } from '../i18n.js';
 import CalendarOptions from '../components/CalendarOptions.jsx';
+import ChristmasSky from '../components/ChristmasSky.jsx';
 import { MainButtonLink, PersonPill, WayPill } from '../components/ContactWays.jsx';
 import useContactSheet from '../components/useContactSheet.jsx';
 import { BackIcon, CalendarIcon, ExternalIcon, PhoneIcon, PinIcon, ShareLineIcon } from '../components/Icons.jsx';
@@ -10,7 +11,7 @@ import LoadStatus from '../components/LoadStatus.jsx';
 import { EventSkeleton } from '../components/Skeletons.jsx';
 import LongArrow from '../components/LongArrow.jsx';
 import { directWay, onlyPhones } from '../api/contacts.js';
-import { eventKind, useEvent, useEvents } from '../api/events.js';
+import { christmasScene, eventKind, useEvent, useEvents } from '../api/events.js';
 import { useLive } from '../api/live.js';
 import { useChurch } from '../api/church.js';
 import { churchToday, dayStamp, isoDate, isoTime, monthLabel, shortDate, weekdayLabel } from '../api/dates.js';
@@ -261,6 +262,7 @@ function Poster({ event: ev }) {
 
   return (
     <section className={`ev-poster is-${eventKind(ev)}`}>
+      {eventKind(ev) === 'christmas' && <ChristmasSky variant="poster" scene={christmasScene(ev)} seed={ev.id} />}
       <Grain />
 
       <div className="ev-poster-head">
