@@ -5,6 +5,7 @@ import App from './App.jsx';
 import ChurchProvider from './api/ChurchProvider.jsx';
 import { registerPushWorker } from './api/push.js';
 import { getLang, translatePage } from './i18n.js';
+import { listenInstallPrompt } from './install.js';
 import './styles/global.css';
 import './styles/pages.css';
 import './styles/story.css';
@@ -20,6 +21,7 @@ function Root() {
 }
 
 registerPushWorker();
+listenInstallPrompt();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

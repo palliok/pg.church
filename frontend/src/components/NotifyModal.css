@@ -53,6 +53,22 @@
 .notify-off:hover:not(:disabled) { color: var(--c-ink); text-decoration-color: currentColor; }
 .notify-off:disabled { opacity: .45; cursor: default; }
 
+/* Шаги «как добавить на экран „Домой“» (iPhone): строки через тонкую линию, как темы, слева номер в кружке,
+   рядом с названием кнопки — её значок из iOS. */
+.notify-steps { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: notify-step; border-top: 1px solid var(--c-line); }
+.notify-step { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 12px 0 12px 44px; border-bottom: 1px solid var(--c-line); counter-increment: notify-step; }
+.notify-step::before {
+  content: counter(notify-step); position: absolute; left: 0; top: 12px;
+  width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--c-page); font: 700 15px/1 var(--f-sans); color: var(--c-ink);
+}
+/* Значок стоит в строке текста: переносится, только если ему не хватило места. Распорка в 30px держит
+   первую строку вровень с номером — и со значком, и без него. */
+.notify-step-title { font: 700 17px/1.3 var(--f-sans); letter-spacing: -.02em; }
+.notify-step-title::before { content: ''; display: inline-block; height: 30px; vertical-align: middle; }
+.notify-step-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-left: 8px; vertical-align: middle; border-radius: 9px; background: var(--c-page); color: #007aff; }
+.notify-step-note { font: 400 14px/1.4 var(--f-sans); color: var(--c-gray-text); text-wrap: pretty; }
+
 .notify-error { margin: 12px 0 0; font: 400 14px/1.4 var(--f-sans); color: #c0392b; }
 
 .notify-panel button:focus-visible, .notify-switch:focus-visible { outline: 2px solid var(--c-second); outline-offset: 3px; }

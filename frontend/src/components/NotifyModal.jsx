@@ -24,11 +24,56 @@ export function BellIcon({ size = 18 }) {
   );
 }
 
+// Кнопка «Поделиться» и пункт «На экран „Домой“» — такими, как их рисует iOS, чтобы их было легко найти.
+function ShareIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 2.5v12M8.5 6 12 2.5 15.5 6" />
+      <path d="M8.5 9.5H7A1.5 1.5 0 0 0 5.5 11v8.5A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V11A1.5 1.5 0 0 0 17 9.5h-1.5" />
+    </svg>
+  );
+}
+
+function AddIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <rect x="4" y="4" width="16" height="16" rx="4" />
+      <path d="M12 8.5v7M8.5 12h7" />
+    </svg>
+  );
+}
+
+// На iPhone и iPad push работает только у сайта на экране «Домой» — по шагам, как его туда добавить.
+function HomeScreenSteps() {
+  return (
+    <>
+      <p className="notify-text">На iPhone уведомления приходят, только если сайт добавлен на экран «Домой»:</p>
+      <ol className="notify-steps">
+        <li className="notify-step">
+          <span className="notify-step-title">
+            Нажмите «Поделиться»
+            <span className="notify-step-icon"><ShareIcon /></span>
+          </span>
+          <span className="notify-step-note">Если кнопки не видно, она в меню «⋯».</span>
+        </li>
+        <li className="notify-step">
+          <span className="notify-step-title">
+            Выберите «На экран „Домой“»
+            <span className="notify-step-icon"><AddIcon /></span>
+          </span>
+          <span className="notify-step-note">Если пункта нет, пролистайте список вниз.</span>
+        </li>
+        <li className="notify-step">
+          <span className="notify-step-title">Откройте сайт с экрана «Домой»</span>
+          <span className="notify-step-note">Там включите уведомления в меню.</span>
+        </li>
+      </ol>
+    </>
+  );
+}
+
 // Пояснение вместо переключателей, когда включить уведомления здесь нельзя.
 function Unavailable({ status }) {
-  if (status === 'ios-home') {
-    return <p className="notify-text">На iPhone уведомления приходят, только если сайт добавлен на экран «Домой»: «Поделиться» → «На экран „Домой“».</p>;
-  }
   if (status === 'denied') {
     return <p className="notify-text">Уведомления запрещены в браузере. Разрешите их в настройках сайта — значок слева от адреса.</p>;
   }
@@ -44,6 +89,7 @@ function ErrorText({ error }) {
 
 // Окно «Уведомления»: три темы переключателями и одна кнопка «Включить». Когда уведомления уже включены,
 // переключатель сохраняется сразу, а выключенные все темы — это отписка. На телефоне — шторка снизу.
+// На iPhone вне экрана «Домой» вместо переключателей — шаги, как добавить туда сайт.
 export default function NotifyModal({ onClose }) {
   const panelRef = useRef(null);
   const touchY = useRef(null);
@@ -151,7 +197,14 @@ export default function NotifyModal({ onClose }) {
           </>
         )}
 
-        {['ios-home', 'denied', 'unsupported'].includes(push.status) && <Unavailable status={push.status} />}
+        {push.status === 'ios-home' && (
+          <>
+            <HomeScreenSteps />
+            <button type="button" className="notify-primary" onClick={onClose}>Понятно</button>
+          </>
+        )}
+
+        {['denied', 'unsupported'].includes(push.status) && <Unavailable status={push.status} />}
       </div>
     </div>,
     document.body,

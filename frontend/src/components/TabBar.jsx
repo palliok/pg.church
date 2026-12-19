@@ -2,6 +2,7 @@ import { cloneElement, useCallback, useEffect, useLayoutEffect, useRef, useState
 import { Link, useLocation } from 'react-router-dom';
 import LongArrow from './LongArrow.jsx';
 import NotifyModal, { BellIcon } from './NotifyModal.jsx';
+import { useInstallPrompt } from '../install.js';
 import './TabBar.css';
 
 // Нижняя панель на телефоне по макету design_handoff_tabbar_5a: 4 вкладки, бургер в центре и меню на весь экран.
@@ -70,6 +71,15 @@ function bumpPath(bump, width) {
 }
 
 // Иконка вкладки: статичная копия и копия, которая прорисовывается по контурам при наведении.
+// Стрелка вниз на полку — «установить».
+function InstallIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14" />
+    </svg>
+  );
+}
+
 function TabIcon({ tab }) {
   const wrap = (children) => (tab.rotate ? <g transform={`rotate(${tab.rotate} 12 12)`}>{children}</g> : children);
   return (
@@ -91,6 +101,7 @@ export default function TabBar() {
   const [drawing, setDrawing] = useState(null);
   const [notifyOpen, setNotifyOpen] = useState(false);
   const closeNotify = useCallback(() => setNotifyOpen(false), []);
+  const installPrompt = useInstallPrompt();
   const active = menuOpen ? null : activeTab(pathname);
 
   const barRef = useRef(null);
@@ -196,10 +207,26 @@ export default function TabBar() {
             </li>
           ))}
         </ul>
+        {/* Установить сайт на экран «Домой» — тоже не раздел, кнопкой в другом углу. Есть, только когда браузер
+            сам говорит, что сайт можно установить: на Android в Chrome и браузерах на его основе. */}
+        {installPrompt.available && (
+          <button
+            type="button"
+            className="tabbar-menu-action tabbar-menu-install"
+            style={{ '--i': 0 }}
+            onClick={() => {
+              setMenuOpen(false);
+              installPrompt.install();
+            }}
+          >
+            <InstallIcon />
+            Установить
+          </button>
+        )}
         {/* Не раздел, а настройка — поэтому не строкой списка, а кнопкой в углу меню. */}
         <button
           type="button"
-          className="tabbar-menu-notify"
+          className="tabbar-menu-action tabbar-menu-notify"
           style={{ '--i': 0 }}
           aria-haspopup="dialog"
           onClick={() => {
