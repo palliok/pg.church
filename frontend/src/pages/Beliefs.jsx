@@ -16,6 +16,10 @@ const SWAP_MS = 550;
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
+// Высота экрана для фаз прокрутки — высота сцены (100vh в CSS, как и у дорожки). Не window.innerHeight:
+// на телефоне он меняется, когда браузер прячет и показывает адресную строку, и карточка дёргалась,
+// а у границы главы шторка срабатывала туда-обратно.
+const screenH = (sc) => sc?.offsetHeight || window.innerHeight;
 // Шторка — голубая, как на обложке «О церкви»; на голубой главе — тёмная, иначе её не видно.
 const curtainOf = (c) => (c.bg === 'var(--c-main)' ? 'var(--c-ink)' : 'var(--c-main)');
 
@@ -57,7 +61,7 @@ export default function Beliefs() {
   const chapterTop = (i) => {
     const el = track.current;
     if (!el) return 0;
-    const vh = window.innerHeight;
+    const vh = screenH(scene.current);
     return el.getBoundingClientRect().top + window.scrollY + (EXPAND + (i + 0.35) * CHAPTER) * vh;
   };
   const scrollToChapter = (i, smooth = true) => {
@@ -72,7 +76,7 @@ export default function Beliefs() {
       const el = track.current;
       const sc = scene.current;
       if (!el || !sc) return;
-      const vh = window.innerHeight;
+      const vh = screenH(sc);
       const r = el.getBoundingClientRect();
       const y = -r.top;
       const end = r.height - vh;
@@ -114,7 +118,15 @@ export default function Beliefs() {
         <div
           ref={scene}
           className="bx-scene"
-          style={{ '--ch-bg': c.bg, '--ch-ink': c.ink, '--ch-curtain': curtainOf(CHAPTERS[active]) }}
+          style={{
+            '--ch-bg': c.bg,
+            '--ch-ink': c.ink,
+            '--ch-light': c.light[0],
+            '--ch-light-a': c.light[1],
+            '--ch-deep': c.deep[0],
+            '--ch-deep-a': c.deep[1],
+            '--ch-curtain': curtainOf(CHAPTERS[active]),
+          }}
         >
           <div className="bx-card">
             {/* Первый проход — при открытии страницы, как у обложки; дальше — при каждой смене главы. */}

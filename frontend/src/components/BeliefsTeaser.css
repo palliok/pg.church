@@ -8,8 +8,14 @@
   gap: 32px;
   padding: 44px 20px 40px;
   border-radius: 30px;
-  /* Светлое поле фирменного голубого — вода, первое крещение у озера в Озерках. */
-  background: color-mix(in srgb, var(--c-main) 22%, #fff);
+  /* Светлое поле фирменного голубого — вода, первое крещение у озера в Озерках. Свет в углах, как у глав
+     на странице «Во что мы верим»: белый блик справа сверху, голубая глубина слева снизу. */
+  --glow-a: 70% 60%;
+  --glow-b: 65% 55%;
+  background:
+    radial-gradient(var(--glow-a) at 100% 0%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(var(--glow-b) at 0% 100%, rgba(2, 183, 227, .42), rgba(2, 183, 227, 0) 72%),
+    color-mix(in srgb, var(--c-main) 22%, #fff);
   color: var(--c-ink);
   text-align: center;
 }
@@ -22,7 +28,7 @@
 .bq-cta:hover svg { transform: translateX(4px); }
 
 @media (min-width: 861px) {
-  .bq { gap: 44px; padding: 80px clamp(40px, 6vw, 110px) 72px; }
+  .bq { --glow-a: 45% 80%; --glow-b: 40% 75%; gap: 44px; padding: 80px clamp(40px, 6vw, 110px) 72px; }
   .bq-text { max-width: 21em; font-size: clamp(40px, 4.3vw, 64px); line-height: 1.2; }
 }
 

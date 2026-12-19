@@ -19,7 +19,14 @@
   inset: 0;
   isolation: isolate;
   overflow: hidden;
-  background: var(--ch-bg);
+  /* Свет в углах, у каждой главы свой (data/beliefs.js). На телефоне карточка высокая и узкая — пятна вытянуты
+     по ширине, на десктопе — по высоте, иначе свет лёг бы полосой вдоль края. */
+  --glow-a: 95% 42%;
+  --glow-b: 90% 40%;
+  background:
+    radial-gradient(var(--glow-a) at 100% 0%, rgba(var(--ch-light), var(--ch-light-a)), rgba(var(--ch-light), 0) 70%),
+    radial-gradient(var(--glow-b) at 0% 100%, rgba(var(--ch-deep), var(--ch-deep-a)), rgba(var(--ch-deep), 0) 72%),
+    var(--ch-bg);
   color: var(--ch-ink);
   clip-path: inset(0 calc(var(--side) * var(--in)) calc(var(--bottom) * var(--in)) calc(var(--side) * var(--in)) round calc(var(--radius) * var(--in)));
   animation: bx-rise .7s cubic-bezier(.7, 0, .2, 1) both;
@@ -86,6 +93,7 @@
 
 @media (min-width: 861px) {
   .bx { --bottom: 24px; --bottom-full: 0px; margin-top: 66px; }
+  .bx-card { --glow-a: 55% 75%; --glow-b: 50% 65%; }
   .bx-frame { padding: 32px clamp(40px, 5vw, 80px); }
   .bx-bar { width: 40px; }
   .bx-ch { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-content: center; gap: 32px clamp(32px, 4vw, 64px); padding: 24px 0 72px; }
