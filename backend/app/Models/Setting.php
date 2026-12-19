@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Enums\SettingType;
 use App\Services\Push\PushSender;
-use App\Support\Phone;
+use App\Support\PhoneList;
 use App\Support\StreamLinks;
 use App\Support\Telegram;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
@@ -30,15 +30,15 @@ class Setting extends Model
     }
 
     /**
-     * Телефон хранится в едином виде «+7 (911) 123-45-67», аккаунт Telegram — «@username», как бы их ни ввели.
+     * Телефоны хранятся JSON-ом в едином виде «+7 (911) 123-45-67», аккаунт Telegram — «@username», как бы их ни ввели.
      * Появилась первая ссылка на трансляцию (из админки или от Telegram-бота) — подписчикам
      * уходит «В эфире». Рассылка — после ответа, чтобы бот и админка не ждали push-сервисы.
      */
     protected static function booted(): void
     {
         static::saving(function (self $setting) {
-            if ($setting->type === SettingType::Phone) {
-                $setting->value = Phone::format($setting->value);
+            if ($setting->type === SettingType::PhoneList) {
+                $setting->value = PhoneList::serialize($setting->value);
             }
 
             if ($setting->type === SettingType::Telegram) {

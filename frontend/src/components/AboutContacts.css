@@ -1,6 +1,7 @@
 /* Контакты (AboutContacts.jsx): без подложки — список на белом фоне, рядом карта карточкой.
    На телефоне карта под списком, от 861px — справа, высотой ровно со список (невысокая карта —
-   и реклама Яндекса внизу меньше). Подписей у пунктов нет: адрес, телефон и почту узнают по виду. */
+   и реклама Яндекса внизу меньше). Подписей у пунктов нет: адрес, телефон и почту узнают по виду;
+   подпись бывает только у телефона, когда номеров несколько. */
 .contacts { display: flex; flex-direction: column; gap: 24px; }
 .contacts-body { display: flex; flex-direction: column; gap: 24px; }
 
@@ -8,7 +9,13 @@
 
 .contacts-address { font: 700 24px/1.12 var(--f-sans); font-style: normal; letter-spacing: -.04em; color: var(--c-ink); text-wrap: balance; }
 
-.contacts-phone { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px 0 18px; border-radius: var(--radius-pill); background: var(--c-ink); color: #fff; font: 700 17px var(--f-sans); letter-spacing: -.01em; white-space: nowrap; transition: background .2s; }
+/* Телефоны столбиком: кнопка с номером, справа подпись моно-капсом, как у метро на главной. Длинная подпись
+   переносится рядом с кнопкой, а не под неё, — кнопки стоят ровной колонкой. */
+.contacts-phones { align-self: stretch; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.contacts-phones-item { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.contacts-phone-note { min-width: 0; font: 400 12px/1.35 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--c-gray-text); overflow-wrap: break-word; }
+
+.contacts-phone { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px 0 18px; border-radius: var(--radius-pill); background: var(--c-ink); color: #fff; font: 700 17px var(--f-sans); letter-spacing: -.01em; white-space: nowrap; transition: background .2s; }
 .contacts-phone:hover { background: #3a3536; color: #fff; }
 
 .contacts-link { color: var(--c-ink); font: 700 18px/1.2 var(--f-sans); letter-spacing: -.02em; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--c-stroke); text-underline-offset: 4px; transition: text-decoration-color .2s; }

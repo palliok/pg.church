@@ -8,8 +8,8 @@ const WAY_TYPES = ['phone', 'telegram', 'whatsapp', 'max', 'vk', 'email', 'link'
 const SAFE_URL = /^(https?:\/\/|tel:\+?\d|mailto:)/i;
 
 // Способ связи { type, text, value, url }: text — текст строки ссылок или подпись к номеру («рабочий»),
-// value — что показать (номер, ник, домен), url — готовая ссылка.
-function toWay(raw) {
+// value — что показать (номер, ник, домен), url — готовая ссылка. Так же приходят и телефоны церкви.
+export function toWay(raw) {
   if (!raw || !WAY_TYPES.includes(raw.type) || !SAFE_URL.test(raw.url ?? '')) return null;
 
   return {

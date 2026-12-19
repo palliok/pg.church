@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ContactWayType;
 use App\Enums\SettingType;
 use App\Http\Controllers\Admin\Concerns\ValidatesFromFields;
 use App\Models\Setting;
-use App\Rules\PhoneNumber;
+use App\Rules\ContactWayRows;
 use App\Rules\TelegramUsername;
 use App\Rules\UrlPerLine;
-use App\Support\Phone;
+use App\Support\PhoneList;
 use App\Support\Telegram;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
@@ -24,6 +25,9 @@ class SettingCrudController extends CrudController
     use ListOperation, UpdateOperation;
     use ValidatesFromFields;
 
+    /** Телефонов церкви не больше — столько помещается в контактах на сайте. */
+    private const int PHONES_MAX = 6;
+
     public function setup(): void
     {
         CRUD::setModel(Setting::class);
@@ -38,7 +42,10 @@ class SettingCrudController extends CrudController
 
         CRUD::column('group')->label('Раздел');
         CRUD::column('label')->label('Настройка');
-        CRUD::column('value')->label('Значение')->limit(80);
+        // Телефоны хранятся JSON-ом — в списке они строкой: «+7 (911) 123-43-43 (офис), …».
+        CRUD::column('value')->label('Значение')->limit(80)->value(fn (Setting $setting) => $setting->type === SettingType::PhoneList
+            ? PhoneList::summary($setting->value)
+            : $setting->value);
     }
 
     protected function setupUpdateOperation(): void
@@ -56,9 +63,9 @@ class SettingCrudController extends CrudController
             // Правило-объект в validationRules() поля не передать: Backpack принимает там только строку.
             CRUD::setValidation(['value' => ['nullable', 'string', 'max:5000', new UrlPerLine]]);
             $field->attributes(['rows' => 5, 'spellcheck' => 'false']);
-        } elseif ($setting->type === SettingType::Phone) {
-            CRUD::setValidation(['value' => ['nullable', 'string', 'max:30', new PhoneNumber]]);
-            $field->attributes(Phone::INPUT_ATTRIBUTES);
+        } elseif ($setting->type === SettingType::PhoneList) {
+            CRUD::setValidation(['value' => ['nullable', 'array', new ContactWayRows(self::PHONES_MAX, 'note', only: ContactWayType::Phone)]]);
+            $field->ways('channels')->wayType('phone')->max(self::PHONES_MAX);
             CRUD::field('phone_mask')->type('view')->view('admin.phone-mask');
         } elseif ($setting->type === SettingType::Telegram) {
             CRUD::setValidation(['value' => ['nullable', 'string', 'max:255', new TelegramUsername]]);

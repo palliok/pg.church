@@ -35,21 +35,24 @@
             }
         }
 
-        document.querySelectorAll('input[data-phone-mask]').forEach(function (input) {
-            input.addEventListener('input', function (event) {
-                // Стирание и правка в середине номера не переформатируются, чтобы не прыгал курсор и
-                // можно было удалить скобку или дефис; вид поправится, когда поле потеряет фокус.
-                const atEnd = input.selectionStart === input.value.length;
+        // Слушатели на документе: строки редактора телефонов (поле contact_ways) появляются уже после загрузки.
+        const isMasked = (target) => target instanceof HTMLInputElement && target.matches('[data-phone-mask]');
 
-                if (!event.inputType?.startsWith('delete') && atEnd) {
-                    apply(input);
-                }
-            });
-            input.addEventListener('blur', function () {
+        document.addEventListener('input', function (event) {
+            const input = event.target;
+
+            // Стирание и правка в середине номера не переформатируются, чтобы не прыгал курсор и
+            // можно было удалить скобку или дефис; вид поправится, когда поле потеряет фокус.
+            if (isMasked(input) && !event.inputType?.startsWith('delete') && input.selectionStart === input.value.length) {
                 apply(input);
-            });
-            apply(input);
+            }
         });
+        document.addEventListener('focusout', function (event) {
+            if (isMasked(event.target)) {
+                apply(event.target);
+            }
+        });
+        document.querySelectorAll('input[data-phone-mask]').forEach(apply);
     })();
 </script>
 @endpush

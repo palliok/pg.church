@@ -37,8 +37,10 @@ const church = {
   address: ADDRESS,
   postalAddress: '194214, Санкт-Петербург, ул. Большая Озёрная, д. 27',
   metro: 'Озерки · 7 минут пешком',
-  phone: '+7 (911) 123-43-43',
-  phoneHref: 'tel:+79111234343',
+  phones: [
+    { type: 'phone', text: 'дежурный администратор', value: '+7 (911) 123-43-43', url: 'tel:+79111234343' },
+    { type: 'phone', text: 'офис', value: '+7 (812) 000-00-11', url: 'tel:+78120000011' },
+  ],
   email: 'baptizo@mail.ru',
   social: [
     { code: 'VK', label: 'ВКонтакте', href: 'https://vk.com/churchpg' },

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\DutyShift;
 use App\Models\Setting;
-use App\Support\Phone;
+use App\Support\PhoneList;
 use App\Support\RuDate;
 use App\Support\Telegram;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +26,6 @@ class ChurchController extends Controller
     public function __invoke(): JsonResponse
     {
         $settings = Setting::values();
-        $phone = $settings->get('church_phone');
 
         $social = collect(self::SOCIAL)
             ->map(fn (array $network, string $key) => [...$network, 'href' => $settings->get($key)])
@@ -46,8 +45,8 @@ class ChurchController extends Controller
             'address' => $settings->get('church_address'),
             'postalAddress' => $settings->get('church_postal_address'),
             'metro' => $settings->get('church_metro'),
-            'phone' => Phone::format($phone),
-            'phoneHref' => Phone::tel($phone),
+            // Способы связи {type: phone, text, value, url}, text — подпись («офис»); первый — дежурного администратора.
+            'phones' => PhoneList::ways($settings->get('church_phones')),
             'email' => $settings->get('church_email'),
             'social' => $social,
             // Не контакт церкви, а связь с командой сайта — ссылка в подвале.

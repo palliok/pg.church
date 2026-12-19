@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { t } from '../i18n.js';
-import { formatPhone } from '../phone.js';
 import { ChurchContext } from './church.js';
+import { toWay } from './contacts.js';
 import { useApi } from './useApi.js';
 
 // Последний ответ API хранится в браузере: шапка и контакты есть на каждой
@@ -32,7 +32,8 @@ function toChurch(raw) {
     address: t(raw.address),
     postalAddress: t(raw.postalAddress),
     metro: t(raw.metro),
-    phone: formatPhone(raw.phone),
+    // Телефоны — способами связи, первый — дежурного администратора. В старом кэше их нет.
+    phones: (raw.phones ?? []).map(toWay).filter(Boolean),
     duty: {
       ...raw.duty,
       shifts: raw.duty.shifts.map((shift) => ({ ...shift, dow: t(shift.dow), name: t(shift.name) })),

@@ -608,13 +608,35 @@ class AdminPanelTest extends TestCase
         $this->seed(SettingSeeder::class);
         $this->actingAsAdmin();
 
-        $phone = Setting::query()->where('key', 'church_phone')->firstOrFail();
+        $phone = Setting::query()->where('key', 'church_phones')->firstOrFail();
         $text = Setting::query()->where('key', 'stream_text')->firstOrFail();
         $links = Setting::query()->where('key', 'stream_links')->firstOrFail();
         $telegram = Setting::query()->where('key', 'site_feedback_telegram')->firstOrFail();
 
-        $this->put("/admin/setting/{$phone->id}", ['id' => $phone->id, 'value' => '+7 812 000-00-00', 'key' => 'hacked', 'label' => 'hacked'])
+        // Телефоны — строками редактора: номер в принятом виде, подпись необязательна, пустая строка не сохраняется.
+        $rows = [
+            ['type' => 'phone', 'value' => '8 911 123 43 43', 'note' => ' дежурный администратор '],
+            ['type' => 'phone', 'value' => '', 'note' => ''],
+            ['type' => 'telegram', 'value' => '812 000-00-00', 'note' => ''],
+        ];
+        $this->put("/admin/setting/{$phone->id}", ['id' => $phone->id, 'value' => $rows, 'key' => 'hacked', 'label' => 'hacked'])
             ->assertSessionHasNoErrors()->assertRedirect();
+        $this->getJson('/api/v1/church')->assertJsonPath('data.phones', [
+            ['type' => 'phone', 'text' => 'дежурный администратор', 'value' => '+7 (911) 123-43-43', 'url' => 'tel:+79111234343'],
+            ['type' => 'phone', 'text' => null, 'value' => '+7 (812) 000-00-00', 'url' => 'tel:+78120000000'],
+        ]);
+        // В списке настроек телефоны строкой, а не JSON-ом; поиск находит их по подписи.
+        $rows = $this->postJson('/admin/setting/search', ['draw' => 1, 'start' => 0, 'length' => 10, 'search' => ['value' => 'дежурный']])
+            ->assertOk()->json('data');
+        $this->assertCount(1, $rows);
+        $this->assertStringContainsString('+7 (911) 123-43-43 (дежурный администратор), +7 (812) 000-00-00', implode(' ', $rows[0]));
+        // Ник вместо номера — ошибка, сохранённые телефоны остаются.
+        $saved = $phone->fresh()->value;
+        $this->put("/admin/setting/{$phone->id}", ['id' => $phone->id, 'value' => [['type' => 'phone', 'value' => '@church', 'note' => 'чат']]])
+            ->assertSessionHasErrors(['value' => 'Строка 1 поля «Телефоны» — «@church» — не подходит для типа «Телефон» (пример: +7 921 000-12-34).']);
+        $this->put("/admin/setting/{$phone->id}", ['id' => $phone->id, 'value' => [['type' => 'phone', 'value' => '', 'note' => 'офис']]])
+            ->assertSessionHasErrors(['value' => 'Строка 1 поля «Телефоны»: нет номера.']);
+        $this->assertSame($saved, $phone->fresh()->value);
         $this->put("/admin/setting/{$text->id}", ['id' => $text->id, 'value' => 'Мы в эфире'])->assertSessionHasNoErrors();
         // Ссылки на трансляцию — по одной на строке; строка не со ссылкой не пропускается.
         $this->put("/admin/setting/{$links->id}", ['id' => $links->id, 'value' => "https://youtu.be/abc\nне ссылка"])
@@ -629,9 +651,8 @@ class AdminPanelTest extends TestCase
         $this->put("/admin/setting/{$telegram->id}", ['id' => $telegram->id, 'value' => 'пишите в личку'])->assertSessionHasErrors('value');
         $this->assertSame('@pg_dev', $telegram->fresh()->value);
 
-        $this->assertSame('+7 (812) 000-00-00', $phone->fresh()->value);
-        $this->assertSame('church_phone', $phone->fresh()->key);
-        $this->assertSame('Телефон', $phone->fresh()->label);
+        $this->assertSame('church_phones', $phone->fresh()->key);
+        $this->assertSame('Телефоны', $phone->fresh()->label);
         $this->assertSame('Мы в эфире', Setting::values()->get('stream_text'));
 
         $count = Setting::query()->count();

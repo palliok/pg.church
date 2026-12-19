@@ -58,6 +58,8 @@
   color: #fff;
   font: 700 15px var(--f-sans);
   white-space: nowrap;
+  border: 0;
+  cursor: pointer;
   transition: background .2s;
 }
 .contacts-card-phone:hover { background: #3a3536; color: #fff; }

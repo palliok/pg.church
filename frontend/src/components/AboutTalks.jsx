@@ -11,6 +11,8 @@ const WEEK = [[1, 'Пн'], [2, 'Вт'], [3, 'Ср'], [4, 'Чт'], [5, 'Пт'], [
 // плитки выезжают по очереди, когда раздел появляется на экране. Без дежурств раздела нет.
 export default function AboutTalks() {
   const church = useChurch();
+  // Звонить предлагают по первому номеру из настроек — он дежурного администратора.
+  const phone = church?.phones?.[0];
   const ref = useRef(null);
   const [seen, setSeen] = useState(false);
   const days = groupByDay(church?.duty?.shifts ?? []);
@@ -63,7 +65,7 @@ export default function AboutTalks() {
         <p>В эти часы в церкви дежурит служитель — приходите, если хочется поговорить лично. После богослужений к служителям тоже можно подойти.</p>
         <p>
           В другое время звоните дежурному администратору
-          {church.phone && <>: <a href={church.phoneHref}>{church.phone}</a></>}
+          {phone && <>: <a href={phone.url}>{phone.value}</a></>}
         </p>
       </div>
     </section>

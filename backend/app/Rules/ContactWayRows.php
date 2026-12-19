@@ -27,8 +27,9 @@ class ContactWayRows implements ValidationRule
     /**
      * @param  string  $label  'text' — текст строки ссылок (обязателен), 'note' — подпись к способу человека
      * @param  bool  $required  нужна хотя бы одна строка
+     * @param  ?ContactWayType  $only  у всех строк этот тип, выбора нет (телефоны церкви в настройках)
      */
-    public function __construct(private int $max, private string $label, private bool $required = false) {}
+    public function __construct(private int $max, private string $label, private bool $required = false, private ?ContactWayType $only = null) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
@@ -38,7 +39,7 @@ class ContactWayRows implements ValidationRule
             $row = is_array($row) ? $row : [];
             $text = trim((string) ($row[$this->label] ?? ''));
             $raw = trim((string) ($row['value'] ?? ''));
-            $type = ContactWayType::tryFrom((string) ($row['type'] ?? ''));
+            $type = $this->only ?? ContactWayType::tryFrom((string) ($row['type'] ?? ''));
             $line = 'Строка '.($index + 1).' поля :attribute';
 
             if ($text === '' && $raw === '') {
@@ -46,7 +47,7 @@ class ContactWayRows implements ValidationRule
             }
 
             $error = match (true) {
-                $raw === '' => $line.': нет телефона, ника или ссылки.',
+                $raw === '' => $line.($this->only === ContactWayType::Phone ? ': нет номера.' : ': нет телефона, ника или ссылки.'),
                 $this->label === 'text' && $text === '' => $line.': нет текста — его видно на сайте, например «Анкета для записи».',
                 mb_strlen($text) > 60 => $line.': текст длиннее 60 знаков.',
                 ContactWay::parseAs($type?->value, $raw) === null => $line.' — «'.mb_strimwidth($raw, 0, 60, '…').'» — '.($type === null

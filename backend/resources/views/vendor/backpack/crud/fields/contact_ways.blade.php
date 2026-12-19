@@ -3,23 +3,33 @@
      номер — для WhatsApp или Telegram. Строки добавляются, удаляются и перетаскиваются за ⠿. Отправляется
      name[N][type|value|text|note]; без строк — пустая строка, чтобы сохранение убрало все. Скрипт повторяет
      App\Support\ContactWay::parseAs() упрощённо, только чтобы ошибку было видно сразу; окончательно строки
-     проверяет App\Rules\ContactWayRows. Поле main_button_items слушает событие ways:change. --}}
+     проверяет App\Rules\ContactWayRows. Поле main_button_items слушает событие ways:change.
+     wayType — один тип у всех строк (телефоны церкви в настройках): выбора типа нет, у телефона — маска (admin.phone-mask). --}}
 @php
     $isLinks = ($field['ways'] ?? 'links') === 'links';
+    $only = $field['wayType'] ?? null;
     $rows = old_empty_or_null($field['name'], []) ?? $field['value'] ?? $field['default'] ?? [];
     $rows = is_string($rows) ? (json_decode($rows, true) ?? []) : (array) $rows;
     $rows = array_values(array_filter($rows, 'is_array'));
     $types = collect(\App\Enums\ContactWayType::cases())->mapWithKeys(fn ($type) => [$type->value => $type->label()]);
+    $types = $only ? $types->only($only) : $types;
+    $addText = match (true) {
+        $isLinks => 'Добавить ссылку или телефон',
+        $only === 'phone' => 'Добавить телефон',
+        default => 'Добавить способ связи',
+    };
 @endphp
 
 @include('crud::fields.inc.wrapper_start')
     <label>{!! $field['label'] !!}</label>
     <input type="hidden" name="{{ $field['name'] }}" value="">
     <div class="contact-ways" data-contact-ways data-name="{{ $field['name'] }}" data-label="{{ $isLinks ? 'text' : 'note' }}"
-         data-max="{{ $field['max'] ?? 6 }}" data-rows='@json($rows)' data-types='@json($types)'>
+         data-max="{{ $field['max'] ?? 6 }}" data-rows='@json($rows)' data-types='@json($types)'
+         @if ($only) data-only="{{ $only }}" @endif
+         @if ($only === 'phone') data-value-attributes='@json(\App\Support\Phone::INPUT_ATTRIBUTES)' @endif>
         <div class="contact-ways-rows"></div>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-add>
-            <i class="la la-plus me-1"></i>{{ $isLinks ? 'Добавить ссылку или телефон' : 'Добавить способ связи' }}
+            <i class="la la-plus me-1"></i>{{ $addText }}
         </button>
     </div>
 
@@ -35,6 +45,7 @@
     .contact-ways-row { display: grid; gap: .5rem; align-items: start; margin-bottom: .5rem; }
     .contact-ways[data-label="text"] .contact-ways-row { grid-template-columns: 1.25rem minmax(0, 1fr) 9.5rem minmax(0, 1.3fr) 2.25rem; }
     .contact-ways[data-label="note"] .contact-ways-row { grid-template-columns: 1.25rem 9.5rem minmax(0, 1.3fr) minmax(0, 1fr) 2.25rem; }
+    .contact-ways[data-only] .contact-ways-row { grid-template-columns: 1.25rem minmax(0, 1fr) minmax(0, 1fr) 2.25rem; }
     .contact-ways-handle { align-self: center; color: var(--tblr-secondary); text-align: center; cursor: grab; user-select: none; }
     .contact-ways-row.is-dragging { opacity: .4; }
     .contact-ways-remove { width: 2.25rem; height: 2.25rem; padding: 0; }
@@ -118,6 +129,8 @@
             const addButton = box.querySelector('[data-add]');
             const types = JSON.parse(box.dataset.types);
             const isLinks = box.dataset.label === 'text';
+            const only = box.dataset.only ?? null;
+            const valueAttributes = JSON.parse(box.dataset.valueAttributes || '{}');
             const max = Number(box.dataset.max);
             let dragged = null;
 
@@ -153,7 +166,7 @@
                 const value = input('value', data.value, isLinks ? 'Ссылка, телефон или @ник' : '+7 921 000-12-34, @ник, vk.com/ник', 300);
                 const label = isLinks
                     ? input('text', data.text, 'Текст: «Анкета для записи»', 60)
-                    : input('note', data.note, 'Подпись, необязательно: «рабочий»', 60);
+                    : input('note', data.note, only === 'phone' ? 'Подпись, необязательно: «офис»' : 'Подпись, необязательно: «рабочий»', 60);
                 const remove = document.createElement('button');
                 const error = document.createElement('div');
 
@@ -165,8 +178,10 @@
                 type.dataset.key = 'type';
                 type.setAttribute('aria-label', 'Тип');
                 Object.entries(types).forEach(([key, name]) => type.add(new Option(name, key)));
-                type.value = data.type && types[data.type] ? data.type : (detect(value.value) ?? 'phone');
-                value.setAttribute('aria-label', 'Значение');
+                type.value = only ?? (data.type && types[data.type] ? data.type : (detect(value.value) ?? 'phone'));
+                type.hidden = only !== null;
+                value.setAttribute('aria-label', only === 'phone' ? 'Номер' : 'Значение');
+                Object.entries(valueAttributes).forEach(([name, attribute]) => value.setAttribute(name, attribute));
                 remove.type = 'button';
                 remove.className = 'btn btn-ghost-danger contact-ways-remove';
                 remove.innerHTML = '<i class="la la-times"></i>';
@@ -179,7 +194,7 @@
                     const text = value.value.trim();
                     const detected = detect(text);
 
-                    if (retype && text !== '' && !fits(type.value, text) && detected !== null) {
+                    if (retype && only === null && text !== '' && !fits(type.value, text) && detected !== null) {
                         type.value = detected;
                     }
 

@@ -26,7 +26,7 @@ class SiteApiTest extends TestCase
         $pastor->dutyShifts()->create(['weekday' => 2]);
         $pastor->dutyShifts()->create(['weekday' => 3]);
 
-        $this->set('church_phone', '+7 (911) 123-43-43');
+        $this->set('church_phones', '[{"type":"phone","value":"+7 (911) 123-43-43","note":"дежурный администратор"},{"type":"phone","value":"+7 (812) 000-00-00","note":null}]');
         $this->set('social_youtube', 'https://youtube.com/@pgora');
         $this->set('social_max', 'https://max.ru/churchpg');
 
@@ -34,8 +34,11 @@ class SiteApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.name', 'Поклонная гора')
             ->assertJsonPath('data.address', 'Большая Озёрная, 27')
-            ->assertJsonPath('data.phone', '+7 (911) 123-43-43')
-            ->assertJsonPath('data.phoneHref', 'tel:+79111234343')
+            // Телефоны — способами связи, как у людей в объявлениях, в порядке из настроек.
+            ->assertJsonPath('data.phones', [
+                ['type' => 'phone', 'text' => 'дежурный администратор', 'value' => '+7 (911) 123-43-43', 'url' => 'tel:+79111234343'],
+                ['type' => 'phone', 'text' => null, 'value' => '+7 (812) 000-00-00', 'url' => 'tel:+78120000000'],
+            ])
             ->assertJsonPath('data.postalAddress', '194214, Санкт-Петербург, ул. Большая Озёрная, д. 27')
             ->assertJsonPath('data.email', 'baptizo@mail.ru')
             // Соцсети без ссылки не отдаются, порядок — как в настройках.
@@ -59,9 +62,11 @@ class SiteApiTest extends TestCase
     {
         $this->set('social_vk', null);
         $this->set('site_feedback_telegram', null);
+        $this->set('church_phones', null);
 
         $this->getJson('/api/v1/church')
             ->assertOk()
+            ->assertJsonPath('data.phones', [])
             ->assertJsonPath('data.social', [])
             ->assertJsonPath('data.siteFeedback', null)
             ->assertJsonPath('data.duty.shifts', []);
@@ -87,16 +92,17 @@ class SiteApiTest extends TestCase
 
     public function test_setting_seeder_keeps_edited_values_on_rerun(): void
     {
-        $this->set('church_phone', '+7 (812) 000-00-00');
-        Setting::query()->where('key', 'church_phone')->update(['label' => 'Старая подпись']);
+        $phones = '[{"type":"phone","value":"+7 (812) 000-00-00","note":"офис"}]';
+        $this->set('church_phones', $phones);
+        Setting::query()->where('key', 'church_phones')->update(['label' => 'Старая подпись']);
 
         $this->seed(SettingSeeder::class);
 
-        $setting = Setting::query()->where('key', 'church_phone')->firstOrFail();
+        $setting = Setting::query()->where('key', 'church_phones')->firstOrFail();
 
-        $this->assertSame('+7 (812) 000-00-00', $setting->value);
-        $this->assertSame('Телефон', $setting->label);
-        $this->assertSame(1, Setting::query()->where('key', 'church_phone')->count());
+        $this->assertSame($phones, $setting->value);
+        $this->assertSame('Телефоны', $setting->label);
+        $this->assertSame(1, Setting::query()->where('key', 'church_phones')->count());
     }
 
     private function set(string $key, ?string $value): void

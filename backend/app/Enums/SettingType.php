@@ -9,8 +9,8 @@ enum SettingType: string
     case Url = 'url';
     case Email = 'email';
     case Boolean = 'boolean';
-    /** Телефон: в админке — с маской, хранится как «+7 (911) 123-45-67». */
-    case Phone = 'phone';
+    /** Несколько телефонов с подписями: в админке — строки редактора способов связи, хранятся JSON-ом (App\Support\PhoneList). */
+    case PhoneList = 'phone_list';
     /** Аккаунт Telegram: принимает ник или ссылку t.me, хранится как «@username». */
     case Telegram = 'telegram';
     /** Несколько ссылок, по одной на строке. */
@@ -24,7 +24,8 @@ enum SettingType: string
         return match ($this) {
             self::Boolean => 'switch',
             self::UrlList => 'textarea',
-            self::Phone, self::Telegram => 'text',
+            self::PhoneList => 'contact_ways',
+            self::Telegram => 'text',
             default => $this->value,
         };
     }
