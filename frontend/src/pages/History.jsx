@@ -182,10 +182,12 @@ const ALL_PHOTOS = churchHistory.flatMap((h) => (h.photos ?? []).map((id) => abo
 const TILTS = [-3, 2.5, -1.8, 3.2];
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
 
 // Страница «История церкви»: тёмная панель, через неё вьётся голубая линия с точками на годах.
 // Главы стоят зигзагом, рядом снимки в белых рамках и рисунки. Линия дорисовывается по мере прокрутки.
 export default function History() {
+  const panel = useRef(null);
   const wrap = useRef(null);
   const dots = useRef([]);
   const media = useRef([]);
@@ -193,6 +195,45 @@ export default function History() {
   const [geo, setGeo] = useState(null);
   const [passed, setPassed] = useState(-1);
   const [viewing, setViewing] = useState(null);
+
+  // Панель шире страницы на её поля, рамку задаёт clip-path (History.css): поля рамки (--side) — как у контейнера.
+  // Начинаешь листать — рамка раскрывается до краёв экрана (--e от 0 до 1), к концу панели сужается обратно,
+  // как карточка на «Во что мы верим». Высота экрана — documentElement.clientHeight: на телефоне она не меняется,
+  // когда браузер прячет адресную строку, в отличие от window.innerHeight, — иначе рамка дёргалась бы.
+  // Объявлено до построения линии: та берёт поле панели, а оно зависит от --side.
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!el) return undefined;
+    let raf = 0;
+    const measure = () => {
+      const page = el.parentElement;
+      const side = page.getBoundingClientRect().left + (parseFloat(getComputedStyle(page).paddingLeft) || 0);
+      el.style.setProperty('--side', `${side}px`);
+    };
+    const tick = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const h = document.documentElement.clientHeight;
+      // Раскрыта, когда верх панели дошёл до верха экрана, но не быстрее, чем за 240px прокрутки.
+      const open = clamp01(window.scrollY / Math.max(r.top + window.scrollY, 240));
+      // Снова в рамке, когда низ панели поднялся на треть экрана, — или в самом конце страницы, если под панелью
+      // так далеко не докрутить (на десктопе под ней только подписи к снимкам и подвал).
+      const below = document.documentElement.scrollHeight - (r.bottom + window.scrollY);
+      const close = clamp01((r.bottom - Math.max(0.35 * h, h - below)) / (0.5 * h));
+      el.style.setProperty('--e', Math.min(open, close).toFixed(4));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const resize = () => { measure(); on(); };
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', resize);
+    measure();
+    tick();
+    return () => {
+      window.removeEventListener('scroll', on);
+      window.removeEventListener('resize', resize);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   // Линия строится по настоящим положениям точек и перестраивается, когда меняется высота
   // (загрузились снимки и шрифты, повернули телефон).
@@ -213,8 +254,10 @@ export default function History() {
         return r ? { top: r.top - box.top, bottom: r.bottom - box.top } : null;
       });
       const narrow = window.matchMedia('(max-width: 860px)').matches;
-      // Поле панели справа: видимая петля разворота может заходить в него, но не дальше края.
-      const pad = parseFloat(getComputedStyle(el.closest('.hp-panel')).paddingRight) || 0;
+      // Поле панели справа: видимая петля разворота может заходить в него, но не дальше края рамки
+      // (панель шире на --side, его в поле не считаем, иначе в рамке петля обрезалась бы).
+      const p = el.closest('.hp-panel');
+      const pad = (parseFloat(getComputedStyle(p).paddingRight) || 0) - (parseFloat(p.style.getPropertyValue('--side')) || 0);
       const d = narrow
         ? linePathNarrow(dotRects, mediaRects, box.width, pad)
         : linePath(dotRects, itemRects, box.width, pad);
@@ -226,7 +269,9 @@ export default function History() {
     return () => ro.disconnect();
   }, []);
 
-  // Сколько линии нарисовано (--drawn, 0…1) и до какой главы дочитали — по прокрутке.
+  // Сколько линии нарисовано (--drawn, 0…1) и до какой главы дочитали — по прокрутке: до отметки на 70% экрана.
+  // Высота экрана — documentElement.clientHeight, как у рамки: от window.innerHeight на телефоне линия
+  // подёргивалась бы, когда браузер прячет и показывает адресную строку.
   useEffect(() => {
     const still = reducedMotion();
     let raf = 0;
@@ -235,7 +280,7 @@ export default function History() {
       const el = wrap.current;
       if (!el) return;
       const box = el.getBoundingClientRect();
-      const line = window.innerHeight * 0.7 - box.top;
+      const line = document.documentElement.clientHeight * 0.7 - box.top;
       el.style.setProperty('--drawn', still ? 1 : Math.min(1, Math.max(0, line / box.height)).toFixed(4));
       let n = -1;
       dots.current.forEach((d, i) => { if (d && d.getBoundingClientRect().top - box.top <= line) n = i; });
@@ -264,7 +309,7 @@ export default function History() {
       {/* Крупный фоновый заголовок, как на других страницах (page-bg в global.css). */}
       <h1 className="page-title page-title--bg">История</h1>
 
-      <div className="hp-panel">
+      <div className="hp-panel" ref={panel}>
         <div className="hp-head">
           <Link to="/about" className="hp-back">← О церкви</Link>
         </div>

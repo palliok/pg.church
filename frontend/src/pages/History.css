@@ -1,9 +1,23 @@
 /* Страница «История церкви». Тёмная панель, голубая линия-путь с точками на годах (pages/History.jsx),
    главы зигзагом, снимки в белых рамках и рисунки-наклейки. Сначала телефон, от 861px — десктоп. */
 
-/* Панель закрывает низ фонового заголовка, как у других страниц. */
-/* --hp-deep — фон иллюстраций сайта (assets/gospel-hor.jpg), подложка под иллюстрации глав. */
-.hp-panel { --hp-deep: #17414c; position: relative; overflow: hidden; margin-top: 16px; padding: 26px 18px 64px; border-radius: 30px; background: var(--c-ink); color: #fff; }
+/* Панель закрывает низ фонового заголовка, как у других страниц. Она шире страницы на её поля (--side из History.jsx)
+   и стоит во всю ширину окна, а рамку со скруглением задаёт clip-path по --e: 0 — в полях страницы, 1 — до краёв
+   экрана (раскрывается, когда начинаешь листать, как карточка на «Во что мы верим»). Текст — в колонке страницы.
+   --hp-deep — фон иллюстраций сайта (assets/gospel-hor.jpg), подложка под иллюстрации глав. */
+.hp-panel {
+  --hp-deep: #17414c;
+  --side: 14px;
+  --e: 0;
+  position: relative;
+  overflow: hidden;
+  width: calc(100% + 2 * var(--side));
+  margin: 16px 0 0 calc(-1 * var(--side));
+  padding: 26px calc(var(--side) + 18px) 64px;
+  background: var(--c-ink);
+  color: #fff;
+  clip-path: inset(0 calc(var(--side) * (1 - var(--e))) round calc(30px * (1 - var(--e))));
+}
 
 .hp-head { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 .hp-back { padding: 6px 0; font: 700 14px var(--f-sans); color: rgba(255, 255, 255, .7); transition: color .2s; }
@@ -74,7 +88,7 @@
 
 /* ===== Десктоп: главы зигзагом в две колонки ===== */
 @media (min-width: 861px) {
-  .hp-panel { margin-top: 66px; padding: 64px clamp(40px, 6vw, 96px) 140px; }
+  .hp-panel { margin-top: 66px; padding: 64px calc(var(--side) + clamp(40px, 6vw, 96px)) 140px; }
   
   .hp-line { margin-top: 110px; }
   .hp-list { gap: 140px; }
