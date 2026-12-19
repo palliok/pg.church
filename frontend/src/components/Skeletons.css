@@ -86,11 +86,11 @@
 
 /* Главная: расписание (десктоп). */
 .skel-home-next { display: block; height: 200px; margin-bottom: 6px; border-radius: 26px; }
-.skel-home-day { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; padding: 9px 0 8px 20px; }
+.skel-home-day { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; padding: 13px 0 8px 20px; }
 .skel-home-day + .skel-home-day { border-top: 1px solid var(--c-line); }
-.skel-home-date { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; }
+.skel-home-date { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
 .skel-home-items { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.skel-home-event { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: start; padding: 16px 14px; }
+.skel-home-event { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px 14px; }
 
 /* Расписание: событие в ленте и сетка месяца. */
 .skel-feed-event { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: start; padding: 16px 14px; }

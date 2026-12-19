@@ -1,6 +1,7 @@
 /* Блок «Расписание» на главной (десктоп): карточка ближайшего события и под ней лента ближайших дней.
-   Метрики и цвета ленты — как у ленты расписания на телефоне
-   (pages/Schedule.css, .sched-feed-day и .sched-row): колонка главной такой же ширины. Классы свои — стили страницы
+   Устройство и цвета ленты — как у ленты расписания на телефоне (pages/Schedule.css, .sched-feed-day и .sched-row),
+   колонка главной такой же ширины, но строки плотнее: это превью под карточкой, по нему не листают пальцем,
+   и чем больше дней видно, тем лучше. Классы свои — стили страницы
    расписания остаются в документе после перехода на неё и на десктопе перестраивают строку в одну линию.
    Невидимые поля строки срезаны отрицательными margin, как в Schedule.css. */
 
@@ -66,27 +67,31 @@
 .home-next:hover .home-next-foot > svg { transform: translateX(3px); }
 
 /* День: число и день недели слева, события справа. Число стоит на базовой линии первой строки дня; слева поле 20px —
-   число вровень с текстом карточек над лентой, справа поля нет — плашки вровень с их краем. */
-.home-sched-day { flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; padding: 9px 0 8px 20px; border-top: 1px solid var(--c-line); }
+   число вровень с текстом карточек над лентой, справа поля нет — плашки вровень с их краем.
+   Цифры выше первой строки события, поэтому сверху поле больше: от линии до цифр 7px, как от плашки до линии. */
+.home-sched-day { flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; padding: 13px 0 8px 20px; border-top: 1px solid var(--c-line); }
 /* Сегодняшний день без тёплой подложки, как в ленте расписания: на главной сегодня отмечает карточка над лентой. */
 .home-sched-day:first-child { border-top: none; }
-.home-sched-date { display: flex; flex-direction: column; align-items: flex-start; margin-top: -2px; }
+/* База числа (на .85em ниже верха цифр) — на базе названия: 12px поля строки и подрезанная строка Arimo. */
+.home-sched-date { display: flex; flex-direction: column; align-items: flex-start; margin-top: -6px; }
 .home-sched-num { margin: .035em 0 -.185em; font: 400 36px/1 var(--f-num); letter-spacing: -.05em; }
 .home-sched-dow { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 10px; font: 400 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c-gray-text); }
 /* Месяц — часть даты, цветом текста; день недели — подпись, приглушённая. */
 .home-sched-mon { color: var(--c-ink); }
 .home-sched-items { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 
-/* Строка события: плашкой — богослужение (тёмная с голубым светом) и главное событие (винная), как их афиши. */
+/* Строка события: плашкой — богослужение (тёмная с голубым светом) и главное событие (винная), как их афиши.
+   Поле плашки — 12px сверху и снизу и 14px по бокам, по буквам: подпись подрезана до прописных, как название.
+   Колонка времени — по «19:30»: название стоит от времени на поле плашки, а не дальше. */
 .home-sched-row {
   --row-fg: var(--c-ink);
   --row-muted: var(--c-gray-text);
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: 52px minmax(0, 1fr);
   gap: 10px;
   align-items: start;
-  padding: 16px 14px;
-  border-radius: 20px;
+  padding: 12px 14px;
+  border-radius: 18px;
   color: var(--row-fg);
   transition: background .2s, filter .2s;
 }
@@ -104,10 +109,15 @@
 .home-sched-allday { margin: -.03em 0 -.1em; font: 400 10.5px/1.25 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--row-muted); white-space: normal; }
 .home-sched-main { display: flex; flex-direction: column; min-width: 0; }
 .home-sched-title { margin: -.235em 0 -.225em; font: 700 18px/1.15 var(--f-sans); letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
-.home-sched-meta { display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: 6px; margin-top: 10px; font: 400 11px/1.2 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--row-muted); }
+/* Подпись — одной строкой, третьей строки у события нет. Части, которые не влезли, переносятся на вторую строку
+   и срезаются высотой; многоточие — только если не влезает первая. Строка 1.4 — чтобы не срезать «Й» и «Ё»,
+   поля подрезаны до прописных. */
+.home-sched-meta { display: flex; flex-wrap: wrap; height: 1.4em; overflow: hidden; margin: calc(9px - .33em) 0 -.34em; font: 400 11px/1.4 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--row-muted); }
+.home-sched-part { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-sched-part + .home-sched-part::before { content: '\00a0·\00a0'; }
 /* «Через 3 ч», «идёт сейчас» — цветом текста: это главное в подписи. */
 .home-sched-soon { color: var(--row-fg); }
-.home-sched-notice { display: inline-flex; align-items: center; gap: 6px; color: var(--row-fg); }
+.home-sched-notice { flex: none; display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; color: var(--row-fg); white-space: nowrap; }
 .home-sched-notice::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--c-signal); }
 .home-sched-row.is-oneoff .home-sched-notice::before { background: #fff; }
 

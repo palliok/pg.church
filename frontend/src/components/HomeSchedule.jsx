@@ -161,7 +161,9 @@ function FeedRow({ event: e, date, now }) {
   const time = !e.allDay && firstDay ? isoTime(e.startsAt) : null;
   // До начала время и так в строке, поэтому «через 3 ч» здесь не пишем — только «идёт сейчас».
   const soon = Date.parse(e.startsAt) <= now ? startsIn(e, { now }) : null;
-  const info = [e.multiDay && e.untilLabel, e.place, e.live && t('Трансляция')].filter(Boolean).join(' · ');
+  // Подпись — частями: что не влезло в строку, уходит целиком, а не обрывается посередине слова.
+  const parts = [soon && <span key="soon" className="home-sched-soon">{soon}</span>, e.multiDay && e.untilLabel, e.place, e.live && t('Трансляция')]
+    .filter(Boolean);
 
   return (
     <Link to={`/schedule/${e.id}`} className={`home-sched-row is-${firstDay ? eventKind(e) : 'regular'}`}>
@@ -170,16 +172,10 @@ function FeedRow({ event: e, date, now }) {
       </span>
       <span className="home-sched-main">
         <span className="home-sched-title">{e.title}</span>
-        {(e.notice || soon || info) && (
+        {(e.notice || parts.length > 0) && (
           <span className="home-sched-meta">
             {e.notice && <span className="home-sched-notice">{e.notice}</span>}
-            {(soon || info) && (
-              <span>
-                {soon && <span className="home-sched-soon">{soon}</span>}
-                {soon && info && ' · '}
-                {info}
-              </span>
-            )}
+            {parts.map((part, i) => <span key={i} className="home-sched-part">{part}</span>)}
           </span>
         )}
       </span>
