@@ -1,7 +1,14 @@
+import baptismDay from '../assets/about/baptism-day.jpg';
+import children from '../assets/about/children.jpg';
 import church from '../assets/about/church.jpg';
+import choir from '../assets/about/choir.jpg';
+import concert from '../assets/about/concert.jpg';
 import house from '../assets/about/house-1960.jpg';
 import lake from '../assets/about/lake.jpg';
 import portal from '../assets/about/portal.jpg';
+import sermon from '../assets/about/sermon.jpg';
+import street from '../assets/about/street.jpg';
+import worship from '../assets/about/worship.jpg';
 import postcard from '../assets/history/ozerki-postcard.jpg';
 import radstock from '../assets/history/radstock.jpg';
 import korfPashkov from '../assets/history/korf-pashkov.jpg';
@@ -17,8 +24,16 @@ import baptism from '../assets/history/baptism.jpg';
 
 // Снимки страниц «О церкви» и «История церкви». caption — что на снимке, он же alt.
 // С Викисклада (CC BY-SA) — с автором и страницей файла для подписи (components/PhotoCredits.jsx);
-// архивные снимки из историй церкви в Instagram (assets/history) — без них.
+// архивные снимки из историй церкви в Instagram (assets/history) и снимки церкви сегодня — без них.
 export const aboutPhotos = {
+  // Церковь сегодня — обложка «О церкви» (pages/About.jsx).
+  worship: { src: worship, width: 2000, height: 1332, caption: 'Прославление на богослужении' },
+  choir: { src: choir, width: 2000, height: 1333, caption: 'Хор церкви на богослужении' },
+  sermon: { src: sermon, width: 2000, height: 1332, caption: 'Проповедь на богослужении' },
+  baptismDay: { src: baptismDay, width: 2000, height: 1333, caption: 'Перед крещением' },
+  concert: { src: concert, width: 2000, height: 1333, caption: 'Служение хора в главном зале' },
+  street: { src: street, width: 2000, height: 1335, caption: 'Молодёжь поёт на улицах города' },
+  children: { src: children, width: 2000, height: 1333, caption: 'Детское служение' },
   church: {
     src: church, width: 1400, height: 1050,
     caption: 'Здание церкви на Большой Озёрной, 27',
