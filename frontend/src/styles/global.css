@@ -252,9 +252,10 @@ input, textarea, select { font-family: inherit; }
 /* Шапка телефона (MobileHeader, resources/Mobile Header.html): логотип и языки в одну строку. */
 .mobile-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 18px 14px; }
 .mobile-header-brand { min-width: 0; color: var(--c-ink); }
-/* Примерно с 370px шапка помещается в одну строку; уже — языки встают отдельной строкой над логотипом. */
+/* Примерно с 370px шапка помещается в одну строку; уже — языки встают отдельной строкой над логотипом.
+   Только если переключатель есть (в прод-сборке его нет): иначе от отступа 8px крест знака уходит за верхний край. */
 @media (max-width: 370px) {
-  .mobile-header { flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 8px; }
+  .mobile-header:has(.lang-switch) { flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 8px; }
   .mobile-header .lang-switch { order: -1; align-self: flex-end; }
 }
 
