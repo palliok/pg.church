@@ -13,11 +13,14 @@ import Beliefs from './pages/Beliefs.jsx';
 import History from './pages/History.jsx';
 import Donate from './pages/Donate.jsx';
 import Story from './pages/Story.jsx';
+import Contacts from './pages/Contacts.jsx';
 
 export default function App() {
   return (
     <Routes>
       <Route path="/story/:slug" element={<Story />} />
+      {/* Контакты одной ссылкой для профилей в соцсетях — без шапки и таб-бара сайта. */}
+      <Route path="/contacts" element={<Contacts />} />
       <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/schedule" element={<Schedule />} />

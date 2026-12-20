@@ -329,3 +329,15 @@ export function DonateDetailsSkeleton() {
     </Loading>
   );
 }
+
+// Страница контактов: плитки соцсетей по две в ряд и плашка телефонов, как .ct-social и .ct-ways.
+export function ContactsSkeleton() {
+  return (
+    <Loading className="skel-ct">
+      <span className="skel-ct-tiles">
+        {[0, 1, 2, 3].map((i) => <span key={i} className="skel skel-ct-tile" />)}
+      </span>
+      <span className="skel skel-ct-ways" />
+    </Loading>
+  );
+}

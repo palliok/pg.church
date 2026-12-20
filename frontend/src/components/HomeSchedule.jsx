@@ -46,7 +46,8 @@ export default function HomeSchedule({ events, loading, error, now, className = 
 
 // Ближайшее событие — карточка цвета своей афиши (eventKind): сверху пометка, если есть, и название; ниже дата,
 // как на афише, — число и столбик «месяц / день недели», под ними время, справа от времени место и стрелка.
-function NextCard({ event: e }) {
+// Та же карточка — ближайшее богослужение на странице контактов (pages/Contacts.jsx).
+export function NextCard({ event: e }) {
   const info = [e.place, e.live && t('Трансляция')].filter(Boolean).join(' · ');
 
   return (

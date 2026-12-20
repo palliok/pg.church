@@ -109,7 +109,8 @@ export function MainButtonLink({ button, className, onOpen, children }) {
 // Строка в окошке, как строки расписания: слева значок способа (подписи «Телефон», «Telegram» не нужны — видно
 // по значку), крупно главное, под ним моно-капсом пояснение, если есть, справа длинная стрелка. Вся строка — ссылка;
 // телефон и почту можно скопировать кнопкой перед стрелкой. Тип для экранного диктора — в aria-label.
-function WayRow({ way, main, meta }) {
+// Такие же строки — на странице контактов (pages/Contacts.jsx).
+export function WayRow({ way, main, meta }) {
   const [copied, setCopied] = useState(false);
   const canCopy = (way.type === 'phone' || way.type === 'email') && way.value;
   const name = t(WAY_NAMES[way.type]);
