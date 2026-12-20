@@ -6,6 +6,7 @@ import LoadStatus from '../components/LoadStatus.jsx';
 import { SongCardSkeleton, SongListSkeleton } from '../components/Skeletons.jsx';
 import SongCard from '../components/SongCard.jsx';
 import { CloseIcon, SearchIcon } from '../components/Icons.jsx';
+import usePageTitle from '../components/usePageTitle.js';
 import './Songs.css';
 
 // Значение, которое не менялось delay миллисекунд: чтобы не слать запрос на каждую букву.
@@ -176,6 +177,7 @@ function SongRow({ song, line, variant, words, isNum, active, onPick, onOpen }) 
 }
 
 export default function Songs() {
+  usePageTitle(t('Сборник песен'));
   const [saved] = useState(loadSaved);
   const [q, setQ] = useState(saved.q ?? '');
   // По умолчанию — по алфавиту: песню чаще ищут по названию, чем по номеру.

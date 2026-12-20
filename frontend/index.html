@@ -10,8 +10,19 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Манифест: сайт можно поставить на экран «Домой» — на iPhone push-уведомления работают только так. -->
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Заголовок вкладки у каждой страницы свой (usePageTitle). Превью ссылки на конкретную страницу ботам мессенджеров
+         отдаёт бэк (deploy/nginx-site.conf, App\Services\Site\LinkPreview): тексты по умолчанию там те же, что здесь. -->
     <title>Поклонная гора — церковь</title>
-    <meta name="description" content="Сайт церкви «Поклонная гора»: расписание, сборник песен, новости и пожертвования." />
+    <meta name="description" content="Протестантская церковь в Санкт-Петербурге: расписание богослужений, сборник песен, объявления и пожертвования." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Поклонная гора" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="Поклонная гора — церковь" />
+    <meta property="og:description" content="Протестантская церковь в Санкт-Петербурге: расписание богослужений, сборник песен, объявления и пожертвования." />
+    <meta property="og:image" content="/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>

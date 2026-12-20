@@ -3,10 +3,13 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import Scene from '../components/Scene.jsx';
 import StoryFilm from '../components/StoryFilm.jsx';
 import { stories } from '../data/stories.js';
+import usePageTitle from '../components/usePageTitle.js';
+import { t } from '../i18n.js';
 
 export default function Story() {
   const { slug } = useParams();
   const st = stories[slug];
+  usePageTitle(st && t(st.title));
   // Истории с картинами — полноэкранным «фильмом», остальные — комиксом.
   if (st?.film) return <StoryFilm key={slug} story={st} />;
   return <StoryComic slug={slug} st={st} />;

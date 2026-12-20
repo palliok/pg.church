@@ -7,6 +7,7 @@ import HistoryTeaser from '../components/HistoryTeaser.jsx';
 import LongArrow from '../components/LongArrow.jsx';
 import { t } from '../i18n.js';
 import { aboutPhotos } from '../data/aboutPhotos.js';
+import usePageTitle from '../components/usePageTitle.js';
 import './About.css';
 
 // Видео обложки — файл в frontend/public/video/. Без звука, по кругу; пока файла нет
@@ -148,6 +149,7 @@ function Cover() {
 }
 
 export default function About() {
+  usePageTitle(t('О церкви'));
   return (
     <div className="page-enter container page-bg about" style={{ '--title-chars': t('О церкви').length }}>
       {/* Крупный фоновый заголовок, как на других страницах (page-bg в global.css); обложка закрывает его низ. */}

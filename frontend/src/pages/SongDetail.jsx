@@ -3,6 +3,7 @@ import LoadStatus from '../components/LoadStatus.jsx';
 import { SongCardSkeleton } from '../components/Skeletons.jsx';
 import SongCard from '../components/SongCard.jsx';
 import { useSong } from '../api/songs.js';
+import usePageTitle from '../components/usePageTitle.js';
 import './SongDetail.css';
 
 // Страница песни: карточка из SongCard, шапка и меню вокруг остаются светлыми.
@@ -12,6 +13,7 @@ export default function SongDetail() {
   const [params, setParams] = useSearchParams();
   const pickVariant = (letter) => setParams(letter ? { v: letter } : {}, { replace: true });
   const { song, loading, error, retry } = useSong(id);
+  usePageTitle(song?.title);
 
   // Пока песня грузится — заготовка карточки на её месте.
   if (loading && !error) {

@@ -4,11 +4,13 @@ import ArrowKnob from '../components/ArrowKnob.jsx';
 import LoadStatus from '../components/LoadStatus.jsx';
 import { SermonSkeleton } from '../components/Skeletons.jsx';
 import { useEvent } from '../api/events.js';
+import usePageTitle from '../components/usePageTitle.js';
 
 export default function SermonDetail() {
   const { id } = useParams();
   const { event: ev, loading, error, retry } = useEvent(id);
   const sermon = ev?.sermon;
+  usePageTitle(sermon?.topic);
 
   if (loading || error) {
     return (

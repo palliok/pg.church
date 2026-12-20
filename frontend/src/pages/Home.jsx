@@ -10,6 +10,7 @@ import { useEvents } from '../api/events.js';
 import gospelTitle from '../assets/gospel-title.png';
 import './Home.css';
 import { HomeCarouselSkeleton } from '../components/Skeletons.jsx';
+import usePageTitle from '../components/usePageTitle.js';
 
 // Текущее время, обновляется раз в минуту: «через 3 ч» и прошедшие события на главной.
 function useNow() {
@@ -24,6 +25,7 @@ function useNow() {
 }
 
 export default function Home() {
+  usePageTitle();
   const { events: homeEvents, loading: eventsLoading, error: eventsError } = useEvents({ limit: 30 });
   const now = useNow();
   // API отдаёт события, которые идут с начала сегодняшнего дня, — закончившиеся сегодня убираем.

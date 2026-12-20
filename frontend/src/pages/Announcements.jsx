@@ -9,6 +9,7 @@ import LoadStatus from '../components/LoadStatus.jsx';
 import { t } from '../i18n.js';
 import useReadAnnouncements from '../components/useReadAnnouncements.js';
 import useShareAnnouncement from '../components/useShareAnnouncement.js';
+import usePageTitle from '../components/usePageTitle.js';
 import './Announcements.css';
 
 const PHONE = '(max-width: 860px)';
@@ -30,6 +31,7 @@ function useIsPhone() {
 // на десктопе — карточка слева и список справа (AnnouncementBoard). Показанные помечаются прочитанными.
 // ?a=<id> — открытое объявление: на телефоне — открытые сторис, на десктопе — с него начинаются сторис слева.
 export default function Announcements() {
+  usePageTitle(t('Объявления'));
   const { items, loading, error, retry } = useAnnouncements();
   const [params, setParams] = useSearchParams();
   const { readIds, markRead } = useReadAnnouncements();

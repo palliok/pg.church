@@ -1,6 +1,8 @@
 import { usePosts } from '../api/posts.js';
 import LoadStatus from '../components/LoadStatus.jsx';
 import { BlogSkeleton, NewsSkeleton } from '../components/Skeletons.jsx';
+import usePageTitle from '../components/usePageTitle.js';
+import { t } from '../i18n.js';
 
 // Обложка записи без картинки — один из градиентов по кругу.
 const GRADIENTS = [
@@ -26,6 +28,7 @@ function Chip({ label, color = '#fff', text = '#231f20' }) {
 }
 
 export default function Media() {
+  usePageTitle(t('Новости и блог'));
   const news = usePosts('news');
   const blog = usePosts('blog');
 

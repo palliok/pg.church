@@ -7,6 +7,7 @@ import PhotoCredits from '../components/PhotoCredits.jsx';
 import PhotoViewer from '../components/PhotoViewer.jsx';
 import { t } from '../i18n.js';
 import { curl } from '../curl.js';
+import usePageTitle from '../components/usePageTitle.js';
 import './History.css';
 
 // Линия, как у Анненкирхе: длинные пологие проходы через всю ширину. Строится из узлов
@@ -187,6 +188,7 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
 // Страница «История церкви»: тёмная панель, через неё вьётся голубая линия с точками на годах.
 // Главы стоят зигзагом, рядом снимки в белых рамках и рисунки. Линия дорисовывается по мере прокрутки.
 export default function History() {
+  usePageTitle(t('История'));
   const panel = useRef(null);
   const wrap = useRef(null);
   const dots = useRef([]);

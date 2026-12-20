@@ -4,6 +4,7 @@ import LoadStatus from '../components/LoadStatus.jsx';
 import { DonateDetailsSkeleton, DonateQrSkeleton } from '../components/Skeletons.jsx';
 import { CheckIcon, CopyIcon } from '../components/Icons.jsx';
 import { useDonation } from '../api/donation.js';
+import usePageTitle from '../components/usePageTitle.js';
 import './Donate.css';
 
 // Текстовые реквизиты — Arimo, остальные — номера моноширинным.
@@ -91,6 +92,7 @@ function AccountDetails({ account, copier }) {
 }
 
 export default function Donate() {
+  usePageTitle(t('Пожертвование'));
   const { donation, loading, error, retry } = useDonation();
   const copier = useCopy();
   const accounts = donation?.accounts ?? [];

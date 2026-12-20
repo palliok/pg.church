@@ -148,8 +148,9 @@ server {
     root $APP_DIR/frontend/dist;
     index index.html;
 
-    location / { try_files \$uri \$uri/ /index.html; }
-    location /assets/ { expires 1y; add_header Cache-Control "public, immutable"; }
+    # Правила сайта лежат в репозитории, update.sh применяет их правки: превью ссылок для ботов мессенджеров,
+    # карта сайта, robots.txt, кэш сборки.
+    include $APP_DIR/deploy/nginx-site.conf;
 }
 
 server {

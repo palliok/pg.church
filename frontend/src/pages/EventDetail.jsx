@@ -16,6 +16,7 @@ import { useLive } from '../api/live.js';
 import { useChurch } from '../api/church.js';
 import { churchToday, dayStamp, isoDate, isoTime, monthLabel, shortDate, weekdayLabel } from '../api/dates.js';
 import { placeMapUrl } from '../api/maps.js';
+import usePageTitle from '../components/usePageTitle.js';
 import './EventDetail.css';
 
 // Дата «2026-10-01» со сдвигом на days дней — границы запроса «Рядом в расписании».
@@ -57,6 +58,7 @@ function useToast() {
 export default function EventDetail() {
   const { id } = useParams();
   const { event: ev, loading, error, retry } = useEvent(id);
+  usePageTitle(ev?.title);
 
   if (loading || error) {
     return (

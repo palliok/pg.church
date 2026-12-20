@@ -9,12 +9,25 @@ set -euo pipefail
 APP_DIR=/srv/pgchurch
 APP_USER=deploy
 
-# Всё делается от имени пользователя сайта, чтобы файлы не становились root-овыми.
-if [ "$(id -un)" != "$APP_USER" ]; then
-    exec sudo -u "$APP_USER" -H "$0" "$@"
-fi
-
 step() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
+
+# Всё делается от имени пользователя сайта, чтобы файлы не становились root-овыми. От root — только nginx:
+# правила сайта лежат в репозитории (deploy/nginx-site.conf) и применяются после обновления кода.
+if [ "$(id -un)" != "$APP_USER" ]; then
+    sudo -u "$APP_USER" -H "$0" "$@"
+
+    step "nginx"
+    if grep -qs 'deploy/nginx-site.conf' /etc/nginx/sites-available/pgchurch; then
+        nginx -t -q || { echo "nginx -t нашёл ошибку в конфиге — nginx не перезагружен, сайт работает по-старому." >&2; exit 1; }
+        systemctl reload nginx
+    else
+        echo "Конфиг nginx записан старой версией install.sh: превью ссылок в мессенджерах, sitemap.xml и robots.txt не работают."
+        echo "Запустите install.sh ещё раз с тем же доменом и почтой — он перепишет конфиг nginx, пароли и данные не тронет."
+    fi
+
+    printf '\n\033[1;32mСайт обновлён.\033[0m\n'
+    exit
+fi
 
 cd "$APP_DIR"
 
@@ -37,5 +50,3 @@ step "Фронтенд"
 API_URL=$(grep '^APP_URL=' backend/.env | cut -d= -f2-)
 docker run --rm --network host -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/frontend":/app -w /app \
     -e VITE_API_URL="$API_URL/api/v1" node:22-alpine sh -c 'npm ci --no-audit --no-fund && npm run build'
-
-printf '\n\033[1;32mСайт обновлён.\033[0m\n'

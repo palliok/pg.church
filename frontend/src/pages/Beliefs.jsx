@@ -4,6 +4,7 @@ import { BELIEFS, BELIEF_COLORS } from '../data/beliefs.js';
 import InlineRich from '../components/InlineRich.jsx';
 import LongArrow from '../components/LongArrow.jsx';
 import { t } from '../i18n.js';
+import usePageTitle from '../components/usePageTitle.js';
 import './Beliefs.css';
 
 const CHAPTERS = BELIEFS.map((b, i) => ({ ...b, ...BELIEF_COLORS[i] }));
@@ -29,6 +30,7 @@ const curtainOf = (c) => (c.bg === 'var(--c-main)' ? 'var(--c-ink)' : 'var(--c-m
 // строкой из-под маски, абзацы следом); после последней главы карточка сужается обратно, и страница идёт
 // к приглашению и подвалу. Анонс — components/BeliefsTeaser.jsx, его пункты ведут к главам (#grace).
 export default function Beliefs() {
+  usePageTitle(t('Во что мы верим'));
   const { hash } = useLocation();
   const track = useRef(null);
   const scene = useRef(null);

@@ -10,6 +10,7 @@ import { CalendarAddIcon } from '../components/Icons.jsx';
 import LoadStatus from '../components/LoadStatus.jsx';
 import LongArrow from '../components/LongArrow.jsx';
 import { ScheduleFeedSkeleton, ScheduleMonthSkeleton } from '../components/Skeletons.jsx';
+import usePageTitle from '../components/usePageTitle.js';
 import './Schedule.css';
 
 const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
@@ -56,6 +57,7 @@ function eventsWord(n) {
 // Расписание по месяцам (макет «Расписание» в resources/): лента событий по дням или календарь месяца,
 // фильтр по направлению и трансляции.
 export default function Schedule() {
+  usePageTitle(t('Расписание'));
   const today = useMemo(() => churchToday(), []);
   const [ym, setYm] = useState({ year: today.year, month: today.month });
   const [view, setView] = useState('list');
