@@ -14,6 +14,7 @@ import History from './pages/History.jsx';
 import Donate from './pages/Donate.jsx';
 import Story from './pages/Story.jsx';
 import Contacts from './pages/Contacts.jsx';
+import Roadmap from './pages/Roadmap.jsx';
 
 export default function App() {
   return (
@@ -34,6 +35,8 @@ export default function App() {
         <Route path="/about/history" element={<History />} />
         <Route path="/about/beliefs" element={<Beliefs />} />
         <Route path="/donate" element={<Donate />} />
+        {/* План развития сайта для команд церкви: в меню его нет, открывается по ссылке. */}
+        <Route path="/roadmap" element={<Roadmap />} />
       </Route>
     </Routes>
   );
